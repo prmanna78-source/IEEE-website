@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #090909;
+  --bg-charcoal: #141414;
+  --bg-graphite: #202020;
+  --gold-amber: #f4a928;
+  --gold-warm: #d99a32;
+  --gold-champagne: #f3d49b;
+  --text-ivory: #f5f1e8;
+  --text-muted: #a5a5a5;
+  --border-subtle: #2b2720;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-ivory);
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  }
+
+  .font-editorial {
+    font-family: var(--font-instrument-serif), Georgia, serif;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulseGold {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 169, 40, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 28px 2px rgba(244, 169, 40, 0.18);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+.animate-pulse-gold {
+  animation: pulseGold 2.4s ease-in-out infinite;
+}
+
