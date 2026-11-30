@@ -1,99 +1,99 @@
 export interface AvatarPreset {
   id: string;
   name: string;
+  image: string;
   ring: string;
-  bg: string;
-  accent: string;
+  glow: string;
 }
 
 export const AVATARS: AvatarPreset[] = [
   {
     id: "bot",
     name: "Cyber Bot",
-    ring: "border-[#F4A928]/70",
-    bg: "from-[#2D210B] to-[#130F08]",
-    accent: "#F4A928",
-  },
-  {
-    id: "rocket",
-    name: "Orbiter",
-    ring: "border-[#2EA39D]/70",
-    bg: "from-[#0E2829] to-[#081314]",
-    accent: "#58C9C3",
-  },
-  {
-    id: "ninja",
-    name: "Shadow Dev",
-    ring: "border-[#E5534B]/70",
-    bg: "from-[#2D1113] to-[#13090A]",
-    accent: "#F07870",
-  },
-  {
-    id: "owl",
-    name: "Sage Owl",
-    ring: "border-[#F3D49B]/70",
-    bg: "from-[#292214] to-[#12100B]",
-    accent: "#F3D49B",
-  },
-  {
-    id: "cat",
-    name: "Glitch Cat",
-    ring: "border-[#A855F7]/70",
-    bg: "from-[#231233] to-[#100918]",
-    accent: "#C084FC",
-  },
-  {
-    id: "dragon",
-    name: "Code Wyrm",
-    ring: "border-[#34A853]/70",
-    bg: "from-[#102917] to-[#08130B]",
-    accent: "#5ECE7B",
-  },
-  {
-    id: "knight",
-    name: "Bit Knight",
-    ring: "border-[#94A3B8]/70",
-    bg: "from-[#1E242E] to-[#0D1015]",
-    accent: "#CBD5E1",
-  },
-  {
-    id: "mage",
-    name: "Spark Mage",
-    ring: "border-[#F59E0B]/70",
-    bg: "from-[#2C1C0A] to-[#130D06]",
-    accent: "#FBBF24",
-  },
-  {
-    id: "wolf",
-    name: "Alpha Wolf",
-    ring: "border-[#3B82F6]/70",
-    bg: "from-[#101E36] to-[#080E18]",
-    accent: "#60A5FA",
-  },
-  {
-    id: "panda",
-    name: "Dev Panda",
-    ring: "border-[#E5E7EB]/65",
-    bg: "from-[#242424] to-[#101010]",
-    accent: "#F5F1E8",
+    image: "/avatars/bot.jpg",
+    ring: "border-[#F4A928]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(244,169,40,0.65)]",
   },
   {
     id: "astro",
     name: "Cosmonaut",
-    ring: "border-[#06B6D4]/70",
-    bg: "from-[#0D252E] to-[#071116]",
-    accent: "#38BDF8",
+    image: "/avatars/astro.jpg",
+    ring: "border-[#38BDF8]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(56,189,248,0.6)]",
+  },
+  {
+    id: "ninja",
+    name: "Shadow Ninja",
+    image: "/avatars/ninja.jpg",
+    ring: "border-[#E5534B]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(229,83,75,0.6)]",
+  },
+  {
+    id: "owl",
+    name: "Sage Owl",
+    image: "/avatars/owl.jpg",
+    ring: "border-[#F3D49B]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(243,212,155,0.55)]",
+  },
+  {
+    id: "cat",
+    name: "Glitch Cat",
+    image: "/avatars/cat.jpg",
+    ring: "border-[#C084FC]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(192,132,252,0.6)]",
+  },
+  {
+    id: "dragon",
+    name: "Code Dragon",
+    image: "/avatars/dragon.jpg",
+    ring: "border-[#34A853]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(52,168,83,0.6)]",
+  },
+  {
+    id: "knight",
+    name: "Bit Knight",
+    image: "/avatars/knight.jpg",
+    ring: "border-[#CBD5E1]/75",
+    glow: "shadow-[0_0_22px_-6px_rgba(203,213,225,0.5)]",
+  },
+  {
+    id: "panda",
+    name: "Dev Panda",
+    image: "/avatars/panda.jpg",
+    ring: "border-[#F5F1E8]/75",
+    glow: "shadow-[0_0_22px_-6px_rgba(245,241,232,0.5)]",
+  },
+  {
+    id: "wolf",
+    name: "Alpha Wolf",
+    image: "/avatars/wolf.jpg",
+    ring: "border-[#60A5FA]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(96,165,250,0.6)]",
   },
   {
     id: "crown",
-    name: "Apex Crown",
-    ring: "border-[#F4A928]/80",
-    bg: "from-[#35240A] to-[#161006]",
-    accent: "#FFD074",
+    name: "Apex Lion",
+    image: "/avatars/crown.jpg",
+    ring: "border-[#FFD074]/85",
+    glow: "shadow-[0_0_24px_-5px_rgba(255,208,116,0.7)]",
   },
 ];
 
-const AVATAR_MAP = new Map(AVATARS.map((a) => [a.id, a]));
+const EXTRA_COMPAT: Record<string, AvatarPreset> = {
+  rocket: {
+    id: "rocket",
+    name: "Orbiter",
+    image: "/avatars/rocket.jpg",
+    ring: "border-[#2EA39D]/80",
+    glow: "shadow-[0_0_22px_-6px_rgba(46,163,157,0.6)]",
+  },
+  mage: AVATARS[3], // maps smoothly to Sage Owl
+};
+
+const AVATAR_MAP = new Map<string, AvatarPreset>([
+  ...AVATARS.map((a): [string, AvatarPreset] => [a.id, a]),
+  ...Object.entries(EXTRA_COMPAT),
+]);
 
 export function sanitizeAvatarId(raw: unknown): string {
   const clean = String(raw ?? "").trim().toLowerCase();

@@ -120,3 +120,4 @@ export async function getHostSession(): Promise<{ email: string } | null> {
     return null;
   }
 }
+

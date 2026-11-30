@@ -73,3 +73,4 @@ export function StudioAccessGate({
 
   return <QuizBuilder hostEmail={hostEmail} onLogout={() => setHostEmail(null)} />;
 }
+

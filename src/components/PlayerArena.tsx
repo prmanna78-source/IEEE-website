@@ -330,10 +330,10 @@ export function PlayerArena({ pin }: { pin: string }) {
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A5A5A5] mb-2 text-center">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A5A5A5] mb-2.5 text-center">
                 Pick Your Arena Avatar
               </p>
-              <div className="grid grid-cols-6 gap-2">
+              <div className="grid grid-cols-5 gap-2">
                 {AVATARS.map((av) => {
                   const selected = avatar === av.id;
                   return (
@@ -343,8 +343,8 @@ export function PlayerArena({ pin }: { pin: string }) {
                       onClick={() => setAvatar(av.id)}
                       className={`p-1.5 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
                         selected
-                          ? "bg-[#241B0D] ring-2 ring-[#F4A928] scale-105 shadow-[0_0_20px_-6px_rgba(244,169,40,0.6)]"
-                          : "bg-[#0D0C0A] hover:bg-[#191611] opacity-80 hover:opacity-100"
+                          ? "bg-[#261D0D] ring-2 ring-[#F4A928] scale-105 shadow-[0_0_24px_-6px_rgba(244,169,40,0.7)]"
+                          : "bg-[#0D0C0A] hover:bg-[#191611] opacity-80 hover:opacity-100 hover:scale-105"
                       }`}
                       title={av.name}
                     >
