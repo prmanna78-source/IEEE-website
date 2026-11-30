@@ -4,20 +4,24 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Activity,
   ArrowRight,
   CalendarClock,
+  ChevronRight,
   Clock,
   Edit3,
   FileSpreadsheet,
   Flame,
+  Gamepad2,
+  Home,
   Lock,
   LogOut,
+  Monitor,
   Play,
   Plus,
   Radio,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Trophy,
   Users,
@@ -26,7 +30,55 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { HostLoginForm } from "./HostLoginForm";
+import { StageBackdrop } from "./StageBackdrop";
 import type { QuizSummary } from "@/lib/types";
+
+function QuizWaveThumb({ active = false }: { active?: boolean }) {
+  return (
+    <div
+      className={`hidden sm:flex relative w-24 h-16 rounded-xl overflow-hidden shrink-0 border ${
+        active
+          ? "border-[#F4A928]/60 bg-[#1B110A]"
+          : "border-[#38271B] bg-[#140D09]"
+      }`}
+    >
+      <svg
+        viewBox="0 0 120 80"
+        className="w-full h-full object-cover"
+        aria-hidden
+      >
+        <defs>
+          <radialGradient id="thumbGlow" cx="60%" cy="45%" r="65%">
+            <stop offset="0%" stopColor="#FF7A2F" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#120B08" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="120" height="80" fill="url(#thumbGlow)" />
+        <path
+          d="M-10,55 C25,20 55,70 95,30 C110,16 122,26 130,38"
+          fill="none"
+          stroke="#F4A928"
+          strokeWidth="2.2"
+          strokeOpacity="0.8"
+        />
+        <path
+          d="M-10,64 C30,35 60,74 105,40"
+          fill="none"
+          stroke="#E5534B"
+          strokeWidth="1.5"
+          strokeOpacity="0.7"
+        />
+        <path
+          d="M-10,44 C32,14 68,54 128,18"
+          fill="none"
+          stroke="#F3D49B"
+          strokeWidth="1"
+          strokeOpacity="0.45"
+        />
+      </svg>
+    </div>
+  );
+}
 
 export function HomePortal({
   initialQuizzes,
@@ -44,6 +96,7 @@ export function HomePortal({
   const [pinFocused, setPinFocused] = useState(false);
   const [joinError, setJoinError] = useState("");
   const [scheduleNotice, setScheduleNotice] = useState("");
+  const [showAllSchedule, setShowAllSchedule] = useState(false);
 
   const [selectedQuizId, setSelectedQuizId] = useState(
     initialQuizzes[0]?.id ?? ""
@@ -56,6 +109,22 @@ export function HomePortal({
   const [hostError, setHostError] = useState("");
 
   const isHost = Boolean(hostEmail);
+  const hostMonogram = hostEmail
+    ? hostEmail.split("@")[0].slice(0, 2).toUpperCase()
+    : "";
+
+  function focusPinInput() {
+    document
+      .getElementById("join-console")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => document.getElementById("pin-input")?.focus(), 220);
+  }
+
+  function scrollToLineup() {
+    document
+      .getElementById("scheduled-lineup")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   function handleJoinSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -163,165 +232,249 @@ export function HomePortal({
   function handleParticipantQuizTap(qz: QuizSummary) {
     setScheduleNotice(
       qz.isLive
-        ? `"${qz.title}" is LIVE right now — enter the 6-digit PIN from the stage screen on the left!`
-        : `"${qz.title}" (${qz.questionCount} questions) is scheduled by IEEE CS GITAM. Enter the PIN once the host opens the stage.`
+        ? `"${qz.title}" is LIVE right now — enter the 6-digit PIN from the auditorium projector!`
+        : `"${qz.title}" (${qz.questionCount} questions) is scheduled by IEEE CS GITAM. Enter the PIN when your host opens the stage.`
     );
-    document.getElementById("pin-input")?.focus();
+    focusPinInput();
   }
 
-  return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#090909]">
-      {/* Architectural stage lighting & precision dot grid */}
-      <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-55" />
-      <div
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(55% 45% at 80% 8%, rgba(244, 169, 40, 0.14), transparent 72%), radial-gradient(45% 40% at 12% 88%, rgba(217, 154, 50, 0.08), transparent 70%)",
-        }}
-      />
+  const displayedPublicQuizzes =
+    showAllSchedule || quizzes.length <= 3 ? quizzes : quizzes.slice(0, 3);
 
-      <header className="relative z-20 border-b border-[#26211A]/90 bg-[#090909]/80 backdrop-blur-xl sticky top-0">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+  return (
+    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-[#070606]">
+      <StageBackdrop />
+
+      {/* Top Glass Navigation Header */}
+      <header className="relative z-30 border-b border-[#F4A928]/15 bg-[#090807]/75 backdrop-blur-2xl sticky top-0">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between gap-3">
           <BrandMark />
 
-          {isHost ? (
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <span className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#141310] border border-[#332C20] text-xs font-medium text-[#F3D49B]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#5ECE7B]" />
-                <span className="max-w-[190px] truncate">{hostEmail}</span>
-              </span>
-              <Link
-                href="/builder?import=1"
-                className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#151310] border border-[#2F2A20] hover:border-[#F4A928]/70 text-xs font-semibold text-[#F3D49B] transition-all"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-[#F4A928]" />
-                <span>Import .XLSX</span>
-              </Link>
-              <Link
-                href="/builder"
-                className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-b from-[#201C16] to-[#151310] border border-[#3B3325] hover:border-[#F4A928] text-xs sm:text-sm font-display font-bold text-white transition-all shadow-lg"
-              >
-                <Plus className="w-4 h-4 text-[#F4A928]" />
-                <span>Quiz Studio</span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                className="p-2 sm:px-3 sm:py-2 rounded-xl bg-[#151310] border border-[#2E2B24] hover:border-[#E5534B]/70 text-xs font-medium text-[#A5A5A5] hover:text-[#F07870] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Sign out from Organiser Console"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Sign Out</span>
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2.5">
+          {/* Desktop Center Navigation Pills */}
+          <nav className="hidden lg:flex items-center gap-1.5 p-1 rounded-full bg-[#120F0B]/90 border border-[#F4A928]/20">
+            <a
+              href="#top"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full btn-amber-pill text-xs font-display font-bold text-[#090909]"
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </a>
+            <button
+              type="button"
+              onClick={scrollToLineup}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-[#D6CEC2] hover:text-white hover:bg-[#1E1710] transition-colors cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 text-[#F4A928]" />
+              <span>{isHost ? "Host Stage" : "Quizzes"}</span>
+            </button>
+            {isHost ? (
+              <>
+                <Link
+                  href="/builder"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-[#D6CEC2] hover:text-white hover:bg-[#1E1710] transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5 text-[#F4A928]" />
+                  <span>Quiz Studio</span>
+                </Link>
+                <Link
+                  href="/builder?import=1"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-[#F3D49B] hover:text-white hover:bg-[#1E1710] transition-colors"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#F4A928]" />
+                  <span>Import .XLSX</span>
+                </Link>
+              </>
+            ) : null}
+          </nav>
+
+          {/* Right Auth & Quick Studio Controls */}
+          <div className="flex items-center gap-2">
+            {isHost ? (
+              <>
+                <Link
+                  href="/builder"
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#18130D] border border-[#F4A928]/45 text-xs font-bold text-[#F3D49B]"
+                >
+                  <Plus className="w-3.5 h-3.5 text-[#F4A928]" />
+                  <span>Studio</span>
+                </Link>
+                <div
+                  className="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#15110B] border border-[#F4A928]/40 text-xs font-medium text-[#F5F1E8]"
+                  title={hostEmail ?? undefined}
+                >
+                  <span className="w-7 h-7 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-[11px] flex items-center justify-center">
+                    {hostMonogram}
+                  </span>
+                  <span className="max-w-[140px] truncate hidden md:inline">
+                    {hostEmail}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleLogout()}
+                  className="p-2 sm:px-3 sm:py-2 rounded-full bg-[#14110D] border border-[#32281D] hover:border-[#E5534B]/70 text-xs font-medium text-[#A5A5A5] hover:text-[#F07870] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Sign out from Organiser Console"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#151310] border border-[#322C21] hover:border-[#F4A928]/80 text-xs sm:text-sm font-semibold text-[#F3D49B] hover:text-white transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-[#15110B]/90 border border-[#F4A928]/40 hover:border-[#F4A928] text-xs font-semibold text-[#F3D49B] hover:text-white transition-all cursor-pointer shadow-[0_0_24px_-10px_rgba(244,169,40,0.5)]"
               >
                 <Lock className="w-3.5 h-3.5 text-[#F4A928]" />
                 <span>Organiser Login</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-9 sm:py-13 flex flex-col gap-9">
-        {/* Editorial Keynote Hero */}
-        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 animate-fade-up">
-          <div className="max-w-3xl space-y-3.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#19150E] border border-[#3B3120] text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>
-                {isHost
-                  ? "Organiser Command & Stage Controls"
-                  : "Participant Arena · IEEE CS GITAM"}
-              </span>
+      <main
+        id="top"
+        className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-10 pb-10 flex flex-col gap-7 sm:gap-9"
+      >
+        {/* ================= HERO SHOWCASE (Matches Visual Reference) ================= */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center animate-fade-up">
+          {/* Left Typography & CTAs */}
+          <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#18120B]/90 border border-[#F4A928]/35 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
+              <Activity className="w-3.5 h-3.5" />
+              <span>REIGNITE · LIVE ARENA</span>
             </div>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-tight text-white leading-[1.03]">
-              Compete Live.{" "}
-              <span className="text-gold-gradient">Own the Stage.</span>
+
+            <h1 className="leading-[1.02] tracking-tight">
+              <span className="block font-display text-4xl sm:text-5xl lg:text-[62px] font-bold text-white">
+                Compete Live.
+              </span>
+              <span className="block font-editorial italic text-5xl sm:text-6xl lg:text-[68px] text-gold-gradient mt-0.5">
+                Own the Stage.
+              </span>
             </h1>
-            <p className="font-editorial italic text-xl sm:text-2xl text-[#F3D49B]/90 leading-relaxed">
+
+            <p className="font-editorial italic text-lg sm:text-xl text-[#F3D49B]/90 leading-relaxed max-w-xl mx-auto lg:mx-0 lg:border-l-2 lg:border-[#F4A928] lg:pl-4">
               Beyond the classroom. Into the future — choose your avatar, join with the auditorium PIN, and climb the live podium.
             </p>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+              <button
+                type="button"
+                onClick={focusPinInput}
+                className="btn-shimmer h-12 px-6 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-sm inline-flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98]"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Join Live Quiz</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => (isHost ? scrollToLineup() : setLoginOpen(true))}
+                className="h-12 px-6 rounded-full bg-[#14100C]/90 border border-[#F4A928]/45 hover:border-[#F4A928] text-[#F5F1E8] font-display font-semibold text-sm inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <Monitor className="w-4 h-4 text-[#F4A928]" />
+                <span>{isHost ? "Manage Stage" : "Host a Quiz"}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 shrink-0">
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#131210] border border-[#28231B] text-xs font-medium text-[#A5A5A5]">
-              <Zap className="w-3.5 h-3.5 text-[#F4A928]" />
-              <span>Real-Time SSE Sync</span>
-            </div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#131210] border border-[#28231B] text-xs font-medium text-[#A5A5A5]">
-              <Users className="w-3.5 h-3.5 text-[#58C9C3]" />
-              <span>Custom Player Avatars</span>
+          {/* Right Mascot + Glowing Orbital Halo Ring */}
+          <div className="lg:col-span-5 flex items-center justify-center relative py-2 sm:py-4">
+            <div className="relative w-60 h-60 sm:w-76 sm:h-76 lg:w-84 lg:h-84 flex items-center justify-center">
+              {/* Warm amber orbital aura */}
+              <div className="absolute inset-3 rounded-full bg-[#F4A928]/20 blur-3xl pointer-events-none" />
+              <div
+                className="absolute inset-0 rounded-full border border-dashed border-[#F4A928]/25 pointer-events-none"
+                aria-hidden
+              />
+              <div
+                className="absolute inset-4 rounded-full border-2 border-[#F4A928]/70 shadow-[0_0_55px_-6px_rgba(244,169,40,0.65),inset_0_0_32px_-8px_rgba(244,169,40,0.35)] pointer-events-none"
+                aria-hidden
+              />
+
+              {/* Subtle golden cube accents floating to the left */}
+              <div className="hidden sm:block absolute left-1 top-1/2 -translate-y-4 space-y-1.5 opacity-80 pointer-events-none">
+                <span className="block w-2.5 h-2.5 rounded-[3px] bg-[#F4A928] shadow-[0_0_12px_#F4A928]" />
+                <span className="block w-1.5 h-1.5 ml-3 rounded-[2px] bg-[#F3D49B]" />
+                <span className="block w-2 h-2 ml-1 rounded-[2px] bg-[#FF981F]" />
+              </div>
+
+              {/* Official REIGNITE Mascot */}
+              <img
+                src="/brand/mascot.png"
+                alt="REIGNITE Mascot"
+                className="relative z-10 w-52 h-52 sm:w-68 sm:h-68 lg:w-76 lg:h-76 object-contain mascot-stage-mask animate-float-slow select-none drop-shadow-[0_24px_38px_rgba(0,0,0,0.9)]"
+              />
             </div>
           </div>
         </section>
 
-        {/* Split Layout: Player PIN Join vs Scheduled Quizzes (Participants) OR Host Console (Organisers) */}
+        {/* ================= DUAL MOLTEN GLASS CONSOLE CARDS ================= */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-fade-up">
-          {/* Left: Student Player Join Console */}
-          <div className="lg:col-span-5 rounded-3xl surface-gold-card border border-[#423520] p-6 sm:p-8 flex flex-col justify-between">
+          {/* Left Card: Join a Live Quiz */}
+          <div
+            id="join-console"
+            className="lg:col-span-5 rounded-3xl glass-amber-card border border-[#F4A928]/45 p-5 sm:p-7 flex flex-col justify-between"
+          >
             <div>
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-start justify-between gap-3 mb-5">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
+                  <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
                     For Students &amp; Challengers
                   </p>
                   <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
                     Join a Live Quiz
                   </h2>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-[#F4A928]/12 border border-[#F4A928]/35 flex items-center justify-center shadow-[0_0_24px_-6px_rgba(244,169,40,0.5)]">
+                <div className="w-11 h-11 rounded-2xl bg-[#F4A928]/14 border border-[#F4A928]/40 flex items-center justify-center shrink-0">
                   <Users className="w-5 h-5 text-[#F4A928]" />
                 </div>
               </div>
 
-              <form onSubmit={handleJoinSubmit} className="space-y-5">
+              <form onSubmit={handleJoinSubmit} className="space-y-4">
                 <div>
-                  <div className="flex items-center justify-between mb-2.5">
+                  <div className="flex items-center justify-between mb-2">
                     <label
                       htmlFor="pin-input"
-                      className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A5A5A5]"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#C8BEB0]"
                     >
-                      6-Digit Game PIN
+                      <Gamepad2 className="w-3.5 h-3.5 text-[#F4A928]" />
+                      <span>6-Digit Game PIN</span>
                     </label>
-                    <span className="text-[11px] font-medium text-[#77736C] tabular-nums">
+                    <span className="text-[11px] font-medium text-[#8C8275] tabular-nums">
                       {pinInput.length} / 6
                     </span>
                   </div>
 
+                  {/* Interactive 6-slot illuminated glass digit tiles */}
                   <div
-                    className={`relative rounded-2xl p-2.5 bg-[#090909]/95 border transition-all ${
+                    className={`relative rounded-2xl p-2 bg-[#090807]/90 border transition-all ${
                       pinFocused
-                        ? "border-[#F4A928] shadow-[0_0_0_3px_rgba(244,169,40,0.16)]"
-                        : "border-[#332C20] hover:border-[#4D412E]"
+                        ? "border-[#F4A928] shadow-[0_0_0_3px_rgba(244,169,40,0.2)]"
+                        : "border-[#3B2E1E] hover:border-[#F4A928]/60"
                     }`}
                   >
-                    <div className="grid grid-cols-6 gap-2 pointer-events-none">
+                    <div className="grid grid-cols-6 gap-1.5 sm:gap-2 pointer-events-none">
                       {[0, 1, 2, 3, 4, 5].map((slot) => {
                         const char = pinInput[slot] ?? "";
                         const isCursor = pinFocused && pinInput.length === slot;
                         return (
                           <div
                             key={slot}
-                            className={`h-14 sm:h-16 rounded-xl border flex items-center justify-center font-display text-2xl sm:text-3xl font-bold transition-all ${
+                            className={`h-13 sm:h-15 rounded-xl border flex items-center justify-center font-display text-2xl sm:text-3xl font-bold transition-all ${
                               char
-                                ? "bg-[#1A150C] border-[#F4A928]/60 text-[#F4A928] shadow-[inset_0_1px_0_rgba(244,169,40,0.2)]"
+                                ? "bg-[#22170C] border-[#F4A928] text-[#F4A928] shadow-[0_0_16px_-6px_rgba(244,169,40,0.65)]"
                                 : isCursor
-                                ? "bg-[#14120E] border-[#F4A928] text-white"
-                                : "bg-[#11100E] border-[#25211A] text-[#3A352C]"
+                                ? "bg-[#17120C] border-[#F4A928] text-white"
+                                : "bg-[#110E0B] border-[#2C2217] text-[#5C5142]"
                             }`}
                           >
                             {char ? (
                               char
                             ) : isCursor ? (
-                              <span className="w-0.5 h-7 bg-[#F4A928] animate-pulse rounded-full" />
+                              <span className="w-0.5 h-6 bg-[#F4A928] animate-pulse rounded-full" />
                             ) : (
                               "·"
                             )}
@@ -350,338 +503,392 @@ export function HomePortal({
                 </div>
 
                 {joinError ? (
-                  <p className="text-xs sm:text-sm text-[#F07870] font-medium bg-[#2B1212]/70 border border-[#E5534B]/40 rounded-xl px-3.5 py-2">
+                  <p className="text-xs sm:text-sm text-[#F07870] font-medium bg-[#2B1212]/80 border border-[#E5534B]/45 rounded-xl px-3.5 py-2">
                     {joinError}
                   </p>
                 ) : null}
 
                 <button
                   type="submit"
-                  className="btn-shimmer w-full h-14 rounded-2xl bg-gradient-to-r from-[#F4A928] via-[#F7B747] to-[#E59D22] hover:brightness-105 active:scale-[0.99] text-[#090909] font-display font-bold text-lg flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-[0_14px_34px_-12px_rgba(244,169,40,0.65)]"
+                  className="btn-shimmer w-full h-13 sm:h-14 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99]"
                 >
                   <span>Enter Arena</span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </form>
             </div>
-
-            <div className="mt-7 pt-5 border-t border-[#2E271C] grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl bg-[#0D0C0A]/90 border border-[#242018] p-3">
-                <Flame className="w-4 h-4 text-[#F4A928] mx-auto mb-1.5" />
-                <p className="text-[11px] font-semibold text-[#F5F1E8]">Streak Bonus</p>
-                <p className="text-[10px] text-[#77736C] mt-0.5">Hot-hand chain</p>
-              </div>
-              <div className="rounded-xl bg-[#0D0C0A]/90 border border-[#242018] p-3">
-                <Zap className="w-4 h-4 text-[#58C9C3] mx-auto mb-1.5" />
-                <p className="text-[11px] font-semibold text-[#F5F1E8]">Fastest Finger</p>
-                <p className="text-[10px] text-[#77736C] mt-0.5">Millisecond rank</p>
-              </div>
-              <div className="rounded-xl bg-[#0D0C0A]/90 border border-[#242018] p-3">
-                <Trophy className="w-4 h-4 text-[#F3D49B] mx-auto mb-1.5" />
-                <p className="text-[11px] font-semibold text-[#F5F1E8]">Live Podium</p>
-                <p className="text-[10px] text-[#77736C] mt-0.5">Avatar spotlight</p>
-              </div>
-            </div>
           </div>
 
-          {/* Right Panel: EITHER Authenticated Admin/Host Console OR Public Participant Scheduled Quizzes Lineup */}
-          {isHost ? (
-            <div className="lg:col-span-7 rounded-3xl surface-glass border border-[#3E3524] p-6 sm:p-8 flex flex-col justify-between">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#5ECE7B]">
-                      Authenticated Admin &amp; Host Console
-                    </p>
-                    <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
-                      Launch a Quiz Stage
-                    </h2>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void refreshQuizzes()}
-                      className="h-9 px-3 rounded-xl text-xs font-medium bg-[#181714] border border-[#2E2B24] hover:border-[#F4A928]/60 text-[#A5A5A5] hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                      title="Refresh quiz decks"
-                    >
-                      <RefreshCw
-                        className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#F4A928]" : ""}`}
-                      />
-                      <span className="hidden sm:inline">Refresh</span>
-                    </button>
-                    <Link
-                      href="/builder?import=1"
-                      className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold bg-[#181714] border border-[#2E2B24] text-[#F3D49B] hover:border-[#F4A928] transition-colors"
-                    >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#F4A928]" />
-                      <span>Import .XLSX</span>
-                    </Link>
-                    <Link
-                      href="/builder"
-                      className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold bg-[#F4A928]/15 border border-[#F4A928]/45 text-[#F4A928] hover:bg-[#F4A928]/25 transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>New Deck</span>
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 max-h-[310px] overflow-y-auto pr-1">
-                  {quizzes.map((qz) => {
-                    const active = qz.id === selectedQuizId;
-                    const estMinutes = Math.max(1, Math.ceil((qz.questionCount * 22) / 60));
-                    const isConfirming = confirmDeleteId === qz.id;
-                    return (
-                      <div
-                        key={qz.id}
-                        onClick={() => setSelectedQuizId(qz.id)}
-                        className={`group rounded-2xl p-4 border transition-all cursor-pointer flex items-start justify-between gap-3 ${
-                          active
-                            ? "bg-gradient-to-r from-[#241B0D] via-[#19150E] to-[#131210] border-[#F4A928] shadow-[0_0_0_1px_rgba(244,169,40,0.35),0_12px_30px_-14px_rgba(244,169,40,0.4)]"
-                            : "bg-[#0D0D0C]/90 border-[#24211B] hover:border-[#4A3E28] hover:bg-[#131210]"
-                        }`}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                            <span
-                              className={`w-2 h-2 rounded-full transition-colors ${
-                                active ? "bg-[#F4A928]" : "bg-[#3A352C]"
-                              }`}
-                            />
-                            <span className="text-[10px] font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded-md bg-[#221D14] text-[#F3D49B] border border-[#3D3321]">
-                              {qz.category}
-                            </span>
-                            <span className="text-[11px] font-medium text-[#A5A5A5] tabular-nums">
-                              {qz.questionCount} questions
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[11px] text-[#77736C]">
-                              <Clock className="w-3 h-3" />~{estMinutes}m
-                            </span>
-                            {qz.isLive ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#34A853]/18 border border-[#34A853]/45 text-[#5ECE7B]">
-                                <Radio className="w-3 h-3 animate-pulse" />
-                                Live Room
-                              </span>
-                            ) : null}
-                          </div>
-                          <h3 className="font-display font-bold text-white text-base sm:text-lg truncate">
-                            {qz.title}
-                          </h3>
-                          {qz.description ? (
-                            <p className="text-xs text-[#A5A5A5] line-clamp-1 mt-1">
-                              {qz.description}
-                            </p>
-                          ) : null}
-                        </div>
-
-                        <div
-                          className="shrink-0 flex items-center gap-1.5"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Link
-                            href={`/builder?id=${encodeURIComponent(qz.id)}`}
-                            className="p-2.5 rounded-xl bg-[#181714] border border-[#2E2B24] hover:border-[#F4A928] text-[#A5A5A5] hover:text-[#F4A928] transition-colors"
-                            title="Edit Quiz Deck"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </Link>
-
-                          {isConfirming ? (
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                disabled={deletingId === qz.id}
-                                onClick={() => void handleDeleteQuiz(qz.id)}
-                                className="px-2.5 py-2 rounded-xl bg-[#E5534B] text-white text-[11px] font-bold cursor-pointer"
-                              >
-                                {deletingId === qz.id ? "..." : "Delete"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-2 rounded-xl bg-[#1A1917] text-[#A5A5A5] text-[11px] cursor-pointer"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(qz.id)}
-                              className="p-2.5 rounded-xl bg-[#181714] border border-[#2E2B24] hover:border-[#E5534B]/70 text-[#77736C] hover:text-[#F07870] transition-colors cursor-pointer"
-                              title="Delete Quiz Deck"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Post-reveal Mascot toggle + Launch Button */}
-              <div className="mt-6 pt-5 border-t border-[#26221B] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <label className="flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl bg-[#0D0C0A] border border-[#27231B] hover:border-[#3E3526] cursor-pointer select-none transition-colors">
-                  <input
-                    type="checkbox"
-                    checked={showMascot}
-                    onChange={(e) => setShowMascot(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-[#24221E] border border-[#3A3429] rounded-full peer peer-checked:bg-[#F4A928] relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4.5 after:h-4.5 after:rounded-full after:bg-white peer-checked:after:translate-x-5 peer-checked:after:bg-[#090909] after:transition-transform" />
-                  <div>
-                    <span className="block text-xs sm:text-sm font-semibold text-[#F5F1E8]">
-                      Post-Reveal Mascot Mode
-                    </span>
-                    <span className="block text-[11px] text-[#77736C]">
-                      {showMascot
-                        ? "Mascot unveiled on projector & podium"
-                        : "Keep off until keynote Slide 11 unveil"}
-                    </span>
-                  </div>
-                </label>
-
-                <button
-                  type="button"
-                  disabled={launching || !selectedQuizId}
-                  onClick={() => void handleLaunchHost()}
-                  className="btn-shimmer h-14 px-7 rounded-2xl bg-[#F5F1E8] hover:bg-white disabled:opacity-50 text-[#090909] font-display font-bold text-base inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer shrink-0 shadow-[0_14px_34px_-14px_rgba(245,241,232,0.45)]"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>{launching ? "Creating Room..." : "Launch Host Stage"}</span>
-                </button>
-              </div>
-
-              {hostError ? (
-                <p className="mt-3 text-sm text-[#F07870]">{hostError}</p>
-              ) : null}
-            </div>
-          ) : (
-            /* Public Participant Showcase: Scheduled Quizzes by IEEE CS GITAM (read-only, zero host/studio access) */
-            <div className="lg:col-span-7 rounded-3xl surface-glass border border-[#2E2B24] p-6 sm:p-8 flex flex-col justify-between">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
-                      Official Event Lineup
-                    </p>
-                    <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
-                      Scheduled Quizzes by IEEE CS GITAM
-                    </h2>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => void refreshQuizzes()}
-                    className="h-9 px-3.5 rounded-xl text-xs font-medium bg-[#181714] border border-[#2E2B24] hover:border-[#F4A928]/60 text-[#A5A5A5] hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#F4A928]" : ""}`}
-                    />
-                    <span>Refresh Schedule</span>
-                  </button>
-                </div>
-
-                {scheduleNotice ? (
-                  <div className="mb-4 rounded-2xl bg-[#1A150C] border border-[#47381D] px-4 py-3 text-xs sm:text-sm text-[#F3D49B] animate-pop-in">
-                    {scheduleNotice}
-                  </div>
-                ) : null}
-
-                <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1">
-                  {quizzes.length === 0 ? (
-                    <div className="rounded-2xl bg-[#0D0C0A] border border-[#24211B] p-8 text-center text-sm text-[#A5A5A5]">
-                      No quizzes scheduled yet — check back shortly!
+          {/* Right Card: Host Console (Organiser) OR Scheduled Quizzes Lineup (Participant) */}
+          <div
+            id="scheduled-lineup"
+            className="lg:col-span-7 rounded-3xl glass-amber-card border border-[#F4A928]/40 p-5 sm:p-7 flex flex-col justify-between"
+          >
+            {isHost ? (
+              /* ======= AUTHENTICATED ADMIN & HOST CONSOLE ======= */
+              <>
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#5ECE7B]">
+                        Authenticated Admin &amp; Host Console
+                      </p>
+                      <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
+                        Launch a Quiz Stage
+                      </h2>
                     </div>
-                  ) : (
-                    quizzes.map((qz) => {
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void refreshQuizzes()}
+                        className="h-9 px-3 rounded-full text-xs font-medium bg-[#17120D] border border-[#3B2E1E] hover:border-[#F4A928]/70 text-[#C8BEB0] hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                        title="Refresh quiz decks"
+                      >
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 ${
+                            refreshing ? "animate-spin text-[#F4A928]" : ""
+                          }`}
+                        />
+                        <span className="hidden sm:inline">Refresh</span>
+                      </button>
+                      <Link
+                        href="/builder?import=1"
+                        className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs font-semibold bg-[#17120D] border border-[#3B2E1E] text-[#F3D49B] hover:border-[#F4A928] transition-colors"
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#F4A928]" />
+                        <span>Import .XLSX</span>
+                      </Link>
+                      <Link
+                        href="/builder"
+                        className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs font-bold bg-[#F4A928]/18 border border-[#F4A928]/55 text-[#F4A928] hover:bg-[#F4A928]/28 transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>New Deck</span>
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
+                    {quizzes.map((qz) => {
+                      const active = qz.id === selectedQuizId;
                       const estMinutes = Math.max(
                         1,
                         Math.ceil((qz.questionCount * 22) / 60)
                       );
+                      const isConfirming = confirmDeleteId === qz.id;
                       return (
-                        <button
+                        <div
                           key={qz.id}
-                          type="button"
-                          onClick={() => handleParticipantQuizTap(qz)}
-                          className="w-full text-left rounded-2xl p-4 sm:p-5 border bg-[#0E0D0B]/95 border-[#27231C] hover:border-[#F4A928]/65 hover:bg-[#151310] transition-all flex items-center justify-between gap-4 cursor-pointer"
+                          onClick={() => setSelectedQuizId(qz.id)}
+                          className={`group rounded-2xl p-3.5 sm:p-4 border transition-all cursor-pointer flex items-center justify-between gap-3.5 ${
+                            active
+                              ? "bg-gradient-to-r from-[#281C0E]/95 via-[#1A130B]/95 to-[#120E0B] border-[#F4A928] shadow-[0_0_24px_-10px_rgba(244,169,40,0.55)]"
+                              : "bg-[#110D0A]/90 border-[#2D2218] hover:border-[#F4A928]/55"
+                          }`}
                         >
+                          <QuizWaveThumb active={active} />
+
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                              <span className="text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-md bg-[#221D14] text-[#F3D49B] border border-[#3D3321]">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                              <span className="text-[10px] font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded-md bg-[#2A1D0F] text-[#F4A928] border border-[#4D3820]">
                                 {qz.category}
                               </span>
-                              <span className="text-[11px] font-semibold text-[#F4A928] tabular-nums">
-                                {qz.questionCount}{" "}
-                                {qz.questionCount === 1 ? "question" : "questions"}
+                              <span className="text-[11px] font-medium text-[#C8BEB0] tabular-nums">
+                                {qz.questionCount} Questions
                               </span>
-                              <span className="inline-flex items-center gap-1 text-[11px] text-[#77736C]">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-[#8C8275]">
                                 <Clock className="w-3 h-3" />~{estMinutes}m
                               </span>
+                              {qz.isLive ? (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#34A853]/20 border border-[#34A853]/50 text-[#5ECE7B]">
+                                  <Radio className="w-3 h-3 animate-pulse" />
+                                  Live Now
+                                </span>
+                              ) : null}
                             </div>
-
                             <h3 className="font-display font-bold text-white text-base sm:text-lg truncate">
                               {qz.title}
                             </h3>
                             {qz.description ? (
-                              <p className="text-xs text-[#A5A5A5] line-clamp-2 mt-1">
+                              <p className="text-xs text-[#A5A5A5] line-clamp-1 mt-0.5">
                                 {qz.description}
                               </p>
                             ) : null}
                           </div>
 
-                          <div className="shrink-0">
-                            {qz.isLive ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#34A853]/18 border border-[#34A853]/55 text-xs font-bold text-[#5ECE7B]">
-                                <Radio className="w-3.5 h-3.5 animate-pulse" />
-                                Live Now
-                              </span>
+                          <div
+                            className="shrink-0 flex items-center gap-1.5"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Link
+                              href={`/builder?id=${encodeURIComponent(qz.id)}`}
+                              className="p-2 rounded-xl bg-[#1A140F] border border-[#36291D] hover:border-[#F4A928] text-[#A5A5A5] hover:text-[#F4A928] transition-colors"
+                              title="Edit Quiz Deck"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </Link>
+
+                            {isConfirming ? (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={deletingId === qz.id}
+                                  onClick={() => void handleDeleteQuiz(qz.id)}
+                                  className="px-2.5 py-1.5 rounded-xl bg-[#E5534B] text-white text-[11px] font-bold cursor-pointer"
+                                >
+                                  {deletingId === qz.id ? "..." : "Delete"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="px-2 py-1.5 rounded-xl bg-[#1D1712] text-[#A5A5A5] text-[11px] cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#181612] border border-[#2E2920] text-xs font-semibold text-[#A5A5A5]">
-                                <CalendarClock className="w-3.5 h-3.5 text-[#F4A928]" />
-                                Scheduled
-                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(qz.id)}
+                                className="p-2 rounded-xl bg-[#1A140F] border border-[#36291D] hover:border-[#E5534B]/70 text-[#77736C] hover:text-[#F07870] transition-colors cursor-pointer"
+                                title="Delete Quiz Deck"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             )}
                           </div>
-                        </button>
+                        </div>
                       );
-                    })
-                  )}
+                    })}
+                  </div>
                 </div>
-              </div>
 
-              <div className="mt-6 pt-5 border-t border-[#26221B] flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-[#A5A5A5]">
-                  Questions appear live on your screen as soon as the host starts the round.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setLoginOpen(true)}
-                  className="text-xs font-semibold text-[#F3D49B] hover:text-[#F4A928] inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>IEEE Organiser Sign In</span>
-                </button>
-              </div>
+                {/* Mascot Reveal Toggle + Launch Stage CTA */}
+                <div className="mt-5 pt-4 border-t border-[#F4A928]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                  <label className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#100C09]/90 border border-[#33271B] hover:border-[#F4A928]/45 cursor-pointer select-none transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={showMascot}
+                      onChange={(e) => setShowMascot(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-10 h-5.5 bg-[#261E16] border border-[#423424] rounded-full peer peer-checked:bg-[#F4A928] relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white peer-checked:after:translate-x-4.5 peer-checked:after:bg-[#090909] after:transition-transform" />
+                    <div>
+                      <span className="block text-xs font-semibold text-[#F5F1E8]">
+                        Post-Reveal Mascot Mode
+                      </span>
+                      <span className="block text-[10px] text-[#8C8275]">
+                        {showMascot
+                          ? "Mascot unveiled on projector & podium"
+                          : "Keep off until keynote Slide 11 unveil"}
+                      </span>
+                    </div>
+                  </label>
+
+                  <button
+                    type="button"
+                    disabled={launching || !selectedQuizId}
+                    onClick={() => void handleLaunchHost()}
+                    className="btn-shimmer h-12 px-6 rounded-full bg-[#F5F1E8] hover:bg-white disabled:opacity-50 text-[#090909] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 shadow-[0_12px_30px_-10px_rgba(245,241,232,0.45)]"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>{launching ? "Creating Room..." : "Launch Host Stage"}</span>
+                  </button>
+                </div>
+
+                {hostError ? (
+                  <p className="mt-3 text-sm text-[#F07870]">{hostError}</p>
+                ) : null}
+              </>
+            ) : (
+              /* ======= PUBLIC PARTICIPANT SCHEDULED QUIZZES LINEUP ======= */
+              <>
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div>
+                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
+                        Official Event Lineup
+                      </p>
+                      <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
+                        Scheduled Quizzes by IEEE CS GITAM
+                      </h2>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void refreshQuizzes()}
+                        className="h-9 px-3.5 rounded-full text-xs font-medium bg-[#16110D] border border-[#3B2E1E] hover:border-[#F4A928]/70 text-[#D6CEC2] hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 ${
+                            refreshing ? "animate-spin text-[#F4A928]" : ""
+                          }`}
+                        />
+                        <span>Refresh Schedule</span>
+                      </button>
+
+                      {quizzes.length > 3 ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowAllSchedule((s) => !s)}
+                          className="h-9 px-3.5 rounded-full text-xs font-semibold bg-[#1B140D] border border-[#F4A928]/40 hover:border-[#F4A928] text-[#F3D49B] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        >
+                          <span>{showAllSchedule ? "Compact" : "View All"}</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {scheduleNotice ? (
+                    <div className="mb-3 rounded-2xl bg-[#1D150C] border border-[#F4A928]/45 px-4 py-2.5 text-xs sm:text-sm text-[#F3D49B] animate-pop-in">
+                      {scheduleNotice}
+                    </div>
+                  ) : null}
+
+                  <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1">
+                    {displayedPublicQuizzes.length === 0 ? (
+                      <div className="rounded-2xl bg-[#100D0A] border border-[#2D2218] p-7 text-center text-sm text-[#A5A5A5]">
+                        No quizzes scheduled yet — check back shortly!
+                      </div>
+                    ) : (
+                      displayedPublicQuizzes.map((qz) => {
+                        const estMinutes = Math.max(
+                          1,
+                          Math.ceil((qz.questionCount * 22) / 60)
+                        );
+                        return (
+                          <button
+                            key={qz.id}
+                            type="button"
+                            onClick={() => handleParticipantQuizTap(qz)}
+                            className="w-full text-left rounded-2xl p-3.5 sm:p-4 border bg-[#110D0A]/90 border-[#30241A] hover:border-[#F4A928]/75 hover:bg-[#19120B] transition-all flex items-center justify-between gap-3.5 cursor-pointer"
+                          >
+                            <QuizWaveThumb active={Boolean(qz.isLive)} />
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-md bg-[#2A1D0F] text-[#F4A928] border border-[#4D3820]">
+                                  {qz.category}
+                                </span>
+                                <span className="text-[11px] font-semibold text-[#E8DFD1] tabular-nums">
+                                  {qz.questionCount}{" "}
+                                  {qz.questionCount === 1
+                                    ? "Question"
+                                    : "Questions"}
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[11px] text-[#8C8275]">
+                                  <Clock className="w-3 h-3" />~{estMinutes} min
+                                </span>
+                              </div>
+
+                              <h3 className="font-display font-bold text-white text-base sm:text-lg truncate">
+                                {qz.title}
+                              </h3>
+                              {qz.description ? (
+                                <p className="text-xs text-[#A5A5A5] line-clamp-1 mt-0.5">
+                                  {qz.description}
+                                </p>
+                              ) : null}
+                            </div>
+
+                            <div className="shrink-0">
+                              {qz.isLive ? (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#34A853]/18 border border-[#34A853]/55 text-xs font-bold text-[#5ECE7B] shadow-[0_0_20px_-6px_rgba(52,168,83,0.7)]">
+                                  <span className="w-2 h-2 rounded-full bg-[#5ECE7B] animate-pulse" />
+                                  Live Now
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#19140E] border border-[#3B2E1E] text-xs font-semibold text-[#C8BEB0]">
+                                  <CalendarClock className="w-3.5 h-3.5 text-[#F4A928]" />
+                                  Scheduled
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#F4A928]/15 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-[#A5A5A5]">
+                    Questions unlock live on your phone once the host opens a round.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setLoginOpen(true)}
+                    className="text-xs font-semibold text-[#F3D49B] hover:text-[#F4A928] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>IEEE Organiser Sign In</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* ================= BOTTOM 3 TELEMETRY PILLARS ================= */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-up">
+          <div className="rounded-2xl glass-amber-card border border-[#F4A928]/25 px-5 py-4 flex items-center gap-4">
+            <div className="w-11 h-11 rounded-full bg-[#F4A928]/14 border border-[#F4A928]/45 flex items-center justify-center shrink-0 shadow-[0_0_24px_-6px_rgba(244,169,40,0.65)]">
+              <Flame className="w-5 h-5 text-[#F4A928]" />
             </div>
-          )}
+            <div>
+              <h3 className="font-display font-bold text-sm sm:text-base text-white">
+                Streak Bonus
+              </h3>
+              <p className="text-xs text-[#A5A5A5] mt-0.5">
+                Build your winning streak
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl glass-amber-card border border-[#F4A928]/25 px-5 py-4 flex items-center gap-4">
+            <div className="w-11 h-11 rounded-full bg-[#F4A928]/14 border border-[#F4A928]/45 flex items-center justify-center shrink-0 shadow-[0_0_24px_-6px_rgba(244,169,40,0.65)]">
+              <Zap className="w-5 h-5 text-[#F4A928]" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-sm sm:text-base text-white">
+                Fastest Finger
+              </h3>
+              <p className="text-xs text-[#A5A5A5] mt-0.5">
+                Answer. Be First.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl glass-amber-card border border-[#F4A928]/25 px-5 py-4 flex items-center gap-4">
+            <div className="w-11 h-11 rounded-full bg-[#F4A928]/14 border border-[#F4A928]/45 flex items-center justify-center shrink-0 shadow-[0_0_24px_-6px_rgba(244,169,40,0.65)]">
+              <Trophy className="w-5 h-5 text-[#F3D49B]" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-sm sm:text-base text-white">
+                Live Podium
+              </h3>
+              <p className="text-xs text-[#A5A5A5] mt-0.5">
+                See real-time rankings
+              </p>
+            </div>
+          </div>
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-[#1D1A15] py-5 px-5 sm:px-8 text-center text-[11px] text-[#77736C] tracking-[0.18em] uppercase">
+      <footer className="relative z-10 border-t border-[#F4A928]/12 py-5 px-4 sm:px-8 text-center text-[10px] sm:text-[11px] text-[#9E9486] tracking-[0.22em] uppercase">
         REIGNITE · IEEE Computer Society — GITAM · Beyond the Classroom. Into the Future.
       </footer>
 
       {/* Organiser Login Modal */}
       {loginOpen ? (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-5"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-5"
           onClick={() => setLoginOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl surface-gold-card border border-[#473820] p-6 sm:p-8 space-y-5 shadow-2xl animate-pop-in"
+            className="w-full max-w-md rounded-3xl glass-amber-card border border-[#F4A928]/50 p-6 sm:p-8 space-y-5 shadow-2xl animate-pop-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
@@ -694,13 +901,13 @@ export function HomePortal({
                   Organiser Sign In
                 </h2>
                 <p className="text-xs text-[#A5A5A5] mt-1">
-                  Sign in with an authorised IEEE CS GITAM email to unlock Quiz Studio and the Host Stage.
+                  Sign in with an authorised IEEE CS GITAM email to unlock Quiz Studio and Host controls.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setLoginOpen(false)}
-                className="p-2 rounded-xl bg-[#181612] border border-[#2F2A20] text-[#A5A5A5] hover:text-white cursor-pointer"
+                className="p-2 rounded-full bg-[#18140F] border border-[#3B2E1E] text-[#A5A5A5] hover:text-white cursor-pointer"
                 aria-label="Close login modal"
               >
                 <X className="w-4 h-4" />

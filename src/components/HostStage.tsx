@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { StageBackdrop } from "./StageBackdrop";
 import { OPTION_STYLES } from "@/lib/options-theme";
 import {
   playJoinChime,
@@ -312,10 +313,10 @@ export function HostStage({
 
   if (secretChecked && !canControl) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center gap-6 relative bg-[#090909]">
-        <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-45" />
+      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center gap-6 relative bg-[#070606] overflow-hidden">
+        <StageBackdrop compact />
         <BrandMark />
-        <div className="relative z-10 max-w-md rounded-3xl surface-glass border border-[#352E23] p-8 space-y-4">
+        <div className="relative z-10 max-w-md rounded-3xl glass-amber-card border border-[#F4A928]/40 p-8 space-y-4">
           <h1 className="font-display text-2xl font-bold text-white">
             Organiser Host Access Required
           </h1>
@@ -326,13 +327,13 @@ export function HostStage({
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href={`/play/${pin}`}
-              className="btn-shimmer inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#F4A928] text-[#090909] font-display font-bold text-sm"
+              className="btn-shimmer inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-sm"
             >
               Join as Player
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#181612] border border-[#2F2A20] text-white font-display font-bold text-sm"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#181612] border border-[#3B2E1E] text-white font-display font-bold text-sm"
             >
               Back to Launchpad
             </Link>
@@ -344,10 +345,10 @@ export function HostStage({
 
   if (!state) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-5 relative bg-[#090909]">
-        <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-45" />
+      <div className="min-h-screen flex flex-col items-center justify-center gap-5 relative bg-[#070606] overflow-hidden">
+        <StageBackdrop compact />
         <BrandMark />
-        <div className="relative z-10 flex items-center gap-3 px-5 py-3 rounded-2xl surface-glass border border-[#2E2B24] text-sm text-[#F3D49B]">
+        <div className="relative z-10 flex items-center gap-3 px-5 py-3 rounded-full glass-amber-card border border-[#F4A928]/35 text-sm text-[#F3D49B]">
           <span className="w-2.5 h-2.5 rounded-full bg-[#F4A928] animate-ping" />
           <span>{error || "Connecting to live auditorium stage..."}</span>
         </div>
@@ -360,19 +361,11 @@ export function HostStage({
   const formattedPin = `${state.pin.slice(0, 3)} ${state.pin.slice(3)}`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090909] text-[#F5F1E8] relative overflow-hidden">
-      {/* Stage Ambient Spotlight & Grid */}
-      <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-50" />
-      <div
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(65% 42% at 50% 0%, rgba(244, 169, 40, 0.13), transparent 72%), radial-gradient(45% 40% at 85% 95%, rgba(217, 154, 50, 0.06), transparent 70%)",
-        }}
-      />
+    <div className="min-h-screen flex flex-col bg-[#070606] text-[#F5F1E8] relative overflow-hidden">
+      <StageBackdrop />
 
       {/* Auditorium Broadcast Control Bar */}
-      <header className="relative z-20 border-b border-[#242019] bg-[#0B0A09]/85 backdrop-blur-xl px-5 sm:px-8 h-18 flex items-center justify-between gap-4">
+      <header className="relative z-20 border-b border-[#F4A928]/15 bg-[#090807]/80 backdrop-blur-2xl px-4 sm:px-8 h-18 flex items-center justify-between gap-4">
         <BrandMark compact />
 
         <div className="flex items-center gap-2 sm:gap-2.5">

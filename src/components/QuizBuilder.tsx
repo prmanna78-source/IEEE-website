@@ -22,6 +22,7 @@ import {
   Upload,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { StageBackdrop } from "./StageBackdrop";
 import { OPTION_STYLES } from "@/lib/options-theme";
 import {
   downloadKahootTemplateXlsx,
@@ -315,17 +316,10 @@ export function QuizBuilder({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090909] text-[#F5F1E8] relative overflow-hidden">
-      <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-45" />
-      <div
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(60% 35% at 50% 0%, rgba(244, 169, 40, 0.11), transparent 70%)",
-        }}
-      />
+    <div className="min-h-screen flex flex-col bg-[#070606] text-[#F5F1E8] relative overflow-hidden">
+      <StageBackdrop compact />
 
-      <header className="relative z-20 border-b border-[#242019] bg-[#0B0A09]/85 backdrop-blur-xl sticky top-0 px-5 sm:px-8 h-18 flex items-center justify-between gap-4">
+      <header className="relative z-20 border-b border-[#F4A928]/15 bg-[#090807]/80 backdrop-blur-2xl sticky top-0 px-4 sm:px-8 h-18 flex items-center justify-between gap-3">
         <BrandMark compact />
 
         <div className="flex items-center gap-2 sm:gap-2.5">

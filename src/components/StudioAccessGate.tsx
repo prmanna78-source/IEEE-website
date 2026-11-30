@@ -7,6 +7,7 @@ import { ArrowLeft, Lock } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { HostLoginForm } from "./HostLoginForm";
 import { QuizBuilder } from "./QuizBuilder";
+import { StageBackdrop } from "./StageBackdrop";
 
 export function StudioAccessGate({
   initialHostEmail,
@@ -18,28 +19,21 @@ export function StudioAccessGate({
 
   if (!hostEmail) {
     return (
-      <div className="min-h-screen flex flex-col justify-between bg-[#090909] px-5 py-8 relative overflow-hidden">
-        <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-50" />
-        <div
-          className="pointer-events-none fixed inset-0"
-          style={{
-            background:
-              "radial-gradient(60% 42% at 50% 0%, rgba(244, 169, 40, 0.14), transparent 72%)",
-          }}
-        />
+      <div className="min-h-screen flex flex-col justify-between bg-[#070606] px-4 sm:px-5 py-8 relative overflow-hidden">
+        <StageBackdrop compact />
 
         <div className="relative z-10 max-w-6xl w-full mx-auto flex items-center justify-between">
           <BrandMark compact />
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141310] border border-[#2C261D] hover:border-[#F4A928]/60 text-xs font-medium text-[#A5A5A5] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#14110D] border border-[#3B2E1E] hover:border-[#F4A928]/70 text-xs font-medium text-[#C8BEB0] hover:text-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Participant Arena</span>
           </Link>
         </div>
 
-        <div className="relative z-10 max-w-md w-full mx-auto rounded-3xl surface-gold-card border border-[#473820] p-6 sm:p-8 space-y-5 animate-fade-up">
+        <div className="relative z-10 max-w-md w-full mx-auto rounded-3xl glass-amber-card border border-[#F4A928]/45 p-6 sm:p-8 space-y-5 animate-fade-up my-6">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-[#F4A928]/15 border border-[#F4A928]/45 flex items-center justify-center mx-auto">
               <Lock className="w-5 h-5 text-[#F4A928]" />

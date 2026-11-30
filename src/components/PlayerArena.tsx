@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { StageBackdrop } from "./StageBackdrop";
 import { AVATARS, getAvatarPreset } from "@/lib/avatars";
 import { OPTION_STYLES } from "@/lib/options-theme";
 import type { RoomStatePayload, SparkKind } from "@/lib/types";
@@ -299,10 +300,10 @@ export function PlayerArena({ pin }: { pin: string }) {
   // Kicked out state
   if (state?.me?.kicked) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center px-6 text-center gap-5 bg-[#090909] relative overflow-hidden">
-        <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-45" />
+      <div className="min-h-dvh flex flex-col items-center justify-center px-6 text-center gap-5 bg-[#070606] relative overflow-hidden">
+        <StageBackdrop compact />
         <BrandMark compact />
-        <div className="relative z-10 max-w-sm rounded-3xl surface-glass border border-[#E5534B]/50 p-7 space-y-4">
+        <div className="relative z-10 max-w-sm rounded-3xl glass-amber-card border border-[#E5534B]/50 p-7 space-y-4">
           <XCircle className="w-11 h-11 text-[#F07870] mx-auto" />
           <h1 className="font-display text-xl font-bold text-white">
             Removed from Lobby
@@ -312,7 +313,7 @@ export function PlayerArena({ pin }: { pin: string }) {
           </p>
           <Link
             href="/"
-            className="btn-shimmer inline-block px-6 py-3 rounded-2xl bg-[#F4A928] text-[#090909] font-display font-bold text-sm"
+            className="btn-shimmer inline-block px-6 py-3 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-sm"
           >
             Back to Home
           </Link>
@@ -324,21 +325,14 @@ export function PlayerArena({ pin }: { pin: string }) {
   // Step 1: Join Form
   if (!playerId || !state) {
     return (
-      <div className="min-h-dvh flex flex-col justify-between bg-[#090909] px-5 py-8 relative overflow-hidden">
-        <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-50" />
-        <div
-          className="pointer-events-none fixed inset-0"
-          style={{
-            background:
-              "radial-gradient(65% 45% at 50% 0%, rgba(244, 169, 40, 0.14), transparent 72%)",
-          }}
-        />
+      <div className="min-h-dvh flex flex-col justify-between bg-[#070606] px-4 sm:px-5 py-6 sm:py-8 relative overflow-hidden">
+        <StageBackdrop compact />
 
         <div className="relative z-10 max-w-md w-full mx-auto flex justify-center">
           <BrandMark compact />
         </div>
 
-        <div className="relative z-10 max-w-md w-full mx-auto rounded-3xl surface-gold-card border border-[#473820] p-6 sm:p-8 space-y-5 animate-fade-up">
+        <div className="relative z-10 max-w-md w-full mx-auto rounded-3xl glass-amber-card border border-[#F4A928]/45 p-5 sm:p-8 space-y-5 animate-fade-up my-4">
           <div className="text-center">
             <span className="inline-block px-3.5 py-1 rounded-full bg-[#F4A928]/15 border border-[#F4A928]/40 text-[11px] font-bold tracking-[0.22em] uppercase text-[#F4A928]">
               Room PIN · {pin.slice(0, 3)} {pin.slice(3)}
@@ -421,7 +415,7 @@ export function PlayerArena({ pin }: { pin: string }) {
             <button
               type="submit"
               disabled={joining}
-              className="btn-shimmer w-full h-14 rounded-2xl bg-gradient-to-r from-[#F4A928] via-[#F7B747] to-[#E59D22] hover:brightness-105 disabled:opacity-50 text-[#090909] font-display font-bold text-lg cursor-pointer shadow-[0_14px_34px_-12px_rgba(244,169,40,0.65)]"
+              className="btn-shimmer w-full h-14 rounded-full btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#090909] font-display font-bold text-lg cursor-pointer"
             >
               {joining
                 ? "Entering Arena..."
@@ -446,18 +440,11 @@ export function PlayerArena({ pin }: { pin: string }) {
   const chosen = me?.submittedChoice ?? localChoice;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#090909] text-[#F5F1E8] relative overflow-hidden">
-      <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-45" />
-      <div
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(70% 35% at 50% 0%, rgba(244, 169, 40, 0.11), transparent 70%)",
-        }}
-      />
+    <div className="min-h-dvh flex flex-col bg-[#070606] text-[#F5F1E8] relative overflow-hidden">
+      <StageBackdrop compact />
 
       {/* Compact Mobile Top Bar */}
-      <header className="relative z-20 border-b border-[#242019] bg-[#0B0A09]/85 backdrop-blur-xl px-4 h-16 flex items-center justify-between gap-3">
+      <header className="relative z-20 border-b border-[#F4A928]/15 bg-[#090807]/80 backdrop-blur-2xl px-4 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <PlayerAvatar avatar={me?.avatar ?? avatar} size="sm" />
           <span className="font-display font-bold text-sm sm:text-base text-white truncate">

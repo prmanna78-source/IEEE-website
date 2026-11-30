@@ -107,7 +107,7 @@ export function HostLoginForm({
       <button
         type="submit"
         disabled={loading}
-        className="btn-shimmer w-full h-12 rounded-2xl bg-gradient-to-r from-[#F4A928] via-[#F7B747] to-[#E59D22] hover:brightness-105 disabled:opacity-50 text-[#090909] font-display font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_12px_30px_-12px_rgba(244,169,40,0.65)]"
+        className="btn-shimmer w-full h-12 rounded-full btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#090909] font-display font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />
