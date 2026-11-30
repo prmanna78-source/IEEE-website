@@ -19,6 +19,7 @@
     color: var(--text-ivory);
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -34,13 +35,62 @@
   }
 }
 
+/* Precision auditorium architectural dot-grid backdrop */
+.bg-stage-grid {
+  background-image: radial-gradient(rgba(244, 169, 40, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+}
+
+/* Luxury obsidian surface with top hairline highlight */
+.surface-glass {
+  background: linear-gradient(180deg, rgba(24, 22, 19, 0.94) 0%, rgba(14, 13, 12, 0.98) 100%);
+  box-shadow:
+    0 24px 64px -20px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.surface-gold-card {
+  background: linear-gradient(155deg, rgba(36, 28, 15, 0.92) 0%, rgba(15, 14, 12, 0.98) 100%);
+  box-shadow:
+    0 24px 64px -18px rgba(244, 169, 40, 0.18),
+    inset 0 1px 0 rgba(243, 212, 155, 0.18);
+}
+
+/* Subtle metallic text highlight for hero emphasis */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #f3d49b 0%, #f4a928 48%, #d99a32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d0d0d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2f2a21;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f4a928;
+}
+
 @keyframes floatSlow {
   0%,
   100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
   }
 }
 
@@ -50,7 +100,38 @@
     box-shadow: 0 0 0 0 rgba(244, 169, 40, 0.35);
   }
   50% {
-    box-shadow: 0 0 28px 2px rgba(244, 169, 40, 0.18);
+    box-shadow: 0 0 34px 4px rgba(244, 169, 40, 0.22);
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
   }
 }
 
@@ -62,3 +143,35 @@
   animation: pulseGold 2.4s ease-in-out infinite;
 }
 
+.animate-fade-up {
+  animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pop-in {
+  animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  transform: translateX(240%) skewX(-18deg);
+}

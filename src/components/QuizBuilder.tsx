@@ -6,8 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   Check,
+  Clock,
   Download,
   FileSpreadsheet,
   Play,
@@ -18,6 +20,7 @@ import {
   Upload,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { OPTION_STYLES } from "@/lib/options-theme";
 import {
   downloadKahootTemplateXlsx,
   parseQuizSpreadsheet,
@@ -42,12 +45,14 @@ export function QuizBuilder() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get("id");
+  const highlightImport = searchParams.get("import") === "1";
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("IEEE CS GITAM");
   const [questions, setQuestions] = useState<QuizQuestion[]>([blankMcq(0)]);
   const [appendOnImport, setAppendOnImport] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [importWarnings, setImportWarnings] = useState<string[]>([]);
   const [loading, setLoading] = useState(Boolean(editId));
   const [saving, setSaving] = useState(false);
@@ -127,12 +132,7 @@ export function QuizBuilder() {
     );
   }
 
-  async function handleImportSpreadsheet(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+  async function importSpreadsheetFile(file: File) {
     setErrorMsg("");
     setStatusMsg("");
     setImportWarnings([]);
@@ -167,6 +167,27 @@ export function QuizBuilder() {
           : "Failed to parse spreadsheet file."
       );
     }
+  }
+
+  async function handleImportSpreadsheet(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    await importSpreadsheetFile(file);
+  }
+
+  async function handleDropSpreadsheet(e: React.DragEvent<HTMLElement>) {
+    e.preventDefault();
+    setDragActive(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+      setErrorMsg("Drop a valid .xlsx, .xls, or .csv quiz spreadsheet.");
+      return;
+    }
+    await importSpreadsheetFile(file);
   }
 
   function handleExportJson() {
@@ -274,21 +295,41 @@ export function QuizBuilder() {
     }
   }
 
+  const totalSec = questions.reduce((acc, q) => acc + (q.timeLimitSec || 20), 0);
+  const estMinutes = Math.max(1, Math.ceil(totalSec / 60));
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-[#A5A5A5]">
+      <div className="min-h-screen flex items-center justify-center bg-[#090909] text-[#A5A5A5]">
         Loading quiz studio...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090909] text-[#F5F1E8]">
-      <header className="border-b border-[#242019] bg-[#0D0D0D]/95 backdrop-blur sticky top-0 z-20 px-5 sm:px-8 h-18 flex items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col bg-[#090909] text-[#F5F1E8] relative overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-45" />
+      <div
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            "radial-gradient(60% 35% at 50% 0%, rgba(244, 169, 40, 0.11), transparent 70%)",
+        }}
+      />
+
+      <header className="relative z-20 border-b border-[#242019] bg-[#0B0A09]/85 backdrop-blur-xl sticky top-0 px-5 sm:px-8 h-18 flex items-center justify-between gap-4">
         <BrandMark compact />
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <label className="px-3 py-2 rounded-lg bg-[#161616] border border-[#2E2B24] hover:border-[#F4A928]/60 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#151310] border border-[#2C261D] text-xs text-[#A5A5A5] mr-1">
+            <span className="font-bold text-white tabular-nums">{questions.length}</span>
+            <span>questions</span>
+            <span className="text-[#3E3526]">·</span>
+            <Clock className="w-3.5 h-3.5 text-[#F4A928]" />
+            <span className="tabular-nums">~{estMinutes}m</span>
+          </div>
+
+          <label className="px-3 py-2 rounded-xl bg-[#151310] border border-[#2E2B24] hover:border-[#F4A928]/70 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
             <Upload className="w-3.5 h-3.5 text-[#F4A928]" />
             <span className="hidden md:inline">JSON</span>
             <input
@@ -301,7 +342,7 @@ export function QuizBuilder() {
           <button
             type="button"
             onClick={handleExportJson}
-            className="px-3 py-2 rounded-lg bg-[#161616] border border-[#2E2B24] hover:border-[#F4A928]/60 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-[#151310] border border-[#2E2B24] hover:border-[#F4A928]/70 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Download className="w-3.5 h-3.5 text-[#F4A928]" />
             <span className="hidden md:inline">Export</span>
@@ -310,7 +351,7 @@ export function QuizBuilder() {
             type="button"
             disabled={saving}
             onClick={() => void saveQuiz(false)}
-            className="px-4 py-2 rounded-lg bg-[#1D1D1D] border border-[#3B3325] hover:border-[#F4A928] text-xs sm:text-sm font-display font-bold text-white inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#191713] border border-[#3B3325] hover:border-[#F4A928] text-xs sm:text-sm font-display font-bold text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Save className="w-4 h-4 text-[#F4A928]" />
             <span>{saving ? "Saving..." : "Save"}</span>
@@ -319,7 +360,7 @@ export function QuizBuilder() {
             type="button"
             disabled={saving}
             onClick={() => void saveQuiz(true)}
-            className="px-4 py-2 rounded-lg bg-[#F4A928] hover:bg-[#f7b747] text-xs sm:text-sm font-display font-bold text-[#090909] inline-flex items-center gap-1.5 cursor-pointer"
+            className="btn-shimmer px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-[#F4A928] to-[#E59D22] text-xs sm:text-sm font-display font-bold text-[#090909] inline-flex items-center gap-1.5 cursor-pointer shadow-[0_8px_24px_-8px_rgba(244,169,40,0.65)]"
           >
             <Play className="w-4 h-4 fill-current" />
             <span>Save &amp; Host</span>
@@ -327,35 +368,52 @@ export function QuizBuilder() {
         </div>
       </header>
 
-      <main className="max-w-4xl w-full mx-auto px-5 sm:px-8 py-8 space-y-6">
-        <div className="flex items-center justify-between">
+      <main className="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 py-8 space-y-6 animate-fade-up">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F4A928]">
-              Quiz Studio
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
+              REIGNITE Quiz Studio
             </p>
-            <h1 className="font-display text-3xl font-bold text-white mt-1">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mt-1">
               {editId ? "Edit Quiz Deck" : "Create New Live Quiz"}
             </h1>
           </div>
-          <Link href="/" className="text-xs text-[#A5A5A5] hover:text-white">
-            ← Back to Launchpad
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141310] border border-[#2C261D] hover:border-[#F4A928]/60 text-xs font-medium text-[#A5A5A5] hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Launchpad</span>
           </Link>
         </div>
 
-        {/* Kahoot-Compatible Excel (.XLSX) Import Banner */}
-        <section className="rounded-2xl bg-gradient-to-br from-[#19150D] to-[#121212] border border-[#6E501C] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Kahoot-Compatible Excel (.XLSX) Drag & Drop Import Zone */}
+        <section
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragActive(true);
+          }}
+          onDragLeave={() => setDragActive(false)}
+          onDrop={(e) => void handleDropSpreadsheet(e)}
+          className={`rounded-3xl surface-gold-card border-2 border-dashed p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-all ${
+            dragActive
+              ? "border-[#F4A928] ring-2 ring-[#F4A928]/40 bg-[#2A2010]/75 scale-[1.005]"
+              : highlightImport
+              ? "border-[#F4A928] ring-1 ring-[#F4A928]/35"
+              : "border-[#6E501C]/80 hover:border-[#F4A928]/80"
+          }`}
+        >
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#F4A928]">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#F4A928]">
               <FileSpreadsheet className="w-4 h-4" />
-              <span>Kahoot-Compatible Excel Import</span>
+              <span>Kahoot-Compatible Excel Import · Drag &amp; Drop</span>
             </div>
-            <p className="text-sm text-[#F5F1E8]">
-              Upload any <code className="text-[#F4A928]">.xlsx</code>,{" "}
+            <p className="text-sm text-[#F5F1E8] leading-relaxed">
+              Drop or upload any <code className="text-[#F4A928]">.xlsx</code>,{" "}
               <code className="text-[#F4A928]">.xls</code>, or{" "}
-              <code className="text-[#F4A928]">.csv</code> quiz sheet—supports
-              official Kahoot templates and flat columns.
+              <code className="text-[#F4A928]">.csv</code> quiz sheet—supports official Kahoot templates and flat columns.
             </p>
-            <label className="inline-flex items-center gap-2 text-xs text-[#A5A5A5] cursor-pointer pt-1">
+            <label className="inline-flex items-center gap-2 text-xs text-[#A5A5A5] cursor-pointer pt-1 select-none">
               <input
                 type="checkbox"
                 checked={appendOnImport}
@@ -370,12 +428,12 @@ export function QuizBuilder() {
             <button
               type="button"
               onClick={() => void downloadKahootTemplateXlsx()}
-              className="h-10 px-4 rounded-xl bg-[#181818] border border-[#3B3325] hover:border-[#F4A928] text-xs font-semibold text-[#F3D49B] inline-flex items-center gap-2 cursor-pointer"
+              className="h-11 px-4 rounded-xl bg-[#161410] border border-[#3B3325] hover:border-[#F4A928] text-xs font-semibold text-[#F3D49B] inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download .XLSX Template</span>
             </button>
-            <label className="h-10 px-4 rounded-xl bg-[#F4A928] hover:bg-[#f7b747] text-xs font-display font-bold text-[#090909] inline-flex items-center gap-2 cursor-pointer">
+            <label className="btn-shimmer h-11 px-4 rounded-xl bg-gradient-to-r from-[#F4A928] to-[#E59D22] text-xs font-display font-bold text-[#090909] inline-flex items-center gap-2 cursor-pointer shadow-[0_8px_24px_-8px_rgba(244,169,40,0.6)]">
               <Upload className="w-3.5 h-3.5" />
               <span>Import .XLSX / .CSV</span>
               <input
@@ -389,12 +447,12 @@ export function QuizBuilder() {
         </section>
 
         {statusMsg ? (
-          <div className="rounded-xl bg-[#0F2415] border border-[#34A853] px-4 py-3 text-sm text-[#5ECE7B]">
+          <div className="animate-pop-in rounded-2xl bg-[#0F2415] border border-[#34A853] px-4 py-3 text-sm font-medium text-[#5ECE7B]">
             {statusMsg}
           </div>
         ) : null}
         {importWarnings.length > 0 ? (
-          <div className="rounded-xl bg-[#221909] border border-[#F4A928]/60 px-4 py-3 text-xs text-[#F3D49B] space-y-1">
+          <div className="animate-pop-in rounded-2xl bg-[#221909] border border-[#F4A928]/60 px-4 py-3 text-xs text-[#F3D49B] space-y-1">
             <div className="font-bold flex items-center gap-1.5 text-[#F4A928]">
               <AlertTriangle className="w-4 h-4" />
               <span>Import Notes</span>
@@ -405,16 +463,16 @@ export function QuizBuilder() {
           </div>
         ) : null}
         {errorMsg ? (
-          <div className="rounded-xl bg-[#2B1212] border border-[#E5534B] px-4 py-3 text-sm text-[#F07870]">
+          <div className="animate-pop-in rounded-2xl bg-[#2B1212] border border-[#E5534B] px-4 py-3 text-sm font-medium text-[#F07870]">
             {errorMsg}
           </div>
         ) : null}
 
-        {/* Quiz Meta Card */}
-        <section className="rounded-2xl bg-[#141414] border border-[#2E2B24] p-6 space-y-4">
+        {/* Quiz Metadata Card */}
+        <section className="rounded-3xl surface-glass border border-[#2E2B24] p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs uppercase tracking-wider text-[#A5A5A5] mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#A5A5A5] mb-1.5">
                 Quiz Title
               </label>
               <input
@@ -422,23 +480,23 @@ export function QuizBuilder() {
                 placeholder="e.g. 404: Brain Not Found — Round 1"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none text-white font-display font-bold"
+                className="w-full h-11 px-4 rounded-xl bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none text-white font-display font-bold transition-colors"
               />
             </div>
             <div>
-              <label className="block text-xs uppercase tracking-wider text-[#A5A5A5] mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#A5A5A5] mb-1.5">
                 Category Tag
               </label>
               <input
                 type="text"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-lg bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none text-white text-sm"
+                className="w-full h-11 px-4 rounded-xl bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none text-white text-sm transition-colors"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs uppercase tracking-wider text-[#A5A5A5] mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#A5A5A5] mb-1.5">
               Description
             </label>
             <input
@@ -446,7 +504,7 @@ export function QuizBuilder() {
               placeholder="Short summary shown in the host launcher"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-lg bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none text-sm text-[#F5F1E8]"
+              className="w-full h-11 px-4 rounded-xl bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none text-sm text-[#F5F1E8] transition-colors"
             />
           </div>
         </section>
@@ -456,21 +514,21 @@ export function QuizBuilder() {
           {questions.map((q, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-[#141414] border border-[#2E2B24] p-6 space-y-4"
+              className="rounded-3xl surface-glass border border-[#2E2B24] hover:border-[#413829] p-6 space-y-4 transition-colors"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="px-2.5 py-1 rounded-md bg-[#F4A928]/15 border border-[#F4A928]/40 font-display font-bold text-xs text-[#F4A928]">
+                  <span className="px-3 py-1 rounded-xl bg-[#F4A928]/15 border border-[#F4A928]/45 font-display font-bold text-xs text-[#F4A928]">
                     Q{idx + 1}
                   </span>
-                  <div className="inline-flex rounded-lg bg-[#090909] border border-[#2E2B24] p-0.5 text-xs">
+                  <div className="inline-flex rounded-xl bg-[#090909] border border-[#2E2B24] p-0.5 text-xs">
                     <button
                       type="button"
                       onClick={() => switchType(idx, "mcq")}
-                      className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                      className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
                         q.questionType === "mcq"
                           ? "bg-[#F4A928] text-[#090909] font-bold"
-                          : "text-[#A5A5A5]"
+                          : "text-[#A5A5A5] hover:text-white"
                       }`}
                     >
                       4-Choice MCQ
@@ -478,10 +536,10 @@ export function QuizBuilder() {
                     <button
                       type="button"
                       onClick={() => switchType(idx, "tf")}
-                      className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                      className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
                         q.questionType === "tf"
                           ? "bg-[#F4A928] text-[#090909] font-bold"
-                          : "text-[#A5A5A5]"
+                          : "text-[#A5A5A5] hover:text-white"
                       }`}
                     >
                       True / False
@@ -497,7 +555,7 @@ export function QuizBuilder() {
                         timeLimitSec: Number(e.target.value),
                       })
                     }
-                    className="h-8 px-2 rounded-lg bg-[#090909] border border-[#2E2B24] text-xs text-white"
+                    className="h-8 px-2.5 rounded-xl bg-[#090909] border border-[#2E2B24] text-xs font-medium text-white cursor-pointer"
                   >
                     {[10, 15, 20, 30, 45, 60].map((s) => (
                       <option key={s} value={s}>
@@ -511,10 +569,10 @@ export function QuizBuilder() {
                     onClick={() =>
                       updateQuestion(idx, { doublePoints: !q.doublePoints })
                     }
-                    className={`h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                    className={`h-8 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all ${
                       q.doublePoints
-                        ? "bg-[#F4A928]/20 border-[#F4A928] text-[#F4A928]"
-                        : "bg-[#090909] border-[#2E2B24] text-[#A5A5A5]"
+                        ? "bg-[#F4A928]/20 border-[#F4A928] text-[#F4A928] shadow-[0_0_14px_-4px_rgba(244,169,40,0.6)]"
+                        : "bg-[#090909] border-[#2E2B24] text-[#A5A5A5] hover:text-white"
                     }`}
                   >
                     <Sparkles className="w-3 h-3" />
@@ -524,7 +582,7 @@ export function QuizBuilder() {
                   <button
                     type="button"
                     onClick={() => moveQuestion(idx, -1)}
-                    className="p-1.5 rounded-lg bg-[#090909] border border-[#2E2B24] text-[#A5A5A5] hover:text-white cursor-pointer"
+                    className="p-1.5 rounded-xl bg-[#090909] border border-[#2E2B24] text-[#A5A5A5] hover:text-white cursor-pointer"
                     title="Move Up"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
@@ -532,7 +590,7 @@ export function QuizBuilder() {
                   <button
                     type="button"
                     onClick={() => moveQuestion(idx, 1)}
-                    className="p-1.5 rounded-lg bg-[#090909] border border-[#2E2B24] text-[#A5A5A5] hover:text-white cursor-pointer"
+                    className="p-1.5 rounded-xl bg-[#090909] border border-[#2E2B24] text-[#A5A5A5] hover:text-white cursor-pointer"
                     title="Move Down"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
@@ -541,7 +599,7 @@ export function QuizBuilder() {
                     type="button"
                     onClick={() => removeQuestion(idx)}
                     disabled={questions.length <= 1}
-                    className="p-1.5 rounded-lg bg-[#090909] border border-[#2E2B24] text-[#A5A5A5] hover:text-[#F07870] disabled:opacity-40 cursor-pointer"
+                    className="p-1.5 rounded-xl bg-[#090909] border border-[#2E2B24] text-[#A5A5A5] hover:text-[#F07870] disabled:opacity-40 cursor-pointer"
                     title="Delete Question"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -554,33 +612,41 @@ export function QuizBuilder() {
                 placeholder="Type your question prompt here..."
                 value={q.prompt}
                 onChange={(e) => updateQuestion(idx, { prompt: e.target.value })}
-                className="w-full h-12 px-4 rounded-xl bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none font-display font-bold text-base text-white"
+                className="w-full h-12 px-4 rounded-2xl bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none font-display font-bold text-base text-white transition-colors"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {q.options.map((opt, oIdx) => {
                   const isCorrect = q.correctIndex === oIdx;
+                  const st = OPTION_STYLES[oIdx % OPTION_STYLES.length];
                   return (
                     <div
                       key={oIdx}
-                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border ${
+                      className={`flex items-center gap-2.5 p-2.5 rounded-2xl border transition-all ${
                         isCorrect
-                          ? "bg-[#102416] border-[#34A853]"
-                          : "bg-[#090909] border-[#2A261E]"
+                          ? "bg-[#102416] border-[#34A853] shadow-[0_0_20px_-8px_rgba(52,168,83,0.5)]"
+                          : "bg-[#0B0A09] border-[#2A261E] focus-within:border-[#4D4230]"
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => updateQuestion(idx, { correctIndex: oIdx })}
-                        className={`w-8 h-8 rounded-lg shrink-0 flex items-center justify-center border cursor-pointer ${
+                        className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center border cursor-pointer transition-colors ${
                           isCorrect
                             ? "bg-[#34A853] border-[#34A853] text-[#090909]"
-                            : "bg-[#181818] border-[#383329] text-transparent hover:border-[#34A853]"
+                            : "bg-[#171613] border-[#383329] text-transparent hover:border-[#34A853]"
                         }`}
                         title="Mark as correct answer"
                       >
                         <Check className="w-4 h-4 stroke-[3]" />
                       </button>
+
+                      <span
+                        className={`w-6 h-6 rounded-lg shrink-0 font-display font-bold text-[11px] flex items-center justify-center ${st.badgeBg}`}
+                      >
+                        {st.symbol}
+                      </span>
+
                       <input
                         type="text"
                         placeholder={`Option ${oIdx + 1}`}
@@ -591,7 +657,7 @@ export function QuizBuilder() {
                           nextOpts[oIdx] = e.target.value;
                           updateQuestion(idx, { options: nextOpts });
                         }}
-                        className="flex-1 bg-transparent text-sm text-white focus:outline-none"
+                        className="flex-1 min-w-0 bg-transparent text-sm text-white focus:outline-none"
                       />
                     </div>
                   );
@@ -605,7 +671,7 @@ export function QuizBuilder() {
                 onChange={(e) =>
                   updateQuestion(idx, { explanation: e.target.value })
                 }
-                className="w-full h-10 px-3.5 rounded-lg bg-[#0E0E0E] border border-[#242019] focus:border-[#F4A928]/60 focus:outline-none text-xs text-[#F3D49B]"
+                className="w-full h-10 px-4 rounded-xl bg-[#0D0C0A] border border-[#242019] focus:border-[#F4A928]/60 focus:outline-none text-xs text-[#F3D49B] transition-colors"
               />
             </div>
           ))}
@@ -615,7 +681,7 @@ export function QuizBuilder() {
             onClick={() =>
               setQuestions((prev) => [...prev, blankMcq(prev.length)])
             }
-            className="w-full h-13 rounded-2xl border-2 border-dashed border-[#3B3325] hover:border-[#F4A928] text-sm font-display font-bold text-[#F4A928] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full h-14 rounded-2xl border-2 border-dashed border-[#3B3325] hover:border-[#F4A928] hover:bg-[#16130D] text-sm font-display font-bold text-[#F4A928] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Question</span>
