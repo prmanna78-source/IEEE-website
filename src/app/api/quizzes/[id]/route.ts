@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { ensureDatabase, getSql } from "@/lib/db";
+import { cleanPgText, normalizeIncomingQuestions } from "@/lib/quiz-validation";
 import type { QuestionType } from "@/lib/types";
 
 export async function GET(
@@ -72,16 +73,7 @@ export async function PUT(
       title?: string;
       description?: string;
       category?: string;
-      questions?: {
-        prompt: string;
-        questionType?: QuestionType;
-        options: string[];
-        correctIndex: number;
-        timeLimitSec?: number;
-        points?: number;
-        doublePoints?: boolean;
-        explanation?: string;
-      }[];
+      questions?: unknown;
     };
 
     const sql = getSql();
@@ -90,33 +82,34 @@ export async function PUT(
       return NextResponse.json({ error: "Quiz not found." }, { status: 404 });
     }
 
-    const title = (body.title ?? "").trim();
-    const questions = Array.isArray(body.questions) ? body.questions : [];
-    if (!title || questions.length === 0) {
+    const title = cleanPgText(body.title);
+    if (!title) {
       return NextResponse.json(
         { error: "Title and at least 1 question are required." },
         { status: 400 }
       );
     }
 
+    const validated = normalizeIncomingQuestions(body.questions);
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
+    }
+    const questions = validated.questions;
+
     await sql`
       UPDATE quizzes
       SET
         title = ${title},
-        description = ${(body.description ?? "").trim()},
-        category = ${(body.category ?? "General").trim() || "General"},
+        description = ${cleanPgText(body.description)},
+        category = ${cleanPgText(body.category) || "General"},
         updated_at = NOW()
       WHERE id = ${id}
     `;
 
     await sql`DELETE FROM questions WHERE quiz_id = ${id}`;
 
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
-      const qType: QuestionType =
-        q.questionType === "tf" || q.options.length === 2 ? "tf" : "mcq";
-      const cleanOpts = q.options.map((o) => String(o).trim() || "Option");
-      const qId = `${id}-q${i}-${crypto.randomBytes(3).toString("hex")}`;
+    for (const q of questions) {
+      const qId = `${id}-q${q.orderIndex}-${crypto.randomBytes(3).toString("hex")}`;
       await sql`
         INSERT INTO questions (
           id, quiz_id, order_idx, prompt, question_type,
@@ -124,13 +117,13 @@ export async function PUT(
           double_points, explanation
         )
         VALUES (
-          ${qId}, ${id}, ${i}, ${q.prompt.trim()}, ${qType},
-          ${JSON.stringify(cleanOpts)}::jsonb,
-          ${Number(q.correctIndex)},
-          ${Math.min(120, Math.max(5, Number(q.timeLimitSec ?? 20)))},
-          ${Number(q.points ?? 1000)},
-          ${Boolean(q.doublePoints)},
-          ${(q.explanation ?? "").trim()}
+          ${qId}, ${id}, ${q.orderIndex}, ${q.prompt}, ${q.questionType},
+          ${JSON.stringify(q.options)}::jsonb,
+          ${q.correctIndex},
+          ${q.timeLimitSec},
+          ${q.points},
+          ${q.doublePoints},
+          ${q.explanation}
         )
       `;
     }

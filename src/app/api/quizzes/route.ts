@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { ensureDatabase, getSql } from "@/lib/db";
-import type { QuestionType, QuizQuestion } from "@/lib/types";
+import {
+  cleanPgText,
+  normalizeIncomingQuestions,
+} from "@/lib/quiz-validation";
 
 export async function GET() {
   try {
@@ -37,28 +40,18 @@ export async function GET() {
   }
 }
 
-interface IncomingQuestion {
-  prompt: string;
-  questionType?: QuestionType;
-  options: string[];
-  correctIndex: number;
-  timeLimitSec?: number;
-  points?: number;
-  doublePoints?: boolean;
-  explanation?: string;
-}
-
 export async function POST(req: Request) {
+  let createdQuizId: string | null = null;
   try {
     await ensureDatabase();
     const body = (await req.json()) as {
       title?: string;
       description?: string;
       category?: string;
-      questions?: IncomingQuestion[];
+      questions?: unknown;
     };
 
-    const title = (body.title ?? "").trim();
+    const title = cleanPgText(body.title);
     if (!title) {
       return NextResponse.json(
         { error: "Quiz title is required." },
@@ -66,35 +59,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const questions = Array.isArray(body.questions) ? body.questions : [];
-    if (questions.length === 0) {
-      return NextResponse.json(
-        { error: "At least one question is required." },
-        { status: 400 }
-      );
+    const validated = normalizeIncomingQuestions(body.questions);
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
     }
-
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
-      if (!q.prompt?.trim()) {
-        return NextResponse.json(
-          { error: `Question ${i + 1} needs a prompt.` },
-          { status: 400 }
-        );
-      }
-      if (!Array.isArray(q.options) || q.options.length < 2) {
-        return NextResponse.json(
-          { error: `Question ${i + 1} needs at least 2 options.` },
-          { status: 400 }
-        );
-      }
-      if (q.correctIndex < 0 || q.correctIndex >= q.options.length) {
-        return NextResponse.json(
-          { error: `Question ${i + 1} has invalid correct option index.` },
-          { status: 400 }
-        );
-      }
-    }
+    const questions = validated.questions;
 
     const sql = getSql();
     const id = `quiz-${crypto.randomBytes(5).toString("hex")}`;
@@ -103,18 +72,15 @@ export async function POST(req: Request) {
       VALUES (
         ${id},
         ${title},
-        ${(body.description ?? "").trim()},
-        ${(body.category ?? "Custom").trim() || "Custom"},
+        ${cleanPgText(body.description)},
+        ${cleanPgText(body.category) || "Custom"},
         FALSE
       )
     `;
+    createdQuizId = id;
 
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
-      const qType: QuestionType =
-        q.questionType === "tf" || q.options.length === 2 ? "tf" : "mcq";
-      const cleanOpts = q.options.map((o) => String(o).trim() || "Option");
-      const qId = `${id}-q${i}-${crypto.randomBytes(3).toString("hex")}`;
+    for (const q of questions) {
+      const qId = `${id}-q${q.orderIndex}-${crypto.randomBytes(3).toString("hex")}`;
       await sql`
         INSERT INTO questions (
           id, quiz_id, order_idx, prompt, question_type,
@@ -122,19 +88,26 @@ export async function POST(req: Request) {
           double_points, explanation
         )
         VALUES (
-          ${qId}, ${id}, ${i}, ${q.prompt.trim()}, ${qType},
-          ${JSON.stringify(cleanOpts)}::jsonb,
-          ${Number(q.correctIndex)},
-          ${Math.min(120, Math.max(5, Number(q.timeLimitSec ?? 20)))},
-          ${Number(q.points ?? 1000)},
-          ${Boolean(q.doublePoints)},
-          ${(q.explanation ?? "").trim()}
+          ${qId}, ${id}, ${q.orderIndex}, ${q.prompt}, ${q.questionType},
+          ${JSON.stringify(q.options)}::jsonb,
+          ${q.correctIndex},
+          ${q.timeLimitSec},
+          ${q.points},
+          ${q.doublePoints},
+          ${q.explanation}
         )
       `;
     }
 
     return NextResponse.json({ id }, { status: 201 });
   } catch (err) {
+    if (createdQuizId) {
+      try {
+        await getSql()`DELETE FROM quizzes WHERE id = ${createdQuizId}`;
+      } catch {
+        // ignore rollback failure
+      }
+    }
     console.error("POST /api/quizzes error:", err);
     return NextResponse.json(
       { error: "Failed to create quiz." },
