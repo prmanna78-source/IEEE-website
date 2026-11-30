@@ -123,7 +123,9 @@ export async function POST(
         last_delta = ${pointsAwarded},
         last_correct = ${isCorrect},
         last_response_ms = ${Math.round(clampedElapsed)},
-        last_answered_at = NOW()
+        last_answered_at = NOW(),
+        left_at = NULL,
+        last_seen_at = NOW()
       WHERE id = ${playerId}
     `;
 

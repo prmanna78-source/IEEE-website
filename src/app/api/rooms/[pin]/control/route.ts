@@ -75,6 +75,7 @@ export async function POST(
         SET streak = 0, last_delta = 0, last_correct = FALSE, last_response_ms = NULL
         WHERE p.room_pin = ${pin}
           AND p.kicked = FALSE
+          AND p.left_at IS NULL
           AND NOT EXISTS (
             SELECT 1 FROM answers a
             WHERE a.room_pin = ${pin} AND a.q_idx = ${curIdx} AND a.player_id = p.id
@@ -109,7 +110,7 @@ export async function POST(
                 ORDER BY score DESC, last_answered_at ASC NULLS LAST, joined_at ASC
               )::int AS rn
             FROM players
-            WHERE room_pin = ${pin} AND kicked = FALSE
+            WHERE room_pin = ${pin} AND kicked = FALSE AND left_at IS NULL
           )
           UPDATE players p
           SET

@@ -69,7 +69,7 @@ export async function getRoomState(
     sql`
       SELECT
         id, nickname, avatar, score, streak, best_streak, last_delta, last_correct,
-        last_response_ms, prev_rank, kicked
+        last_response_ms, prev_rank, kicked, left_at
       FROM players
       WHERE room_pin = ${pin}
       ORDER BY score DESC, last_answered_at ASC NULLS LAST, joined_at ASC
@@ -137,7 +137,11 @@ export async function getRoomState(
     };
   }
 
-  const activePlayers = playerRows.filter((p) => !p.kicked);
+  const activePlayers = playerRows.filter((p) => !p.kicked && !p.left_at);
+  const activePlayerIds = new Set(activePlayers.map((p) => String(p.id)));
+  const activeAnswerRows = answerRows.filter((a) =>
+    activePlayerIds.has(String(a.player_id))
+  );
   const leaderboard: LeaderboardEntry[] = activePlayers.map((p, idx) => {
     const rank = idx + 1;
     const prevRank = Number(p.prev_rank ?? 0);
@@ -250,7 +254,7 @@ export async function getRoomState(
     questionStartedAtMs,
     questionEndsAtMs,
     playerCount: activePlayers.length,
-    answeredCount: answerRows.length,
+    answeredCount: activeAnswerRows.length,
     optionCounts,
     fastestPlayer,
     sparks: sparkRows.map((s) => ({

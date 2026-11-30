@@ -39,7 +39,7 @@ export async function POST(
     // Allow reconnect if valid non-kicked existingPlayerId belongs to this room
     if (body.existingPlayerId) {
       const existing = await sql`
-        SELECT id, nickname, avatar, kicked
+        SELECT id, nickname, avatar, kicked, left_at
         FROM players
         WHERE id = ${body.existingPlayerId} AND room_pin = ${pin}
       `;
@@ -49,6 +49,16 @@ export async function POST(
             { error: "You were removed from this room by the host." },
             { status: 403 }
           );
+        }
+        await sql`
+          UPDATE players
+          SET left_at = NULL, last_seen_at = NOW()
+          WHERE id = ${body.existingPlayerId} AND room_pin = ${pin}
+        `;
+        if (existing[0].left_at) {
+          await sql`
+            UPDATE rooms SET version = version + 1, updated_at = NOW() WHERE pin = ${pin}
+          `;
         }
         const state = await getRoomState(pin, {
           playerId: String(existing[0].id),
@@ -77,23 +87,45 @@ export async function POST(
       );
     }
 
-    const taken = await sql`
-      SELECT id FROM players
+    const avatar = sanitizeAvatarId(body.avatar);
+    const existingByName = await sql`
+      SELECT
+        id, kicked,
+        (left_at IS NULL AND last_seen_at > NOW() - INTERVAL '25 seconds') AS is_active
+      FROM players
       WHERE room_pin = ${pin} AND LOWER(nickname) = LOWER(${nickname})
     `;
-    if (taken.length > 0) {
-      return NextResponse.json(
-        { error: "That nickname is already taken in this room. Try another!" },
-        { status: 409 }
-      );
+
+    let playerId: string;
+    if (existingByName.length > 0) {
+      const row = existingByName[0];
+      if (row.kicked) {
+        return NextResponse.json(
+          { error: "You were removed from this room by the host." },
+          { status: 403 }
+        );
+      }
+      if (row.is_active) {
+        return NextResponse.json(
+          { error: "That nickname is already active in this room. Try another!" },
+          { status: 409 }
+        );
+      }
+      // Former player who left or disconnected — let them rejoin seamlessly
+      playerId = String(row.id);
+      await sql`
+        UPDATE players
+        SET nickname = ${nickname}, avatar = ${avatar}, left_at = NULL, last_seen_at = NOW()
+        WHERE id = ${playerId} AND room_pin = ${pin}
+      `;
+    } else {
+      playerId = `p-${crypto.randomBytes(6).toString("hex")}`;
+      await sql`
+        INSERT INTO players (id, room_pin, nickname, avatar, left_at, last_seen_at)
+        VALUES (${playerId}, ${pin}, ${nickname}, ${avatar}, NULL, NOW())
+      `;
     }
 
-    const avatar = sanitizeAvatarId(body.avatar);
-    const playerId = `p-${crypto.randomBytes(6).toString("hex")}`;
-    await sql`
-      INSERT INTO players (id, room_pin, nickname, avatar)
-      VALUES (${playerId}, ${pin}, ${nickname}, ${avatar})
-    `;
     await sql`
       UPDATE rooms SET version = version + 1, updated_at = NOW() WHERE pin = ${pin}
     `;

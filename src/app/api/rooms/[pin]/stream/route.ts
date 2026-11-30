@@ -32,6 +32,8 @@ export async function GET(
     async start(controller) {
       let closed = false;
       let lastVersion = -1;
+      let lastPresenceTouchMs = 0;
+      let lastStaleSweepMs = 0;
       const startedAt = Date.now();
       const maxStreamMs = 220_000; // Cleanly close before Vercel 300s limit; EventSource reconnects automatically.
 
@@ -53,6 +55,35 @@ export async function GET(
       const pushSnapshot = async () => {
         if (closed) return;
         try {
+          const now = Date.now();
+          if (playerId && now - lastPresenceTouchMs >= 8_000) {
+            lastPresenceTouchMs = now;
+            await sql`
+              UPDATE players
+              SET last_seen_at = NOW()
+              WHERE id = ${playerId}
+                AND room_pin = ${pin}
+                AND kicked = FALSE
+                AND left_at IS NULL
+            `;
+          } else if (isHost && now - lastStaleSweepMs >= 5_000) {
+            lastStaleSweepMs = now;
+            await sql`
+              WITH expired AS (
+                UPDATE players
+                SET left_at = NOW()
+                WHERE room_pin = ${pin}
+                  AND kicked = FALSE
+                  AND left_at IS NULL
+                  AND last_seen_at < NOW() - INTERVAL '25 seconds'
+                RETURNING id
+              )
+              UPDATE rooms
+              SET version = version + 1, updated_at = NOW()
+              WHERE pin = ${pin} AND EXISTS (SELECT 1 FROM expired)
+            `;
+          }
+
           const vRows = await sql`
             SELECT version, status FROM rooms WHERE pin = ${pin}
           `;

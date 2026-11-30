@@ -86,6 +86,8 @@ export async function ensureDatabase(): Promise<void> {
           last_response_ms INT,
           prev_rank INT NOT NULL DEFAULT 0,
           kicked BOOLEAN NOT NULL DEFAULT FALSE,
+          left_at TIMESTAMPTZ,
+          last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           last_answered_at TIMESTAMPTZ,
           UNIQUE (room_pin, nickname)
@@ -94,6 +96,8 @@ export async function ensureDatabase(): Promise<void> {
       await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_response_ms INT`;
       await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS prev_rank INT NOT NULL DEFAULT 0`;
       await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT 'bot'`;
+      await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS left_at TIMESTAMPTZ`;
+      await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_players_room_score
         ON players (room_pin, score DESC, joined_at ASC)

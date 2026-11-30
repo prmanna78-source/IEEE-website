@@ -36,6 +36,11 @@ export async function POST(
 
     const id = `sp-${crypto.randomBytes(5).toString("hex")}`;
     await sql`
+      UPDATE players
+      SET left_at = NULL, last_seen_at = NOW()
+      WHERE id = ${playerId} AND room_pin = ${pin}
+    `;
+    await sql`
       INSERT INTO sparks (id, room_pin, nickname, avatar, kind)
       VALUES (${id}, ${pin}, ${String(pRows[0].nickname)}, ${sanitizeAvatarId(pRows[0].avatar)}, ${kind})
     `;

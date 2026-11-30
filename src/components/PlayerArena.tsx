@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -8,8 +8,8 @@ import {
   Dices,
   Flame,
   Loader2,
+  LogOut,
   Rocket,
-  Sparkles,
   ThumbsUp,
   TrendingUp,
   Trophy,
@@ -49,6 +49,9 @@ export function PlayerArena({ pin }: { pin: string }) {
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [sparkCooldown, setSparkCooldown] = useState(false);
   const [lastSparkLabel, setLastSparkLabel] = useState("");
+  const [leaving, setLeaving] = useState(false);
+  const [leftNotice, setLeftNotice] = useState(false);
+  const intentionalLeaveRef = useRef(false);
 
   // Seamless reconnect from sessionStorage
   useEffect(() => {
@@ -127,6 +130,31 @@ export function PlayerArena({ pin }: { pin: string }) {
     };
   }, [pin, playerId, applyState]);
 
+  // Notify backend immediately on tab close / navigation so projector removes name in real time
+  useEffect(() => {
+    if (!playerId) return;
+    const notifyLeave = () => {
+      if (intentionalLeaveRef.current) return;
+      const payload = JSON.stringify({ playerId });
+      const url = `/api/rooms/${pin}/leave`;
+      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+        navigator.sendBeacon(
+          url,
+          new Blob([payload], { type: "application/json" })
+        );
+      } else {
+        void fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        });
+      }
+    };
+    window.addEventListener("pagehide", notifyLeave);
+    return () => window.removeEventListener("pagehide", notifyLeave);
+  }, [pin, playerId]);
+
   // Countdown timer on player device
   useEffect(() => {
     if (!state || state.status !== "question" || !state.questionEndsAtMs) return;
@@ -155,8 +183,10 @@ export function PlayerArena({ pin }: { pin: string }) {
       setError("Enter a nickname of at least 2 characters.");
       return;
     }
+    intentionalLeaveRef.current = false;
     setJoining(true);
     setError("");
+    setLeftNotice(false);
     try {
       const res = await fetch(`/api/rooms/${pin}/join`, {
         method: "POST",
@@ -215,6 +245,28 @@ export function PlayerArena({ pin }: { pin: string }) {
       setError(err instanceof Error ? err.message : "Submission failed.");
     } finally {
       setSubmittingChoice(null);
+    }
+  }
+
+  async function handleLeaveQuiz() {
+    if (!playerId || leaving) return;
+    setLeaving(true);
+    intentionalLeaveRef.current = true;
+    sessionStorage.removeItem(`reignite_player_${pin}`);
+    try {
+      await fetch(`/api/rooms/${pin}/leave`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ playerId }),
+      });
+    } catch {
+      // still exit locally even if network hiccups
+    } finally {
+      setPlayerId("");
+      setState(null);
+      setLocalChoice(null);
+      setLeftNotice(true);
+      setLeaving(false);
     }
   }
 
@@ -303,6 +355,11 @@ export function PlayerArena({ pin }: { pin: string }) {
             <p className="text-xs sm:text-sm text-[#A5A5A5] mt-1">
               Your chosen avatar and name appear live on the auditorium projector.
             </p>
+            {leftNotice ? (
+              <p className="mt-3 text-xs text-[#F3D49B] bg-[#1B150C] border border-[#473820] rounded-xl px-3.5 py-2">
+                You left room {pin}. Pick your avatar or tap Join below anytime to rejoin!
+              </p>
+            ) : null}
           </div>
 
           <form onSubmit={handleJoin} className="space-y-4">
@@ -366,7 +423,11 @@ export function PlayerArena({ pin }: { pin: string }) {
               disabled={joining}
               className="btn-shimmer w-full h-14 rounded-2xl bg-gradient-to-r from-[#F4A928] via-[#F7B747] to-[#E59D22] hover:brightness-105 disabled:opacity-50 text-[#090909] font-display font-bold text-lg cursor-pointer shadow-[0_14px_34px_-12px_rgba(244,169,40,0.65)]"
             >
-              {joining ? "Entering Arena..." : "Join Live Quiz"}
+              {joining
+                ? "Entering Arena..."
+                : leftNotice
+                ? "Rejoin Live Quiz"
+                : "Join Live Quiz"}
             </button>
           </form>
         </div>
@@ -414,6 +475,16 @@ export function PlayerArena({ pin }: { pin: string }) {
           <span className="px-3.5 py-1.5 rounded-xl bg-[#161410] border border-[#322C20] font-display font-bold text-sm text-[#F4A928] tabular-nums shadow-inner">
             {(me?.score ?? 0).toLocaleString()} pts
           </span>
+          <button
+            type="button"
+            disabled={leaving}
+            onClick={() => void handleLeaveQuiz()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161412] border border-[#2E2B24] hover:border-[#E5534B]/70 text-xs font-semibold text-[#A5A5A5] hover:text-[#F07870] transition-colors cursor-pointer"
+            title="Leave quiz room"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{leaving ? "Leaving..." : "Leave"}</span>
+          </button>
         </div>
       </header>
 
