@@ -28,6 +28,19 @@ export function cleanPgText(value: unknown): string {
   return String(value ?? "").replace(/\u0000/g, "").trim();
 }
 
+const SAFE_DATA_IMAGE_RE =
+  /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
+/** Allows only empty string, safe https:// URL, or bounded raster image data URI. */
+export function sanitizeBannerUrl(value: unknown): string {
+  const s = cleanPgText(value);
+  if (!s) return "";
+  if (s.length > 350_000) return "";
+  if (SAFE_DATA_IMAGE_RE.test(s)) return s;
+  if (/^https:\/\/\S+$/i.test(s) && s.length <= 2048) return s;
+  return "";
+}
+
 /** Validates and normalizes incoming quiz questions before database writes. */
 export function normalizeIncomingQuestions(
   rawQuestions: unknown

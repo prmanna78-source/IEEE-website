@@ -1,5 +1,7 @@
 "use client";
 
+import { QuizBannerSlot } from "./QuizBannerSlot";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -59,6 +61,7 @@ export function QuizBuilder({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("IEEE CS GITAM");
+  const [bannerUrl, setBannerUrl] = useState("");
   const [questions, setQuestions] = useState<QuizQuestion[]>([blankMcq(0)]);
   const [appendOnImport, setAppendOnImport] = useState(false);
   const [dragActive, setDragActive] = useState(false);
@@ -80,6 +83,7 @@ export function QuizBuilder({
           setTitle(d.quiz.title);
           setDescription(d.quiz.description);
           setCategory(d.quiz.category);
+          setBannerUrl(d.quiz.bannerUrl || "");
           setQuestions(
             d.quiz.questions.length > 0 ? d.quiz.questions : [blankMcq(0)]
           );
@@ -225,6 +229,9 @@ export function QuizBuilder({
         if (parsed.title) setTitle(parsed.title);
         if (parsed.description) setDescription(parsed.description);
         if (parsed.category) setCategory(parsed.category);
+        if (typeof parsed.bannerUrl === "string") {
+          setBannerUrl(parsed.bannerUrl);
+        }
         if (Array.isArray(parsed.questions) && parsed.questions.length > 0) {
           setQuestions(
             parsed.questions.map((q, i) => ({
@@ -262,7 +269,13 @@ export function QuizBuilder({
       const res = await fetch(endpoint, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, category, questions }),
+        body: JSON.stringify({
+          title,
+          description,
+          category,
+          bannerUrl,
+          questions,
+        }),
       });
       const data = (await res.json()) as { id?: string; error?: string };
       if (!res.ok) {
@@ -530,6 +543,54 @@ export function QuizBuilder({
               onChange={(e) => setDescription(e.target.value)}
               className="w-full h-11 px-4 rounded-xl bg-[#090909] border border-[#332E25] focus:border-[#F4A928] focus:outline-none text-sm text-[#F5F1E8] transition-colors"
             />
+          </div>
+
+          <div className="pt-1 border-t border-white/10">
+            <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#A5A5A5] mb-2">
+              Event Banner (Optional)
+            </label>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <QuizBannerSlot
+                quizTitle={title || "Quiz event"}
+                bannerUrl={bannerUrl}
+                active={Boolean(bannerUrl)}
+                editable
+                size="studio"
+                onBannerSaved={(nextUrl) => {
+                  setBannerUrl(nextUrl);
+                  setErrorMsg("");
+                  setStatusMsg(
+                    nextUrl
+                      ? "Event banner ready — click Save Quiz to publish it."
+                      : "Event banner removed — save quiz to apply."
+                  );
+                }}
+                onError={(msg) => {
+                  if (msg) setErrorMsg(msg);
+                }}
+              />
+              <div className="space-y-1.5 text-xs text-[#A5A5A5]">
+                <p className="text-[#EAE2D3] font-medium">
+                  Shown on Quiz Cards in Host Console & Participant Lineup
+                </p>
+                <p>
+                  Tap the preview card to upload or swap any poster image (PNG,
+                  JPG, WebP). Automatically optimized for phones & laptops.
+                </p>
+                {bannerUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBannerUrl("");
+                      setStatusMsg("Event banner cleared — save quiz to apply.");
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#2A1515] hover:bg-[#3A1C1C] border border-[#E5534B]/40 text-[#F07870] font-semibold transition-colors cursor-pointer"
+                  >
+                    Remove Banner
+                  </button>
+                ) : null}
+              </div>
+            </div>
           </div>
         </section>
 

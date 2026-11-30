@@ -14,7 +14,7 @@ export default async function HomePage() {
     const sql = getSql();
     const rows = await sql`
       SELECT
-        qz.id, qz.title, qz.description, qz.category, qz.is_default, qz.updated_at,
+        qz.id, qz.title, qz.description, qz.category, qz.banner_url, qz.is_default, qz.updated_at,
         COUNT(DISTINCT q.id)::int AS question_count,
         EXISTS (
           SELECT 1 FROM rooms rm
@@ -32,6 +32,7 @@ export default async function HomePage() {
       title: String(r.title),
       description: String(r.description ?? ""),
       category: String(r.category ?? "General"),
+      bannerUrl: String(r.banner_url ?? ""),
       isDefault: Boolean(r.is_default),
       questionCount: Number(r.question_count ?? 0),
       updatedAt: new Date(String(r.updated_at)).toISOString(),

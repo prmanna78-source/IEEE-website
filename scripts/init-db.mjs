@@ -11,6 +11,7 @@ if (!url) {
 const sql = neon(url);
 
 async function run() {
+  await sql`ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS banner_url TEXT NOT NULL DEFAULT ''`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_response_ms INT`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS prev_rank INT NOT NULL DEFAULT 0`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT 'bot'`;

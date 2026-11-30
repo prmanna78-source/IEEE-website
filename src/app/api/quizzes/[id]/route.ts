@@ -2,8 +2,74 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
-import { cleanPgText, normalizeIncomingQuestions } from "@/lib/quiz-validation";
+import {
+  cleanPgText,
+  normalizeIncomingQuestions,
+  sanitizeBannerUrl,
+} from "@/lib/quiz-validation";
 import type { QuestionType } from "@/lib/types";
+
+/**
+ * Allows an authenticated host to upload, replace, or remove a quiz's event banner directly.
+ */
+export async function PATCH(
+  req: Request,
+  ctx: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getHostSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Organiser login required to update event banners." },
+        { status: 401 }
+      );
+    }
+
+    await ensureDatabase();
+    const { id } = await ctx.params;
+    const body = (await req.json()) as { bannerUrl?: unknown };
+
+    const rawBanner =
+      typeof body.bannerUrl === "string" ? body.bannerUrl.trim() : "";
+    const bannerUrl = sanitizeBannerUrl(body.bannerUrl);
+    if (rawBanner.length > 0 && !bannerUrl) {
+      return NextResponse.json(
+        {
+          error:
+            "Unsupported or oversized banner image. Upload PNG/JPG/WebP/GIF or use an https:// image URL.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const sql = getSql();
+    const rows = await sql`
+      UPDATE quizzes
+      SET
+        banner_url = ${bannerUrl},
+        updated_at = NOW()
+      WHERE id = ${id}
+      RETURNING id, banner_url, updated_at
+    `;
+
+    if (rows.length === 0) {
+      return NextResponse.json({ error: "Quiz not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      id: String(rows[0].id),
+      bannerUrl: String(rows[0].banner_url ?? ""),
+      updatedAt: new Date(String(rows[0].updated_at)).toISOString(),
+    });
+  } catch (err) {
+    console.error("PATCH /api/quizzes/[id] error:", err);
+    return NextResponse.json(
+      { error: "Failed to update event banner." },
+      { status: 500 }
+    );
+  }
+}
 
 export async function GET(
   _req: Request,
@@ -22,7 +88,7 @@ export async function GET(
     const sql = getSql();
 
     const qzRows = await sql`
-      SELECT id, title, description, category, is_default, updated_at
+      SELECT id, title, description, category, banner_url, is_default, updated_at
       FROM quizzes
       WHERE id = ${id}
     `;
@@ -45,6 +111,7 @@ export async function GET(
         title: String(qz.title),
         description: String(qz.description ?? ""),
         category: String(qz.category ?? "General"),
+        bannerUrl: String(qz.banner_url ?? ""),
         isDefault: Boolean(qz.is_default),
         questionCount: qRows.length,
         updatedAt: new Date(String(qz.updated_at)).toISOString(),
@@ -88,8 +155,29 @@ export async function PUT(
       title?: string;
       description?: string;
       category?: string;
+      bannerUrl?: unknown;
       questions?: unknown;
     };
+
+    const hasBannerField = Object.prototype.hasOwnProperty.call(
+      body,
+      "bannerUrl"
+    );
+    const rawBanner =
+      typeof body.bannerUrl === "string" ? body.bannerUrl.trim() : "";
+    const sanitizedBanner = sanitizeBannerUrl(body.bannerUrl);
+    if (hasBannerField && rawBanner.length > 0 && !sanitizedBanner) {
+      return NextResponse.json(
+        {
+          error:
+            "Unsupported or oversized banner image. Upload PNG/JPG/WebP/GIF or use an https:// image URL.",
+        },
+        { status: 400 }
+      );
+    }
+    const nextBannerUrl: string | null = hasBannerField
+      ? sanitizedBanner
+      : null;
 
     const sql = getSql();
     const exists = await sql`SELECT id FROM quizzes WHERE id = ${id}`;
@@ -117,6 +205,7 @@ export async function PUT(
         title = ${title},
         description = ${cleanPgText(body.description)},
         category = ${cleanPgText(body.category) || "General"},
+        banner_url = COALESCE(${nextBannerUrl}::text, banner_url),
         updated_at = NOW()
       WHERE id = ${id}
     `;

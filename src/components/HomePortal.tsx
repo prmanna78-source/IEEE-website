@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -30,55 +30,9 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { HostLoginForm } from "./HostLoginForm";
+import { QuizBannerSlot } from "./QuizBannerSlot";
 import { StageBackdrop } from "./StageBackdrop";
 import type { QuizSummary } from "@/lib/types";
-
-function QuizWaveThumb({ active = false }: { active?: boolean }) {
-  return (
-    <div
-      className={`hidden sm:flex relative w-24 h-16 rounded-xl overflow-hidden shrink-0 border ${
-        active
-          ? "border-[#F4A928]/60 bg-[#1B110A]"
-          : "border-[#38271B] bg-[#140D09]"
-      }`}
-    >
-      <svg
-        viewBox="0 0 120 80"
-        className="w-full h-full object-cover"
-        aria-hidden
-      >
-        <defs>
-          <radialGradient id="thumbGlow" cx="60%" cy="45%" r="65%">
-            <stop offset="0%" stopColor="#FF7A2F" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#120B08" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="120" height="80" fill="url(#thumbGlow)" />
-        <path
-          d="M-10,55 C25,20 55,70 95,30 C110,16 122,26 130,38"
-          fill="none"
-          stroke="#F4A928"
-          strokeWidth="2.2"
-          strokeOpacity="0.8"
-        />
-        <path
-          d="M-10,64 C30,35 60,74 105,40"
-          fill="none"
-          stroke="#E5534B"
-          strokeWidth="1.5"
-          strokeOpacity="0.7"
-        />
-        <path
-          d="M-10,44 C32,14 68,54 128,18"
-          fill="none"
-          stroke="#F3D49B"
-          strokeWidth="1"
-          strokeOpacity="0.45"
-        />
-      </svg>
-    </div>
-  );
-}
 
 export function HomePortal({
   initialQuizzes,
@@ -91,6 +45,10 @@ export function HomePortal({
   const [quizzes, setQuizzes] = useState<QuizSummary[]>(initialQuizzes);
   const [hostEmail, setHostEmail] = useState<string | null>(initialHostEmail);
   const [loginOpen, setLoginOpen] = useState(false);
+
+  useEffect(() => {
+    setQuizzes(initialQuizzes);
+  }, [initialQuizzes]);
 
   const [pinInput, setPinInput] = useState("");
   const [pinFocused, setPinFocused] = useState(false);
@@ -588,7 +546,24 @@ export function HomePortal({
                               : "bg-[#110D0A]/90 border-[#2D2218] hover:border-[#F4A928]/55"
                           }`}
                         >
-                          <QuizWaveThumb active={active} />
+                          <QuizBannerSlot
+                            quizId={qz.id}
+                            quizTitle={qz.title}
+                            bannerUrl={qz.bannerUrl}
+                            active={active}
+                            editable
+                            onBannerSaved={(nextUrl) => {
+                              setQuizzes((prev) =>
+                                prev.map((item) =>
+                                  item.id === qz.id
+                                    ? { ...item, bannerUrl: nextUrl }
+                                    : item
+                                )
+                              );
+                              setHostError("");
+                            }}
+                            onError={(msg) => setHostError(msg)}
+                          />
 
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -767,7 +742,12 @@ export function HomePortal({
                             onClick={() => handleParticipantQuizTap(qz)}
                             className="w-full text-left rounded-2xl p-3.5 sm:p-4 border bg-[#110D0A]/90 border-[#30241A] hover:border-[#F4A928]/75 hover:bg-[#19120B] transition-all flex items-center justify-between gap-3.5 cursor-pointer"
                           >
-                            <QuizWaveThumb active={Boolean(qz.isLive)} />
+                            <QuizBannerSlot
+                              quizId={qz.id}
+                              quizTitle={qz.title}
+                              bannerUrl={qz.bannerUrl}
+                              active={Boolean(qz.isLive)}
+                            />
 
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2 mb-1">

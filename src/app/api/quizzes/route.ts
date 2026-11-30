@@ -5,6 +5,7 @@ import { ensureDatabase, getSql } from "@/lib/db";
 import {
   cleanPgText,
   normalizeIncomingQuestions,
+  sanitizeBannerUrl,
 } from "@/lib/quiz-validation";
 
 export async function GET() {
@@ -13,7 +14,7 @@ export async function GET() {
     const sql = getSql();
     const rows = await sql`
       SELECT
-        qz.id, qz.title, qz.description, qz.category, qz.is_default, qz.updated_at,
+        qz.id, qz.title, qz.description, qz.category, qz.banner_url, qz.is_default, qz.updated_at,
         COUNT(DISTINCT q.id)::int AS question_count,
         EXISTS (
           SELECT 1 FROM rooms rm
@@ -33,6 +34,7 @@ export async function GET() {
         title: String(r.title),
         description: String(r.description ?? ""),
         category: String(r.category ?? "General"),
+        bannerUrl: String(r.banner_url ?? ""),
         isDefault: Boolean(r.is_default),
         questionCount: Number(r.question_count ?? 0),
         updatedAt: new Date(String(r.updated_at)).toISOString(),
@@ -64,6 +66,7 @@ export async function POST(req: Request) {
       title?: string;
       description?: string;
       category?: string;
+      bannerUrl?: unknown;
       questions?: unknown;
     };
 
@@ -71,6 +74,19 @@ export async function POST(req: Request) {
     if (!title) {
       return NextResponse.json(
         { error: "Quiz title is required." },
+        { status: 400 }
+      );
+    }
+
+    const rawBanner =
+      typeof body.bannerUrl === "string" ? body.bannerUrl.trim() : "";
+    const bannerUrl = sanitizeBannerUrl(body.bannerUrl);
+    if (rawBanner.length > 0 && !bannerUrl) {
+      return NextResponse.json(
+        {
+          error:
+            "Unsupported or oversized banner image. Upload PNG/JPG/WebP/GIF or use an https:// image URL.",
+        },
         { status: 400 }
       );
     }
@@ -84,12 +100,13 @@ export async function POST(req: Request) {
     const sql = getSql();
     const id = `quiz-${crypto.randomBytes(5).toString("hex")}`;
     await sql`
-      INSERT INTO quizzes (id, title, description, category, is_default)
+      INSERT INTO quizzes (id, title, description, category, banner_url, is_default)
       VALUES (
         ${id},
         ${title},
         ${cleanPgText(body.description)},
         ${cleanPgText(body.category) || "Custom"},
+        ${bannerUrl},
         FALSE
       )
     `;

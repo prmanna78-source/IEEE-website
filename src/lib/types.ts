@@ -27,6 +27,7 @@ export interface QuizSummary {
   title: string;
   description: string;
   category: string;
+  bannerUrl?: string;
   isDefault: boolean;
   questionCount: number;
   updatedAt: string;

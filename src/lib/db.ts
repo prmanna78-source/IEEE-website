@@ -33,11 +33,13 @@ export async function ensureDatabase(): Promise<void> {
           title TEXT NOT NULL,
           description TEXT NOT NULL DEFAULT '',
           category TEXT NOT NULL DEFAULT 'General',
+          banner_url TEXT NOT NULL DEFAULT '',
           is_default BOOLEAN NOT NULL DEFAULT FALSE,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS banner_url TEXT NOT NULL DEFAULT ''`;
       await sql`
         CREATE TABLE IF NOT EXISTS questions (
           id TEXT PRIMARY KEY,
