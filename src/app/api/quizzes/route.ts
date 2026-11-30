@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import {
   cleanPgText,
@@ -13,7 +14,13 @@ export async function GET() {
     const rows = await sql`
       SELECT
         qz.id, qz.title, qz.description, qz.category, qz.is_default, qz.updated_at,
-        COUNT(q.id)::int AS question_count
+        COUNT(DISTINCT q.id)::int AS question_count,
+        EXISTS (
+          SELECT 1 FROM rooms rm
+          WHERE rm.quiz_id = qz.id
+            AND rm.status <> 'finished'
+            AND rm.updated_at > NOW() - INTERVAL '90 minutes'
+        ) AS is_live
       FROM quizzes qz
       LEFT JOIN questions q ON q.quiz_id = qz.id
       GROUP BY qz.id
@@ -29,6 +36,7 @@ export async function GET() {
         isDefault: Boolean(r.is_default),
         questionCount: Number(r.question_count ?? 0),
         updatedAt: new Date(String(r.updated_at)).toISOString(),
+        isLive: Boolean(r.is_live),
       })),
     });
   } catch (err) {
@@ -43,6 +51,14 @@ export async function GET() {
 export async function POST(req: Request) {
   let createdQuizId: string | null = null;
   try {
+    const session = await getHostSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Organiser login required to create or save quizzes." },
+        { status: 401 }
+      );
+    }
+
     await ensureDatabase();
     const body = (await req.json()) as {
       title?: string;

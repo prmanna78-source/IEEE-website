@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { sanitizeAvatarId } from "./avatars";
 import { ensureDatabase, getSql } from "./db";
 import type {
   LeaderboardEntry,
@@ -67,7 +68,7 @@ export async function getRoomState(
     `,
     sql`
       SELECT
-        id, nickname, score, streak, best_streak, last_delta, last_correct,
+        id, nickname, avatar, score, streak, best_streak, last_delta, last_correct,
         last_response_ms, prev_rank, kicked
       FROM players
       WHERE room_pin = ${pin}
@@ -75,7 +76,7 @@ export async function getRoomState(
     `,
     currentQIdx >= 0
       ? sql`
-          SELECT a.player_id, a.choice_idx, a.is_correct, a.response_ms, p.nickname
+          SELECT a.player_id, a.choice_idx, a.is_correct, a.response_ms, p.nickname, p.avatar
           FROM answers a
           JOIN players p ON p.id = a.player_id
           WHERE a.room_pin = ${pin} AND a.q_idx = ${currentQIdx}
@@ -83,7 +84,7 @@ export async function getRoomState(
       : Promise.resolve([]),
     status === "lobby"
       ? sql`
-          SELECT id, nickname, kind
+          SELECT id, nickname, avatar, kind
           FROM sparks
           WHERE room_pin = ${pin}
             AND created_at > NOW() - INTERVAL '12 seconds'
@@ -144,6 +145,7 @@ export async function getRoomState(
     return {
       playerId: String(p.id),
       nickname: String(p.nickname),
+      avatar: sanitizeAvatarId(p.avatar),
       score: Number(p.score),
       streak: Number(p.streak),
       bestStreak: Number(p.best_streak),
@@ -163,7 +165,7 @@ export async function getRoomState(
   });
 
   let optionCounts: number[] | null = null;
-  let fastestPlayer: { nickname: string; responseMs: number } | null = null;
+  let fastestPlayer: { nickname: string; avatar: string; responseMs: number } | null = null;
 
   if (currentQuestion && (isHost || status === "reveal" || status === "leaderboard")) {
     const counts = new Array<number>(currentQuestion.options.length).fill(0);
@@ -180,6 +182,7 @@ export async function getRoomState(
         if (!fastestPlayer || ms < fastestPlayer.responseMs) {
           fastestPlayer = {
             nickname: String(ans.nickname),
+            avatar: sanitizeAvatarId(ans.avatar),
             responseMs: ms,
           };
         }
@@ -209,6 +212,7 @@ export async function getRoomState(
       me = {
         playerId: String(rawMe.id),
         nickname: String(rawMe.nickname),
+        avatar: sanitizeAvatarId(rawMe.avatar),
         score: myScore,
         streak: Number(rawMe.streak),
         bestStreak: Number(rawMe.best_streak),
@@ -252,12 +256,14 @@ export async function getRoomState(
     sparks: sparkRows.map((s) => ({
       id: String(s.id),
       nickname: String(s.nickname),
+      avatar: sanitizeAvatarId(s.avatar),
       kind: s.kind as SparkKind,
     })),
     currentQuestion,
     players: activePlayers.map((p) => ({
       id: String(p.id),
       nickname: String(p.nickname),
+      avatar: sanitizeAvatarId(p.avatar),
       score: Number(p.score),
     })),
     leaderboard: leaderboard.slice(0, 25),

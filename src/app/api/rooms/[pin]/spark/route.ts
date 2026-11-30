@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { sanitizeAvatarId } from "@/lib/avatars";
 import { ensureDatabase, getSql } from "@/lib/db";
 import type { SparkKind } from "@/lib/types";
 
@@ -25,7 +26,7 @@ export async function POST(
 
     const sql = getSql();
     const pRows = await sql`
-      SELECT id, nickname, kicked
+      SELECT id, nickname, avatar, kicked
       FROM players
       WHERE id = ${playerId} AND room_pin = ${pin}
     `;
@@ -35,8 +36,8 @@ export async function POST(
 
     const id = `sp-${crypto.randomBytes(5).toString("hex")}`;
     await sql`
-      INSERT INTO sparks (id, room_pin, nickname, kind)
-      VALUES (${id}, ${pin}, ${String(pRows[0].nickname)}, ${kind})
+      INSERT INTO sparks (id, room_pin, nickname, avatar, kind)
+      VALUES (${id}, ${pin}, ${String(pRows[0].nickname)}, ${sanitizeAvatarId(pRows[0].avatar)}, ${kind})
     `;
     await sql`
       UPDATE rooms

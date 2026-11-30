@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { sanitizeAvatarId } from "@/lib/avatars";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { getRoomState, sanitizeNickname } from "@/lib/game";
 
@@ -12,6 +13,7 @@ export async function POST(
     const { pin } = await ctx.params;
     const body = (await req.json()) as {
       nickname?: string;
+      avatar?: string;
       existingPlayerId?: string;
     };
 
@@ -37,7 +39,7 @@ export async function POST(
     // Allow reconnect if valid non-kicked existingPlayerId belongs to this room
     if (body.existingPlayerId) {
       const existing = await sql`
-        SELECT id, nickname, kicked
+        SELECT id, nickname, avatar, kicked
         FROM players
         WHERE id = ${body.existingPlayerId} AND room_pin = ${pin}
       `;
@@ -54,6 +56,7 @@ export async function POST(
         return NextResponse.json({
           playerId: String(existing[0].id),
           nickname: String(existing[0].nickname),
+          avatar: sanitizeAvatarId(existing[0].avatar),
           state,
         });
       }
@@ -85,17 +88,18 @@ export async function POST(
       );
     }
 
+    const avatar = sanitizeAvatarId(body.avatar);
     const playerId = `p-${crypto.randomBytes(6).toString("hex")}`;
     await sql`
-      INSERT INTO players (id, room_pin, nickname)
-      VALUES (${playerId}, ${pin}, ${nickname})
+      INSERT INTO players (id, room_pin, nickname, avatar)
+      VALUES (${playerId}, ${pin}, ${nickname}, ${avatar})
     `;
     await sql`
       UPDATE rooms SET version = version + 1, updated_at = NOW() WHERE pin = ${pin}
     `;
 
     const state = await getRoomState(pin, { playerId });
-    return NextResponse.json({ playerId, nickname, state }, { status: 201 });
+    return NextResponse.json({ playerId, nickname, avatar, state }, { status: 201 });
   } catch (err) {
     console.error("POST /api/rooms/[pin]/join error:", err);
     return NextResponse.json(

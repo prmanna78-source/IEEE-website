@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { cleanPgText, normalizeIncomingQuestions } from "@/lib/quiz-validation";
 import type { QuestionType } from "@/lib/types";
@@ -9,6 +10,13 @@ export async function GET(
   ctx: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getHostSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Organiser login required to access quiz questions." },
+        { status: 401 }
+      );
+    }
     await ensureDatabase();
     const { id } = await ctx.params;
     const sql = getSql();
@@ -67,6 +75,13 @@ export async function PUT(
   ctx: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getHostSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Organiser login required to update quizzes." },
+        { status: 401 }
+      );
+    }
     await ensureDatabase();
     const { id } = await ctx.params;
     const body = (await req.json()) as {
@@ -140,6 +155,13 @@ export async function DELETE(
   ctx: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getHostSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Organiser login required to delete quizzes." },
+        { status: 401 }
+      );
+    }
     await ensureDatabase();
     const { id } = await ctx.params;
     const sql = getSql();

@@ -1,3 +1,4 @@
+import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { getRoomState } from "@/lib/game";
 
@@ -21,6 +22,8 @@ export async function GET(
     if (r.length > 0 && String(r[0].host_secret) === hostSecret) {
       isHost = true;
     }
+  } else if (!playerId && (await getHostSession())) {
+    isHost = true;
   }
 
   const encoder = new TextEncoder();

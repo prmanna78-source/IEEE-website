@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getHostSession } from "@/lib/auth";
 import { getSql } from "@/lib/db";
 import { getRoomState } from "@/lib/game";
 
@@ -19,6 +20,8 @@ export async function GET(
       if (rows.length > 0 && String(rows[0].host_secret) === hostSecret) {
         isHost = true;
       }
+    } else if (!playerId && (await getHostSession())) {
+      isHost = true;
     }
 
     const state = await getRoomState(pin, { playerId, isHost });

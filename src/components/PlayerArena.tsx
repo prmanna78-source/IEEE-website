@@ -17,6 +17,8 @@ import {
   Zap,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { PlayerAvatar } from "./PlayerAvatar";
+import { AVATARS, getAvatarPreset } from "@/lib/avatars";
 import { OPTION_STYLES } from "@/lib/options-theme";
 import type { RoomStatePayload, SparkKind } from "@/lib/types";
 
@@ -36,6 +38,7 @@ const SAMPLE_HANDLES = [
 export function PlayerArena({ pin }: { pin: string }) {
   const [playerId, setPlayerId] = useState<string>("");
   const [nickname, setNickname] = useState<string>("");
+  const [avatar, setAvatar] = useState<string>("bot");
   const [joining, setJoining] = useState(false);
   const [checkingSaved, setCheckingSaved] = useState(true);
   const [error, setError] = useState("");
@@ -64,12 +67,14 @@ export function PlayerArena({ pin }: { pin: string }) {
         const d = (await r.json()) as {
           playerId?: string;
           nickname?: string;
+          avatar?: string;
           state?: RoomStatePayload;
           error?: string;
         };
         if (r.ok && d.playerId && d.state) {
           setPlayerId(d.playerId);
           setNickname(d.nickname ?? "");
+          if (d.avatar) setAvatar(d.avatar);
           setState(d.state);
           setClockOffsetMs(d.state.serverNowMs - Date.now());
         } else {
@@ -156,11 +161,12 @@ export function PlayerArena({ pin }: { pin: string }) {
       const res = await fetch(`/api/rooms/${pin}/join`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname: trimmed }),
+        body: JSON.stringify({ nickname: trimmed, avatar }),
       });
       const data = (await res.json()) as {
         playerId?: string;
         nickname?: string;
+        avatar?: string;
         state?: RoomStatePayload;
         error?: string;
       };
@@ -170,6 +176,7 @@ export function PlayerArena({ pin }: { pin: string }) {
       sessionStorage.setItem(`reignite_player_${pin}`, data.playerId);
       setPlayerId(data.playerId);
       setNickname(data.nickname ?? trimmed);
+      if (data.avatar) setAvatar(data.avatar);
       applyState(data.state);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to join.");
@@ -284,11 +291,17 @@ export function PlayerArena({ pin }: { pin: string }) {
             <span className="inline-block px-3.5 py-1 rounded-full bg-[#F4A928]/15 border border-[#F4A928]/40 text-[11px] font-bold tracking-[0.22em] uppercase text-[#F4A928]">
               Room PIN · {pin.slice(0, 3)} {pin.slice(3)}
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mt-3.5">
+            <div className="mt-4 flex flex-col items-center gap-2">
+              <PlayerAvatar avatar={avatar} size="xl" className="shadow-[0_0_30px_-8px_rgba(244,169,40,0.6)]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3D49B]">
+                Avatar · {getAvatarPreset(avatar).name}
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mt-2.5">
               Claim Your Challenger Handle
             </h1>
-            <p className="text-xs sm:text-sm text-[#A5A5A5] mt-1.5">
-              Your name appears live on the auditorium projector &amp; podium.
+            <p className="text-xs sm:text-sm text-[#A5A5A5] mt-1">
+              Your chosen avatar and name appear live on the auditorium projector.
             </p>
           </div>
 
@@ -314,6 +327,32 @@ export function PlayerArena({ pin }: { pin: string }) {
               >
                 <Dices className="w-4 h-4" />
               </button>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A5A5A5] mb-2 text-center">
+                Pick Your Arena Avatar
+              </p>
+              <div className="grid grid-cols-6 gap-2">
+                {AVATARS.map((av) => {
+                  const selected = avatar === av.id;
+                  return (
+                    <button
+                      key={av.id}
+                      type="button"
+                      onClick={() => setAvatar(av.id)}
+                      className={`p-1.5 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
+                        selected
+                          ? "bg-[#241B0D] ring-2 ring-[#F4A928] scale-105 shadow-[0_0_20px_-6px_rgba(244,169,40,0.6)]"
+                          : "bg-[#0D0C0A] hover:bg-[#191611] opacity-80 hover:opacity-100"
+                      }`}
+                      title={av.name}
+                    >
+                      <PlayerAvatar avatar={av.id} size="md" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {error ? (
@@ -359,13 +398,7 @@ export function PlayerArena({ pin }: { pin: string }) {
       {/* Compact Mobile Top Bar */}
       <header className="relative z-20 border-b border-[#242019] bg-[#0B0A09]/85 backdrop-blur-xl px-4 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-1 rounded-full bg-[#151310] border border-[#2F2A20] shrink-0">
-            <img
-              src="/brand/ieee-cs-logo.png"
-              alt="IEEE CS GITAM"
-              className="h-6 w-auto"
-            />
-          </div>
+          <PlayerAvatar avatar={me?.avatar ?? avatar} size="sm" />
           <span className="font-display font-bold text-sm sm:text-base text-white truncate">
             {me?.nickname || nickname}
           </span>
@@ -395,8 +428,15 @@ export function PlayerArena({ pin }: { pin: string }) {
                 className="w-28 h-28 object-contain mx-auto animate-float-slow drop-shadow-[0_14px_30px_rgba(244,169,40,0.35)]"
               />
             ) : (
-              <div className="w-18 h-18 rounded-3xl bg-[#F4A928]/15 border border-[#F4A928]/45 flex items-center justify-center mx-auto animate-pulse-gold">
-                <Sparkles className="w-8 h-8 text-[#F4A928]" />
+              <div className="flex flex-col items-center gap-2">
+                <PlayerAvatar
+                  avatar={me?.avatar ?? avatar}
+                  size="xl"
+                  className="mx-auto animate-float-slow shadow-[0_0_32px_-6px_rgba(244,169,40,0.55)]"
+                />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A5A5A5]">
+                  {getAvatarPreset(me?.avatar ?? avatar).name}
+                </span>
               </div>
             )}
 
@@ -718,13 +758,14 @@ export function PlayerArena({ pin }: { pin: string }) {
                         : "bg-[#0D0C0A] border border-[#221F19] text-[#F5F1E8]"
                     }`}
                   >
-                    <span className="truncate font-medium">
-                      <strong className="text-[#F4A928] mr-2.5 tabular-nums">
+                    <span className="truncate font-medium inline-flex items-center gap-2 min-w-0">
+                      <strong className="text-[#F4A928] tabular-nums shrink-0">
                         #{entry.rank}
                       </strong>
-                      {entry.nickname}
+                      <PlayerAvatar avatar={entry.avatar} size="xs" />
+                      <span className="truncate">{entry.nickname}</span>
                       {isMe ? (
-                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F4A928] text-[#090909]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F4A928] text-[#090909] shrink-0">
                           You
                         </span>
                       ) : null}

@@ -1,7 +1,12 @@
 import { Suspense } from "react";
-import { QuizBuilder } from "@/components/QuizBuilder";
+import { getHostSession } from "@/lib/auth";
+import { StudioAccessGate } from "@/components/StudioAccessGate";
 
-export default function BuilderPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BuilderPage() {
+  const session = await getHostSession();
+
   return (
     <Suspense
       fallback={
@@ -10,8 +15,7 @@ export default function BuilderPage() {
         </div>
       }
     >
-      <QuizBuilder />
+      <StudioAccessGate initialHostEmail={session?.email ?? null} />
     </Suspense>
   );
 }
-

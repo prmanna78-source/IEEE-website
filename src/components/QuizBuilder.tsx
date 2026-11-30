@@ -12,9 +12,11 @@ import {
   Clock,
   Download,
   FileSpreadsheet,
+  LogOut,
   Play,
   Plus,
   Save,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -41,7 +43,13 @@ function blankMcq(orderIndex: number): QuizQuestion {
   };
 }
 
-export function QuizBuilder() {
+export function QuizBuilder({
+  hostEmail,
+  onLogout,
+}: {
+  hostEmail?: string | null;
+  onLogout?: () => void;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get("id");
@@ -365,15 +373,37 @@ export function QuizBuilder() {
             <Play className="w-4 h-4 fill-current" />
             <span>Save &amp; Host</span>
           </button>
+          {hostEmail ? (
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch("/api/auth/logout", { method: "POST" });
+                onLogout?.();
+                router.refresh();
+              }}
+              className="p-2 rounded-xl bg-[#151310] border border-[#2E2B24] hover:border-[#E5534B]/70 text-[#A5A5A5] hover:text-[#F07870] transition-colors cursor-pointer"
+              title={`Sign out (${hostEmail})`}
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          ) : null}
         </div>
       </header>
 
       <main className="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 py-8 space-y-6 animate-fade-up">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
-              REIGNITE Quiz Studio
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
+                REIGNITE Quiz Studio
+              </p>
+              {hostEmail ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5ECE7B]">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{hostEmail}</span>
+                </span>
+              ) : null}
+            </div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mt-1">
               {editId ? "Edit Quiz Deck" : "Create New Live Quiz"}
             </h1>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { getRoomState } from "@/lib/game";
 
@@ -38,7 +39,9 @@ export async function POST(
       return NextResponse.json({ error: "Room not found." }, { status: 404 });
     }
     const room = rows[0];
-    if (!body.hostSecret || String(room.host_secret) !== body.hostSecret) {
+    const hasSecret = Boolean(body.hostSecret && String(room.host_secret) === body.hostSecret);
+    const hasSession = hasSecret ? false : Boolean(await getHostSession());
+    if (!hasSecret && !hasSession) {
       return NextResponse.json({ error: "Unauthorized host action." }, { status: 403 });
     }
 

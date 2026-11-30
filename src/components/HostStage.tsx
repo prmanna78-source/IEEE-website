@@ -30,6 +30,7 @@ import {
   Zap,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { OPTION_STYLES } from "@/lib/options-theme";
 import {
   playJoinChime,
@@ -47,14 +48,15 @@ function SparkIcon({ kind }: { kind: SparkKind }) {
   return <ThumbsUp className="w-3.5 h-3.5 text-[#5ECE7B]" />;
 }
 
-function getAvatarStyle(name: string) {
-  let sum = 0;
-  for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
-  return OPTION_STYLES[sum % OPTION_STYLES.length];
-}
-
-export function HostStage({ pin }: { pin: string }) {
+export function HostStage({
+  pin,
+  isAuthenticatedHost = false,
+}: {
+  pin: string;
+  isAuthenticatedHost?: boolean;
+}) {
   const [hostSecret, setHostSecret] = useState<string>("");
+  const [secretChecked, setSecretChecked] = useState(false);
   const [state, setState] = useState<RoomStatePayload | null>(null);
   const [error, setError] = useState<string>("");
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
@@ -74,6 +76,7 @@ export function HostStage({ pin }: { pin: string }) {
   useEffect(() => {
     const saved = sessionStorage.getItem(`reignite_host_${pin}`) ?? "";
     setHostSecret(saved);
+    setSecretChecked(true);
     const targetUrl = `${window.location.origin}/play/${pin}`;
     setJoinUrl(targetUrl);
     void QRCode.toDataURL(targetUrl, {
@@ -135,15 +138,17 @@ export function HostStage({ pin }: { pin: string }) {
     [soundOn]
   );
 
+  const canControl = Boolean(hostSecret || isAuthenticatedHost);
+
   // Real-time SSE connection with automatic fallback snapshot fetch
   useEffect(() => {
-    if (!hostSecret) return;
+    if (!secretChecked || !canControl) return;
     let es: EventSource | null = null;
     let closed = false;
 
-    const url = `/api/rooms/${pin}/stream?hostSecret=${encodeURIComponent(
-      hostSecret
-    )}`;
+    const url = hostSecret
+      ? `/api/rooms/${pin}/stream?hostSecret=${encodeURIComponent(hostSecret)}`
+      : `/api/rooms/${pin}/stream`;
     es = new EventSource(url);
     es.addEventListener("state", (evt) => {
       if (closed) return;
@@ -159,8 +164,10 @@ export function HostStage({ pin }: { pin: string }) {
       if (!closed) setError("Game room not found or expired.");
     });
 
+    const headers: Record<string, string> = {};
+    if (hostSecret) headers["x-host-secret"] = hostSecret;
     void fetch(`/api/rooms/${pin}/state`, {
-      headers: { "x-host-secret": hostSecret },
+      headers,
       cache: "no-store",
     })
       .then((r) => r.json())
@@ -174,7 +181,7 @@ export function HostStage({ pin }: { pin: string }) {
       closed = true;
       es?.close();
     };
-  }, [pin, hostSecret, applyNewState]);
+  }, [pin, hostSecret, secretChecked, canControl, applyNewState]);
 
   const sendControl = useCallback(
     async (
@@ -189,13 +196,17 @@ export function HostStage({ pin }: { pin: string }) {
         | "kickPlayer",
       playerId?: string
     ) => {
-      if (!hostSecret) return;
+      if (!canControl) return;
       setBusy(true);
       try {
         const res = await fetch(`/api/rooms/${pin}/control`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ hostSecret, action, playerId }),
+          body: JSON.stringify({
+            hostSecret: hostSecret || undefined,
+            action,
+            playerId,
+          }),
         });
         const data = (await res.json()) as {
           state?: RoomStatePayload;
@@ -212,7 +223,7 @@ export function HostStage({ pin }: { pin: string }) {
         setBusy(false);
       }
     },
-    [pin, hostSecret, applyNewState]
+    [pin, hostSecret, canControl, applyNewState]
   );
 
   // Live countdown ticker + auto-reveal when timer hits 0 or all players answered
@@ -299,25 +310,33 @@ export function HostStage({ pin }: { pin: string }) {
     return Math.max(1, ...state.optionCounts);
   }, [state?.optionCounts]);
 
-  if (!hostSecret) {
+  if (secretChecked && !canControl) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center gap-6 relative bg-[#090909]">
         <div className="pointer-events-none fixed inset-0 bg-stage-grid opacity-45" />
         <BrandMark />
         <div className="relative z-10 max-w-md rounded-3xl surface-glass border border-[#352E23] p-8 space-y-4">
           <h1 className="font-display text-2xl font-bold text-white">
-            Host Authorization Missing
+            Organiser Host Access Required
           </h1>
           <p className="text-sm text-[#A5A5A5] leading-relaxed">
-            Open the Host Stage from the launcher browser where you created room{" "}
-            <span className="text-[#F4A928] font-bold">{pin}</span>, or launch a fresh room.
+            Sign in with an authorised IEEE CS GITAM email on the Launchpad to control room{" "}
+            <span className="text-[#F4A928] font-bold">{pin}</span>. Players should join via the arena entry!
           </p>
-          <Link
-            href="/"
-            className="btn-shimmer inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#F4A928] text-[#090909] font-display font-bold text-sm"
-          >
-            Back to Launchpad
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={`/play/${pin}`}
+              className="btn-shimmer inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#F4A928] text-[#090909] font-display font-bold text-sm"
+            >
+              Join as Player
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#181612] border border-[#2F2A20] text-white font-display font-bold text-sm"
+            >
+              Back to Launchpad
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -545,30 +564,23 @@ export function HostStage({ pin }: { pin: string }) {
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2.5 content-start overflow-y-auto max-h-[280px] pr-1">
-                    {state.players.map((p) => {
-                      const badge = getAvatarStyle(p.nickname);
-                      return (
-                        <div
-                          key={p.id}
-                          className="animate-pop-in group inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-[#191815] border border-[#322C22] hover:border-[#F4A928]/50 text-sm font-semibold text-[#F5F1E8] transition-all"
+                    {state.players.map((p) => (
+                      <div
+                        key={p.id}
+                        className="animate-pop-in group inline-flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-[#191815] border border-[#322C22] hover:border-[#F4A928]/50 text-sm font-semibold text-[#F5F1E8] transition-all"
+                      >
+                        <PlayerAvatar avatar={p.avatar} size="sm" />
+                        <span>{p.nickname}</span>
+                        <button
+                          type="button"
+                          onClick={() => void sendControl("kickPlayer", p.id)}
+                          className="text-[#77736C] hover:text-[#F07870] cursor-pointer ml-0.5"
+                          title={`Remove ${p.nickname}`}
                         >
-                          <span
-                            className={`w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center ${badge.badgeBg}`}
-                          >
-                            {badge.symbol}
-                          </span>
-                          <span>{p.nickname}</span>
-                          <button
-                            type="button"
-                            onClick={() => void sendControl("kickPlayer", p.id)}
-                            className="text-[#77736C] hover:text-[#F07870] cursor-pointer ml-0.5"
-                            title={`Remove ${p.nickname}`}
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      );
-                    })}
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
 
@@ -580,8 +592,9 @@ export function HostStage({ pin }: { pin: string }) {
                     {state.sparks.slice(0, 8).map((sp) => (
                       <span
                         key={sp.id}
-                        className="animate-pop-in inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C160C] border border-[#4B3B1E] text-xs font-semibold text-[#F3D49B] shadow-sm"
+                        className="animate-pop-in inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full bg-[#1C160C] border border-[#4B3B1E] text-xs font-semibold text-[#F3D49B] shadow-sm"
                       >
+                        <PlayerAvatar avatar={sp.avatar} size="xs" />
                         <SparkIcon kind={sp.kind} />
                         <span>{sp.nickname}</span>
                       </span>
@@ -677,7 +690,8 @@ export function HostStage({ pin }: { pin: string }) {
               <div className="rounded-3xl surface-glass border border-[#2D2820] p-5 sm:p-6 space-y-5 animate-fade-up">
                 {state.fastestPlayer ? (
                   <div className="flex items-center justify-center">
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#2B200E] to-[#1A150D] border border-[#F4A928]/55 text-xs sm:text-sm font-bold text-[#F3D49B] shadow-[0_0_24px_-6px_rgba(244,169,40,0.5)]">
+                    <span className="inline-flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full bg-gradient-to-r from-[#2B200E] to-[#1A150D] border border-[#F4A928]/55 text-xs sm:text-sm font-bold text-[#F3D49B] shadow-[0_0_24px_-6px_rgba(244,169,40,0.5)]">
+                      <PlayerAvatar avatar={state.fastestPlayer.avatar} size="sm" />
                       <Zap className="w-4 h-4 text-[#F4A928]" />
                       Fastest Correct:{" "}
                       <span className="text-white">{state.fastestPlayer.nickname}</span>
@@ -845,6 +859,7 @@ export function HostStage({ pin }: { pin: string }) {
                       >
                         {entry.rank === 1 ? <Crown className="w-4 h-4" /> : entry.rank}
                       </span>
+                      <PlayerAvatar avatar={entry.avatar} size="md" />
                       <span className="font-display font-bold text-lg text-white truncate">
                         {entry.nickname}
                       </span>
@@ -922,6 +937,7 @@ export function HostStage({ pin }: { pin: string }) {
                 <div className="flex flex-col items-center animate-fade-up">
                   {podium[1] ? (
                     <>
+                      <PlayerAvatar avatar={podium[1].avatar} size="lg" className="mb-2" />
                       <p className="font-display font-bold text-lg sm:text-xl text-white text-center truncate max-w-full mb-1">
                         {podium[1].nickname}
                       </p>
@@ -941,9 +957,10 @@ export function HostStage({ pin }: { pin: string }) {
                 <div className="flex flex-col items-center animate-fade-up">
                   {podium[0] ? (
                     <>
-                      <div className="w-12 h-12 rounded-2xl bg-[#F4A928]/15 border border-[#F4A928]/50 flex items-center justify-center mb-2 shadow-[0_0_28px_-4px_rgba(244,169,40,0.7)]">
-                        <Crown className="w-6 h-6 text-[#F4A928]" />
+                      <div className="w-10 h-10 rounded-2xl bg-[#F4A928]/15 border border-[#F4A928]/50 flex items-center justify-center mb-1.5 shadow-[0_0_28px_-4px_rgba(244,169,40,0.7)]">
+                        <Crown className="w-5 h-5 text-[#F4A928]" />
                       </div>
+                      <PlayerAvatar avatar={podium[0].avatar} size="xl" className="mb-2 shadow-[0_0_32px_-6px_rgba(244,169,40,0.65)]" />
                       <p className="font-display font-bold text-2xl sm:text-3xl text-[#F4A928] text-center truncate max-w-full mb-1">
                         {podium[0].nickname}
                       </p>
@@ -963,6 +980,7 @@ export function HostStage({ pin }: { pin: string }) {
                 <div className="flex flex-col items-center animate-fade-up">
                   {podium[2] ? (
                     <>
+                      <PlayerAvatar avatar={podium[2].avatar} size="lg" className="mb-2" />
                       <p className="font-display font-bold text-lg sm:text-xl text-white text-center truncate max-w-full mb-1">
                         {podium[2].nickname}
                       </p>
@@ -998,9 +1016,10 @@ export function HostStage({ pin }: { pin: string }) {
                     key={entry.playerId}
                     className="flex items-center justify-between text-sm py-2 px-3 rounded-xl hover:bg-[#191713] transition-colors"
                   >
-                    <span className="text-[#F5F1E8] font-medium">
-                      <strong className="text-[#F4A928] mr-3 tabular-nums">#{entry.rank}</strong>
-                      {entry.nickname}
+                    <span className="text-[#F5F1E8] font-medium inline-flex items-center gap-2.5">
+                      <strong className="text-[#F4A928] tabular-nums">#{entry.rank}</strong>
+                      <PlayerAvatar avatar={entry.avatar} size="xs" />
+                      <span>{entry.nickname}</span>
                     </span>
                     <span className="font-display font-bold text-white tabular-nums">
                       {entry.score.toLocaleString()}

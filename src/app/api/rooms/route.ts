@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
+import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { generatePin, generateSecret, getRoomState } from "@/lib/game";
 
 export async function POST(req: Request) {
   try {
+    const session = await getHostSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Organiser login required to launch a live quiz stage." },
+        { status: 401 }
+      );
+    }
+
     await ensureDatabase();
     const body = (await req.json()) as {
       quizId?: string;

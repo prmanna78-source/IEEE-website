@@ -30,6 +30,7 @@ export interface QuizSummary {
   isDefault: boolean;
   questionCount: number;
   updatedAt: string;
+  isLive?: boolean;
 }
 
 export interface QuizDetail extends QuizSummary {
@@ -39,6 +40,7 @@ export interface QuizDetail extends QuizSummary {
 export interface LeaderboardEntry {
   playerId: string;
   nickname: string;
+  avatar: string;
   score: number;
   streak: number;
   bestStreak: number;
@@ -79,14 +81,15 @@ export interface RoomStatePayload {
   playerCount: number;
   answeredCount: number;
   optionCounts: number[] | null;
-  fastestPlayer: { nickname: string; responseMs: number } | null;
-  sparks: { id: string; nickname: string; kind: SparkKind }[];
+  fastestPlayer: { nickname: string; avatar: string; responseMs: number } | null;
+  sparks: { id: string; nickname: string; avatar: string; kind: SparkKind }[];
   currentQuestion: SafeQuestionView | null;
-  players: { id: string; nickname: string; score: number }[];
+  players: { id: string; nickname: string; avatar: string; score: number }[];
   leaderboard: LeaderboardEntry[];
   me?: {
     playerId: string;
     nickname: string;
+    avatar: string;
     score: number;
     streak: number;
     bestStreak: number;

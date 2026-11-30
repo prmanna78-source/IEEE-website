@@ -77,6 +77,7 @@ export async function ensureDatabase(): Promise<void> {
           id TEXT PRIMARY KEY,
           room_pin TEXT NOT NULL REFERENCES rooms(pin) ON DELETE CASCADE,
           nickname TEXT NOT NULL,
+          avatar TEXT NOT NULL DEFAULT 'bot',
           score INT NOT NULL DEFAULT 0,
           streak INT NOT NULL DEFAULT 0,
           best_streak INT NOT NULL DEFAULT 0,
@@ -92,6 +93,7 @@ export async function ensureDatabase(): Promise<void> {
       `;
       await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_response_ms INT`;
       await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS prev_rank INT NOT NULL DEFAULT 0`;
+      await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT 'bot'`;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_players_room_score
         ON players (room_pin, score DESC, joined_at ASC)
@@ -119,10 +121,12 @@ export async function ensureDatabase(): Promise<void> {
           id TEXT PRIMARY KEY,
           room_pin TEXT NOT NULL REFERENCES rooms(pin) ON DELETE CASCADE,
           nickname TEXT NOT NULL,
+          avatar TEXT NOT NULL DEFAULT 'bot',
           kind TEXT NOT NULL,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`ALTER TABLE sparks ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT 'bot'`;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_sparks_room_time
         ON sparks (room_pin, created_at DESC)
