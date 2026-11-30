@@ -67,3 +67,4 @@ export function StageBackdrop({ compact = false }: { compact?: boolean }) {
     </>
   );
 }
+

@@ -401,12 +401,14 @@ export function HomePortal({
                 <span className="block w-2 h-2 ml-1 rounded-[2px] bg-[#FF981F]" />
               </div>
 
-              {/* Official REIGNITE Mascot */}
+              {/* Official REIGNITE Mascot (True transparent RGBA cutout, zero rectangular edge) */}
               <img
-                src="/brand/mascot.png"
+                src="/brand/mascot-cutout.png"
                 alt="REIGNITE Mascot"
-                className="relative z-10 w-52 h-52 sm:w-68 sm:h-68 lg:w-76 lg:h-76 object-contain mascot-stage-mask animate-float-slow select-none drop-shadow-[0_24px_38px_rgba(0,0,0,0.9)]"
+                className="relative z-10 w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-float-slow select-none drop-shadow-[0_22px_34px_rgba(0,0,0,0.92)]"
               />
+              {/* Subtle golden stage contact glow beneath mascot feet */}
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-44 h-4 rounded-full bg-[#F4A928]/35 blur-md pointer-events-none" />
             </div>
           </div>
         </section>
