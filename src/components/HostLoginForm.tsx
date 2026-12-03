@@ -47,9 +47,9 @@ export function HostLoginForm({
       <div>
         <label
           htmlFor="host-login-email"
-          className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#A5A5A5] mb-1.5"
+          className="block text-[11px] font-medium text-[#aaa398] mb-1.5"
         >
-          Authorised IEEE / GITAM Email
+          Authorised email
         </label>
         <input
           id="host-login-email"
@@ -62,16 +62,16 @@ export function HostLoginForm({
             setEmail(e.target.value);
             if (error) setError("");
           }}
-          className="w-full h-12 px-4 rounded-xl bg-[#090909] border border-[#353027] focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#4E473C] transition-colors"
+          className="w-full h-12 px-4 rounded-xl bg-[#0f0e0d] border border-[#2e2b28] focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#8a847a] transition-colors"
         />
       </div>
 
       <div>
         <label
           htmlFor="host-login-password"
-          className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#A5A5A5] mb-1.5"
+          className="block text-[11px] font-medium text-[#aaa398] mb-1.5"
         >
-          Organiser Passkey
+          Organiser passkey
         </label>
         <div className="relative">
           <input
@@ -79,18 +79,18 @@ export function HostLoginForm({
             type={showPw ? "text" : "password"}
             required
             autoComplete="current-password"
-            placeholder="Enter host console password"
+            placeholder="Password"
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
               if (error) setError("");
             }}
-            className="w-full h-12 pl-4 pr-11 rounded-xl bg-[#090909] border border-[#353027] focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#4E473C] transition-colors"
+            className="w-full h-12 pl-4 pr-11 rounded-xl bg-[#0f0e0d] border border-[#2e2b28] focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#8a847a] transition-colors"
           />
           <button
             type="button"
             onClick={() => setShowPw((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77736C] hover:text-[#F4A928] cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a847a] hover:text-[#F4A928] cursor-pointer"
             aria-label={showPw ? "Hide password" : "Show password"}
           >
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -107,19 +107,19 @@ export function HostLoginForm({
       <button
         type="submit"
         disabled={loading}
-        className="btn-shimmer w-full h-12 rounded-full btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#090909] font-display font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+        className="btn-shimmer w-full h-12 rounded-xl btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#12110f] font-display font-medium text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />
         ) : (
           <KeyRound className="w-4 h-4" />
         )}
-        <span>{loading ? "Verifying Access..." : submitLabel}</span>
+        <span>{loading ? "Checking" : submitLabel}</span>
       </button>
 
-      <p className="text-[11px] text-[#77736C] flex items-center justify-center gap-1.5 pt-1">
+      <p className="text-[11px] text-[#8a847a] flex items-center justify-center gap-1.5 pt-1">
         <ShieldCheck className="w-3.5 h-3.5 text-[#F4A928]" />
-        <span>Restricted to IEEE CS — GITAM authorised hosts</span>
+        <span>Only IEEE CS GITAM organisers can sign in</span>
       </p>
     </form>
   );

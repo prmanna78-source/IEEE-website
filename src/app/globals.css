@@ -1,23 +1,28 @@
 @import "tailwindcss";
 
+/*
+  REIGNITE: an auditorium during an event. Warm graphite hall, amber stage light,
+  scoreboard digits wherever a number matters.
+*/
 :root {
-  --bg-obsidian: #070606;
-  --bg-charcoal: #130f0b;
-  --bg-graphite: #1d1812;
-  --gold-amber: #f4a928;
-  --gold-molten: #ff981f;
-  --gold-warm: #d99a32;
-  --gold-champagne: #f3d49b;
-  --text-ivory: #f5f1e8;
-  --text-muted: #a5a5a5;
-  --border-subtle: #2b2319;
+  --hall-deep: #0f0e0d;
+  --hall: #161513;
+  --card: #1c1a18;
+  --raised: #262421;
+  --line: rgba(239, 233, 222, 0.08);
+  --text: #efe9de;
+  --text-2: #aaa398;
+  --text-3: #8a847a;
+  --amber: #f4a928;
+  --amber-hover: #f7b64a;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--bg-obsidian);
-    color: var(--text-ivory);
+    background-color: var(--hall);
+    color: var(--text);
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -32,109 +37,92 @@
     font-family: var(--font-space-grotesk), system-ui, sans-serif;
   }
 
-  .font-editorial {
-    font-family: var(--font-instrument-serif), Georgia, serif;
+  .font-poster {
+    font-family: var(--font-poster), "Arial Narrow", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono,
+  .font-score {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
   }
 }
 
-/* Precision architectural dot-grid backdrop */
+/* Kept as no-op so older markup referencing it stays harmless */
 .bg-stage-grid {
-  background-image: radial-gradient(rgba(244, 169, 40, 0.14) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+  display: none;
 }
 
-/* Molten obsidian glass panel matching REIGNITE signature aesthetic */
-.surface-glass {
-  background: linear-gradient(160deg, rgba(24, 19, 14, 0.88) 0%, rgba(12, 10, 9, 0.94) 100%);
-  backdrop-filter: blur(18px);
-  box-shadow:
-    0 24px 64px -20px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(255, 224, 175, 0.11);
-}
-
-.surface-gold-card {
-  background: linear-gradient(155deg, rgba(34, 23, 12, 0.88) 0%, rgba(14, 11, 9, 0.95) 100%);
-  backdrop-filter: blur(22px);
-  box-shadow:
-    0 24px 64px -18px rgba(244, 152, 32, 0.24),
-    0 0 42px -20px rgba(255, 140, 26, 0.35),
-    inset 0 1px 0 rgba(255, 220, 165, 0.2);
-}
-
+/* Panels: plain raised surface, depth from the step and a hairline */
+.surface-glass,
+.surface-gold-card,
 .glass-amber-card {
-  background: linear-gradient(150deg, rgba(28, 20, 13, 0.84) 0%, rgba(12, 10, 9, 0.92) 100%);
-  backdrop-filter: blur(22px);
-  box-shadow:
-    0 26px 65px -20px rgba(0, 0, 0, 0.95),
-    0 0 50px -22px rgba(244, 169, 40, 0.34),
-    inset 0 1px 0 rgba(255, 225, 175, 0.18);
+  background: var(--card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
+/* Primary action: solid stage amber, dark text */
 .btn-amber-pill {
-  background: linear-gradient(135deg, #ffc44d 0%, #f4a223 52%, #e07612 100%);
-  box-shadow:
-    0 12px 32px -10px rgba(244, 157, 30, 0.72),
-    inset 0 1px 0 rgba(255, 245, 220, 0.45);
+  background: var(--amber);
+  color: #12110f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: background-color 150ms var(--ease), transform 150ms var(--ease);
+}
+.btn-amber-pill:hover {
+  background: var(--amber-hover);
 }
 
-/* Soft edge vignette mask for transparent/soft-edged hero mascot blend */
-.mascot-stage-mask {
-  mask-image: radial-gradient(ellipse 84% 86% at 50% 48%, #000 58%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 48%, #000 58%, transparent 94%);
-}
-
-/* Metallic champagne-amber gradient typography */
 .text-gold-gradient {
-  background: linear-gradient(135deg, #ffe7b8 0%, #f7b338 45%, #e28019 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--amber);
 }
 
-/* Custom dark scrollbar */
+/*
+  Scoreboard digit: the one signature detail. A recessed cell with a thin
+  split line through the middle, like a flip board in a hall.
+*/
+.score-cell {
+  position: relative;
+  background: #121110;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-poster), var(--font-mono), sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.score-cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #0b0908;
+  background: var(--hall-deep);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #362a1d;
+  background: #34312d;
   border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #f4a928;
-}
-
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-@keyframes pulseGold {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(244, 169, 40, 0.38);
-  }
-  50% {
-    box-shadow: 0 0 36px 4px rgba(244, 169, 40, 0.24);
-  }
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -143,53 +131,157 @@
 }
 
 @keyframes popIn {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(0.92) translateY(6px);
+    transform: translateY(6px);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
   }
 }
 
-.animate-float-slow {
-  animation: floatSlow 4.2s ease-in-out infinite;
-}
-
+/* Loops removed: these stay as names so markup does not break */
+.animate-float-slow,
 .animate-pulse-gold {
-  animation: pulseGold 2.4s ease-in-out infinite;
+  animation: none;
 }
 
 .animate-fade-up {
-  animation: fadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 0.4s var(--ease) both;
 }
 
 .animate-pop-in {
-  animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: popIn 0.2s var(--ease) both;
 }
 
 .btn-shimmer {
   position: relative;
-  overflow: hidden;
 }
 
-.btn-shimmer::after {
-  content: "";
+/*
+  Hero stage: the projector screen up front with the fox standing at its foot.
+  The only light is a warm pool on the floor, like a follow spot hitting the stage.
+*/
+.stage-floor {
+  display: none;
   position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.3),
-    transparent
-  );
-  transform: translateX(-120%) skewX(-18deg);
-  transition: transform 0.65s ease;
+  left: -6%;
+  right: -6%;
+  bottom: -6%;
+  height: 30%;
+  background: radial-gradient(40% 50% at 50% 70%, rgba(244, 169, 40, 0.16), rgba(244, 169, 40, 0) 70%);
   pointer-events: none;
 }
+@media (min-width: 640px) {
+  .stage-floor {
+    display: block;
+  }
+}
+.projector {
+  background: #1c1a18;
+  border: 1px solid rgba(239, 233, 222, 0.1);
+  box-shadow: 0 32px 64px -24px rgba(0, 0, 0, 0.7);
+}
+.projector-row {
+  animation: fadeSlideUp 0.5s var(--ease) both;
+}
 
-.btn-shimmer:hover::after {
-  transform: translateX(240%) skewX(-18deg);
+/*
+  Masthead: the event poster. Letters rise once on load, then the fox steps
+  in front of them.
+*/
+.wordmark {
+  font-family: var(--font-poster), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: clamp(64px, 18.6vw, 250px);
+  line-height: 0.78;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+/* Full-bleed page frame: content runs edge to edge with a gutter that grows with the screen */
+.page-wrap {
+  width: 100%;
+  padding-inline: clamp(20px, 4.5vw, 96px);
+}
+/* From tablet up the wordmark is sized off the frame, so it always reaches the fox */
+.masthead-stage {
+  container-type: inline-size;
+}
+/* Phones: the word and the fox (about 1.95x the font size wide) share the row */
+.masthead-stage .wordmark {
+  font-size: calc(100cqw / 5.7);
+}
+@media (min-width: 640px) {
+  .masthead-stage .wordmark {
+    font-size: 22.4cqw;
+  }
+}
+
+.wordmark > span {
+  display: inline-block;
+  animation: riseIn 0.7s var(--ease) both;
+}
+.fox-step {
+  animation: riseIn 0.8s var(--ease) 0.45s both;
+}
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*
+  Hall backdrop: depth without decoration. One warm light from above (the
+  projector side of the room), rows of seats fading into the dark floor, and
+  a vignette so the edges of the room fall away.
+*/
+.hall-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hall-backdrop > span {
+  position: absolute;
+  inset: 0;
+}
+.hall-light {
+  background:
+    radial-gradient(55% 42% at 50% -6%, rgba(244, 169, 40, 0.11), rgba(244, 169, 40, 0) 72%),
+    radial-gradient(90% 60% at 50% 0%, rgba(239, 233, 222, 0.035), rgba(239, 233, 222, 0) 70%);
+}
+.hall-grain {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hall-vignette {
+  background: radial-gradient(130% 95% at 50% 35%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.hall-backdrop--compact .hall-light {
+  background:
+    radial-gradient(90% 38% at 50% -6%, rgba(244, 169, 40, 0.1), rgba(244, 169, 40, 0) 72%),
+    radial-gradient(120% 60% at 50% 0%, rgba(239, 233, 222, 0.03), rgba(239, 233, 222, 0) 70%);
+}
+
+/* Hairline that ties a ruled list together */
+.ruled > * + * {
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pop-in,
+  .projector-row,
+  .wordmark > span,
+  .fox-step {
+    animation: none;
+  }
 }

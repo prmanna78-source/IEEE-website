@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   CheckCircle2,
   Crown,
   Dices,
@@ -274,7 +275,7 @@ export function PlayerArena({ pin }: { pin: string }) {
   async function sendSpark(kind: SparkKind, label: string) {
     if (!playerId || sparkCooldown) return;
     setSparkCooldown(true);
-    setLastSparkLabel(`${label} pulsed to stage!`);
+    setLastSparkLabel(`${label} sent to the big screen`);
     setTimeout(() => setSparkCooldown(false), 1400);
     setTimeout(() => setLastSparkLabel(""), 2000);
     try {
@@ -290,9 +291,9 @@ export function PlayerArena({ pin }: { pin: string }) {
 
   if (checkingSaved) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center gap-3 px-6 bg-[#090909]">
-        <Loader2 className="w-8 h-8 text-[#F4A928] animate-spin" />
-        <p className="text-sm text-[#A5A5A5]">Reconnecting to game session...</p>
+      <div className="min-h-dvh flex flex-col items-center justify-center gap-3 px-6 bg-[#0f0e0d]">
+        <Loader2 className="w-8 h-8 text-[#F4A928] animate-spin" strokeWidth={1.5} />
+        <p className="text-sm text-[#aaa398]">Reconnecting</p>
       </div>
     );
   }
@@ -300,22 +301,22 @@ export function PlayerArena({ pin }: { pin: string }) {
   // Kicked out state
   if (state?.me?.kicked) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center px-6 text-center gap-5 bg-[#070606] relative overflow-hidden">
+      <div className="min-h-dvh flex flex-col items-center justify-center px-6 text-center gap-5 bg-[#0f0e0d] relative isolate overflow-hidden">
         <StageBackdrop compact />
         <BrandMark compact />
-        <div className="relative z-10 max-w-sm rounded-3xl glass-amber-card border border-[#E5534B]/50 p-7 space-y-4">
-          <XCircle className="w-11 h-11 text-[#F07870] mx-auto" />
-          <h1 className="font-display text-xl font-bold text-white">
-            Removed from Lobby
+        <div className="relative z-10 max-w-sm rounded-2xl glass-amber-card border border-[#E5534B]/50 p-8 space-y-4">
+          <XCircle className="w-11 h-11 text-[#F07870] mx-auto" strokeWidth={1.5} />
+          <h1 className="font-display text-xl font-medium text-[#efe9de]">
+            Removed from the lobby
           </h1>
-          <p className="text-sm text-[#A5A5A5]">
+          <p className="text-sm text-[#aaa398]">
             The host removed this nickname from room {pin}.
           </p>
           <Link
             href="/"
-            className="btn-shimmer inline-block px-6 py-3 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-sm"
+            className="inline-block px-6 py-3 rounded-xl btn-amber-pill text-[#12110f] font-display font-medium text-sm"
           >
-            Back to Home
+            Back to home
           </Link>
         </div>
       </div>
@@ -325,33 +326,33 @@ export function PlayerArena({ pin }: { pin: string }) {
   // Step 1: Join Form
   if (!playerId || !state) {
     return (
-      <div className="min-h-dvh flex flex-col justify-between bg-[#070606] px-4 sm:px-5 py-6 sm:py-8 relative overflow-hidden">
+      <div className="min-h-dvh flex flex-col justify-between bg-[#0f0e0d] px-4 sm:px-5 py-6 sm:py-8 relative isolate overflow-hidden">
         <StageBackdrop compact />
 
         <div className="relative z-10 max-w-md w-full mx-auto flex justify-center">
           <BrandMark compact />
         </div>
 
-        <div className="relative z-10 max-w-md w-full mx-auto rounded-3xl glass-amber-card border border-[#F4A928]/45 p-5 sm:p-8 space-y-5 animate-fade-up my-4">
+        <div className="relative z-10 max-w-md w-full mx-auto rounded-2xl glass-amber-card border border-[#efe9de]/10 p-5 sm:p-8 space-y-5 animate-fade-up my-4">
           <div className="text-center">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-[#F4A928]/15 border border-[#F4A928]/40 text-[11px] font-bold tracking-[0.22em] uppercase text-[#F4A928]">
-              Room PIN · {pin.slice(0, 3)} {pin.slice(3)}
+            <span className="font-mono text-sm text-[#aaa398]">
+              Room <span className="text-[#F4A928]">{pin}</span>
             </span>
             <div className="mt-4 flex flex-col items-center gap-2">
-              <PlayerAvatar avatar={avatar} size="xl" className="shadow-[0_0_30px_-8px_rgba(244,169,40,0.6)]" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3D49B]">
-                Avatar · {getAvatarPreset(avatar).name}
+              <PlayerAvatar avatar={avatar} size="xl" />
+              <span className="text-xs text-[#aaa398]">
+                {getAvatarPreset(avatar).name}
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mt-2.5">
-              Claim Your Challenger Handle
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#efe9de] mt-2">
+              Pick a nickname
             </h1>
-            <p className="text-xs sm:text-sm text-[#A5A5A5] mt-1">
-              Your chosen avatar and name appear live on the auditorium projector.
+            <p className="text-xs sm:text-sm text-[#aaa398] mt-1">
+              Your avatar and name show up on the projector as soon as you join
             </p>
             {leftNotice ? (
-              <p className="mt-3 text-xs text-[#F3D49B] bg-[#1B150C] border border-[#473820] rounded-xl px-3.5 py-2">
-                You left room {pin}. Pick your avatar or tap Join below anytime to rejoin!
+              <p className="mt-3 text-xs text-[#efe9de] bg-[#1c1a18] border border-[#efe9de]/8 rounded-xl px-4 py-2">
+                You left room {pin}. Pick an avatar and tap Join to get back in
               </p>
             ) : null}
           </div>
@@ -368,21 +369,21 @@ export function PlayerArena({ pin }: { pin: string }) {
                   setNickname(e.target.value);
                   if (error) setError("");
                 }}
-                className="w-full h-14 pl-4 pr-12 rounded-2xl bg-[#090909] border border-[#3A3224] focus:border-[#F4A928] focus:outline-none text-center font-display text-xl font-bold text-white placeholder:text-[#4B453A] transition-colors"
+                className="w-full h-14 pl-4 pr-12 rounded-xl bg-[#0f0e0d] border border-[#efe9de]/8 focus:border-[#F4A928] focus:outline-none text-center font-display text-xl font-medium text-[#efe9de] placeholder:text-[#8a847a] transition-colors"
               />
               <button
                 type="button"
                 onClick={pickRandomHandle}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-[#181612] border border-[#2F2A20] hover:border-[#F4A928] text-[#A5A5A5] hover:text-[#F4A928] transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 hover:border-[#F4A928] text-[#aaa398] hover:text-[#F4A928] transition-colors cursor-pointer"
                 title="Generate random tech handle"
               >
-                <Dices className="w-4 h-4" />
+                <Dices className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A5A5A5] mb-2.5 text-center">
-                Pick Your Arena Avatar
+              <p className="text-[11px] font-medium text-[#aaa398] mb-2.5 text-center">
+                Pick an avatar
               </p>
               <div className="grid grid-cols-5 gap-2">
                 {AVATARS.map((av) => {
@@ -392,10 +393,10 @@ export function PlayerArena({ pin }: { pin: string }) {
                       key={av.id}
                       type="button"
                       onClick={() => setAvatar(av.id)}
-                      className={`p-1.5 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
+                      className={`p-1.5 rounded-2xl flex items-center justify-center transition-colors cursor-pointer ${
                         selected
-                          ? "bg-[#261D0D] ring-2 ring-[#F4A928] scale-105 shadow-[0_0_24px_-6px_rgba(244,169,40,0.7)]"
-                          : "bg-[#0D0C0A] hover:bg-[#191611] opacity-80 hover:opacity-100 hover:scale-105"
+                          ? "bg-[#262421] ring-2 ring-[#F4A928]"
+                          : "bg-[#161513] hover:bg-[#1c1a18] opacity-80 hover:opacity-100"
                       }`}
                       title={av.name}
                     >
@@ -415,20 +416,21 @@ export function PlayerArena({ pin }: { pin: string }) {
             <button
               type="submit"
               disabled={joining}
-              className="btn-shimmer w-full h-14 rounded-full btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#090909] font-display font-bold text-lg cursor-pointer"
+              className="w-full h-14 rounded-xl btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#12110f] font-display font-medium text-lg cursor-pointer"
             >
               {joining
-                ? "Entering Arena..."
+                ? "Joining"
                 : leftNotice
-                ? "Rejoin Live Quiz"
-                : "Join Live Quiz"}
+                ? "Rejoin"
+                : "Join"}
             </button>
           </form>
         </div>
 
-        <div className="relative z-10 text-center text-xs text-[#77736C]">
-          <Link href="/" className="hover:text-[#F4A928] transition-colors">
-            ← Change Game PIN
+        <div className="relative z-10 text-center text-xs text-[#8a847a]">
+          <Link href="/" className="inline-flex items-center gap-2 hover:text-[#efe9de] transition-colors">
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+            Change game PIN
           </Link>
         </div>
       </div>
@@ -440,37 +442,37 @@ export function PlayerArena({ pin }: { pin: string }) {
   const chosen = me?.submittedChoice ?? localChoice;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#070606] text-[#F5F1E8] relative overflow-hidden">
+    <div className="min-h-dvh flex flex-col bg-[#0f0e0d] text-[#efe9de] relative isolate overflow-hidden">
       <StageBackdrop compact />
 
       {/* Compact Mobile Top Bar */}
-      <header className="relative z-20 border-b border-[#F4A928]/15 bg-[#090807]/80 backdrop-blur-2xl px-4 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="relative z-20 border-b border-[#efe9de]/10 bg-[#0f0e0d]/80 px-4 h-16 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
           <PlayerAvatar avatar={me?.avatar ?? avatar} size="sm" />
-          <span className="font-display font-bold text-sm sm:text-base text-white truncate">
+          <span className="font-display font-medium text-sm sm:text-base text-[#efe9de] truncate">
             {me?.nickname || nickname}
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {me && me.streak >= 2 ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F4A928]/15 border border-[#F4A928]/45 text-xs font-bold text-[#F4A928]">
-              <Flame className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F4A928]/15 border border-[#efe9de]/10 text-xs font-medium text-[#F4A928]">
+              <Flame className="w-3.5 h-3.5" strokeWidth={1.5} />
               {me.streak}x
             </span>
           ) : null}
-          <span className="px-3.5 py-1.5 rounded-xl bg-[#161410] border border-[#322C20] font-display font-bold text-sm text-[#F4A928] tabular-nums shadow-inner">
+          <span className="px-4 py-1.5 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 font-mono text-sm text-[#F4A928] tabular-nums">
             {(me?.score ?? 0).toLocaleString()} pts
           </span>
           <button
             type="button"
             disabled={leaving}
             onClick={() => void handleLeaveQuiz()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161412] border border-[#2E2B24] hover:border-[#E5534B]/70 text-xs font-semibold text-[#A5A5A5] hover:text-[#F07870] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 hover:border-[#E5534B]/70 text-xs font-medium text-[#aaa398] hover:text-[#F07870] transition-colors cursor-pointer"
             title="Leave quiz room"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{leaving ? "Leaving..." : "Leave"}</span>
+            <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span className="hidden sm:inline">{leaving ? "Leaving" : "Leave"}</span>
           </button>
         </div>
       </header>
@@ -478,51 +480,51 @@ export function PlayerArena({ pin }: { pin: string }) {
       <main className="relative z-10 flex-1 max-w-xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
         {/* PLAYER LOBBY + HYPE SPARKS */}
         {state.status === "lobby" ? (
-          <div className="rounded-3xl surface-gold-card border border-[#423520] p-7 text-center space-y-6 animate-fade-up">
+          <div className="rounded-2xl surface-gold-card border border-[#efe9de]/8 p-8 text-center space-y-6 animate-fade-up">
             {state.showMascot ? (
               <img
                 src="/brand/mascot.png"
                 alt="REIGNITE Mascot"
-                className="w-28 h-28 object-contain mx-auto animate-float-slow drop-shadow-[0_14px_30px_rgba(244,169,40,0.35)]"
+                className="w-28 h-28 object-contain mx-auto"
               />
             ) : (
               <div className="flex flex-col items-center gap-2">
                 <PlayerAvatar
                   avatar={me?.avatar ?? avatar}
                   size="xl"
-                  className="mx-auto animate-float-slow shadow-[0_0_32px_-6px_rgba(244,169,40,0.55)]"
+                  className="mx-auto"
                 />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A5A5A5]">
+                <span className="text-[11px] font-medium text-[#aaa398]">
                   {getAvatarPreset(me?.avatar ?? avatar).name}
                 </span>
               </div>
             )}
 
             <div>
-              <span className="inline-block px-3 py-1 rounded-full bg-[#19150E] border border-[#3B3121] text-[11px] font-bold uppercase tracking-[0.2em] text-[#F4A928]">
-                Locked In · Room {state.pin}
+              <span className="inline-block px-3 py-1 rounded-lg bg-[#1c1a18] border border-[#efe9de]/8 text-[11px] font-medium text-[#F4A928]">
+                You're in · room {state.pin}
               </span>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mt-3">
-                See your name on the big screen?
+              <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#efe9de] mt-3">
+                Look for your name on the big screen
               </h1>
-              <p className="text-sm text-[#A5A5A5] mt-2">
-                <strong className="text-white">{state.playerCount}</strong>{" "}
+              <p className="text-sm text-[#aaa398] mt-2">
+                <strong className="text-[#efe9de]">{state.playerCount}</strong>{" "}
                 {state.playerCount === 1 ? "challenger" : "challengers"} ready in
-                the arena. Pulse a live spark to the projector!
+                the hall
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#2E271C] space-y-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#77736C]">
-                Tap to Pulse Live Spark
+            <div className="pt-4 border-t border-[#efe9de]/8 space-y-3">
+              <p className="text-[11px] font-medium text-[#8a847a]">
+                Send a spark to the projector
               </p>
-              <div className="grid grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-4 gap-2">
                 {(
                   [
-                    ["bolt", "Spark", Zap, "text-[#F4A928]"],
-                    ["flame", "Fire", Flame, "text-[#F07870]"],
-                    ["rocket", "Launch", Rocket, "text-[#58C9C3]"],
-                    ["clap", "Cheer", ThumbsUp, "text-[#5ECE7B]"],
+                    ["bolt", "Spark", Zap, "text-[#aaa398]"],
+                    ["flame", "Fire", Flame, "text-[#aaa398]"],
+                    ["rocket", "Launch", Rocket, "text-[#aaa398]"],
+                    ["clap", "Cheer", ThumbsUp, "text-[#aaa398]"],
                   ] as const
                 ).map(([kind, label, Icon, tint]) => (
                   <button
@@ -530,17 +532,17 @@ export function PlayerArena({ pin }: { pin: string }) {
                     type="button"
                     disabled={sparkCooldown}
                     onClick={() => void sendSpark(kind, label)}
-                    className="py-3 px-2 rounded-2xl bg-[#0C0B0A] border border-[#2E2B24] hover:border-[#F4A928]/70 active:scale-95 disabled:opacity-50 flex flex-col items-center gap-1.5 transition-all cursor-pointer"
+                    className="py-3 px-2 rounded-2xl bg-[#0f0e0d] border border-[#efe9de]/8 hover:border-[#F4A928]/70 active:scale-95 disabled:opacity-50 flex flex-col items-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Icon className={`w-5 h-5 ${tint}`} />
-                    <span className="text-[11px] font-semibold text-[#F5F1E8]">
+                    <Icon className={`w-5 h-5 ${tint}`} strokeWidth={1.5} />
+                    <span className="text-[11px] font-medium text-[#efe9de]">
                       {label}
                     </span>
                   </button>
                 ))}
               </div>
               {lastSparkLabel ? (
-                <p className="text-xs font-semibold text-[#F3D49B] animate-pop-in">
+                <p className="text-xs font-medium text-[#efe9de] animate-pop-in">
                   {lastSparkLabel}
                 </p>
               ) : null}
@@ -552,47 +554,44 @@ export function PlayerArena({ pin }: { pin: string }) {
         {state.status === "question" && q ? (
           <div className="flex-1 flex flex-col justify-between gap-4 animate-fade-up">
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em]">
+              <div className="flex items-center justify-between text-xs font-medium">
                 <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-xl bg-[#161410] border border-[#322C20] text-[#F4A928]">
+                  <span className="px-3 py-1 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 text-[#F4A928]">
                     Q{q.orderIndex + 1} / {q.totalQuestions}
                   </span>
                   {q.doublePoints ? (
                     <span className="px-2.5 py-1 rounded-xl bg-[#F4A928]/18 border border-[#F4A928] text-[#F4A928]">
-                      2× PTS
+                      Double points
                     </span>
                   ) : null}
                 </div>
                 <span
-                  className={`px-3.5 py-1 rounded-xl border font-display text-base tabular-nums ${
+                  className={`px-4 py-1 rounded-xl border font-display text-base tabular-nums ${
                     secondsLeft <= 5
-                      ? "bg-[#2C1111] border-[#E5534B] text-[#F07870] animate-pulse"
-                      : "bg-[#161410] border-[#322C20] text-white"
+                      ? "bg-[#2C1111] border-[#E5534B] text-[#F07870]"
+                      : "bg-[#1c1a18] border-[#efe9de]/8 text-[#efe9de]"
                   }`}
                 >
                   {secondsLeft}s
                 </span>
               </div>
 
-              <div className="w-full h-2 rounded-full bg-[#161512] border border-[#29241C] overflow-hidden p-0.5">
+              <div className="w-full h-2 rounded-full bg-[#1c1a18] border border-[#efe9de]/8 overflow-hidden p-0.5">
                 <div
-                  className={`h-full transition-all duration-300 rounded-full ${
+                  className={`h-full w-full origin-left transition-[transform,background-color] duration-300 rounded-full ${
                     secondsLeft <= 5
-                      ? "bg-gradient-to-r from-[#E5534B] to-[#FF7B73]"
-                      : "bg-gradient-to-r from-[#D99A32] to-[#F4A928]"
+                      ? "bg-[#E5534B]"
+                      : "bg-[#F4A928]"
                   }`}
                   style={{
-                    width: `${Math.min(
-                      100,
-                      Math.max(0, Math.round((secondsLeft / q.timeLimitSec) * 100))
-                    )}%`,
+                    transform: `scaleX(${Math.min(1, Math.max(0, secondsLeft / q.timeLimitSec))})`,
                   }}
                 />
               </div>
             </div>
 
-            <div className="rounded-3xl surface-glass border border-[#322C20] p-5">
-              <p className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+            <div className="rounded-2xl surface-glass border border-[#efe9de]/8 p-5">
+              <p className="font-display text-lg sm:text-xl font-medium text-[#efe9de] leading-snug">
                 {q.prompt}
               </p>
             </div>
@@ -604,16 +603,16 @@ export function PlayerArena({ pin }: { pin: string }) {
             ) : null}
 
             {chosen !== null ? (
-              <div className="flex-1 rounded-3xl surface-gold-card border border-[#F4A928]/50 p-7 flex flex-col items-center justify-center text-center gap-3.5 animate-pop-in">
-                <div className="w-14 h-14 rounded-2xl bg-[#F4A928]/15 border border-[#F4A928]/45 flex items-center justify-center">
-                  <Loader2 className="w-7 h-7 text-[#F4A928] animate-spin" />
+              <div className="flex-1 rounded-2xl surface-gold-card border border-[#efe9de]/10 p-8 flex flex-col items-center justify-center text-center gap-4 animate-pop-in">
+                <div className="w-14 h-14 rounded-xl bg-[#F4A928]/15 border border-[#efe9de]/10 flex items-center justify-center">
+                  <Loader2 className="w-7 h-7 text-[#F4A928] animate-spin" strokeWidth={1.5} />
                 </div>
-                <h2 className="font-display text-2xl font-bold text-white">
-                  Answer Locked In!
+                <h2 className="font-display text-2xl font-medium text-[#efe9de]">
+                  Answer locked in
                 </h2>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0D0C0A] border border-[#3B3120] text-sm font-semibold text-[#F3D49B]">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161513] border border-[#efe9de]/8 text-sm font-medium text-[#efe9de]">
                   <span
-                    className={`w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center ${
+                    className={`w-6 h-6 rounded-md font-medium text-xs flex items-center justify-center ${
                       OPTION_STYLES[chosen % OPTION_STYLES.length].badgeBg
                     }`}
                   >
@@ -621,8 +620,8 @@ export function PlayerArena({ pin }: { pin: string }) {
                   </span>
                   <span>{q.options[chosen]}</span>
                 </div>
-                <p className="text-xs text-[#A5A5A5]">
-                  Waiting for timer or host reveal...
+                <p className="text-xs text-[#aaa398]">
+                  Waiting for the reveal
                 </p>
               </div>
             ) : (
@@ -636,18 +635,18 @@ export function PlayerArena({ pin }: { pin: string }) {
                       type="button"
                       disabled={submittingChoice !== null}
                       onClick={() => void handleSubmitChoice(idx)}
-                      className={`w-full min-h-[78px] rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3.5 text-left active:scale-[0.98] disabled:opacity-60 transition-all cursor-pointer ${st.bg} ${st.border} ${st.glow}`}
+                      className={`w-full min-h-[78px] rounded-2xl border-2 px-4 py-4 flex items-center gap-4 text-left active:scale-[0.98] disabled:opacity-60 transition-colors cursor-pointer ${st.bg} ${st.border} ${st.glow}`}
                     >
                       <span
-                        className={`w-11 h-11 rounded-xl shrink-0 font-display font-bold text-base flex items-center justify-center ${st.badgeBg}`}
+                        className={`w-11 h-11 rounded-xl shrink-0 font-display font-medium text-base flex items-center justify-center ${st.badgeBg}`}
                       >
                         {isBusy ? (
-                          <Loader2 className="w-5 h-5 animate-spin" />
+                          <Loader2 className="w-5 h-5 animate-spin" strokeWidth={1.5} />
                         ) : (
                           st.symbol
                         )}
                       </span>
-                      <span className="font-display font-bold text-base sm:text-lg text-white leading-tight">
+                      <span className="font-display font-medium text-base sm:text-lg text-[#efe9de] leading-tight">
                         {opt}
                       </span>
                     </button>
@@ -661,46 +660,45 @@ export function PlayerArena({ pin }: { pin: string }) {
         {/* PLAYER REVEAL FEEDBACK */}
         {state.status === "reveal" && q ? (
           <div
-            className={`animate-pop-in rounded-3xl border-2 p-7 text-center space-y-5 shadow-2xl ${
-              me?.lastCorrect
-                ? "bg-gradient-to-b from-[#112A18] to-[#0B180E] border-[#34A853] shadow-[0_0_50px_-14px_rgba(52,168,83,0.45)]"
-                : "bg-gradient-to-b from-[#281213] to-[#140B0C] border-[#E5534B]/70"
+            className={`animate-pop-in rounded-2xl bg-[#1c1a18] border border-[#efe9de]/8 border-t-4 p-8 text-center space-y-5 ${
+              me?.lastCorrect ? "border-t-[#4cc38a]" : "border-t-[#e5484d]"
             }`}
           >
             <div className="flex justify-center">
               {me?.lastCorrect ? (
                 <div className="w-16 h-16 rounded-2xl bg-[#34A853]/18 border border-[#34A853]/50 flex items-center justify-center">
-                  <CheckCircle2 className="w-10 h-10 text-[#5ECE7B]" />
+                  <CheckCircle2 className="w-10 h-10 text-[#5ECE7B]" strokeWidth={1.5} />
                 </div>
               ) : (
                 <div className="w-16 h-16 rounded-2xl bg-[#E5534B]/18 border border-[#E5534B]/50 flex items-center justify-center">
-                  <XCircle className="w-10 h-10 text-[#F07870]" />
+                  <XCircle className="w-10 h-10 text-[#F07870]" strokeWidth={1.5} />
                 </div>
               )}
             </div>
 
             <div>
-              <h2 className="font-display text-3xl font-bold text-white">
+              <h2 className="font-display text-3xl font-medium text-[#efe9de]">
                 {me?.lastCorrect
-                  ? "Spot On!"
+                  ? "Spot on"
                   : chosen === null
-                  ? "Time's Up"
-                  : "Not Quite"}
+                  ? "Time's up"
+                  : "Not quite"}
               </h2>
               {me?.lastCorrect ? (
                 <div className="space-y-1.5 mt-2">
-                  <p className="font-display text-2xl font-bold text-gold-gradient tabular-nums">
-                    +{me.lastDelta.toLocaleString()} points
+                  <p className="font-poster font-extrabold text-7xl leading-none text-[#F4A928] pt-2 tabular-nums">
+                    +{me.lastDelta.toLocaleString("en-US")}
                   </p>
+                  <p className="text-sm text-[#aaa398]">points</p>
                   {me.lastResponseMs ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#34A853]/15 border border-[#34A853]/35 text-xs text-[#5ECE7B] font-semibold tabular-nums">
-                      <Zap className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#34A853]/15 border border-[#34A853]/35 text-xs text-[#5ECE7B] font-medium tabular-nums">
+                      <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
                       Answered in {(me.lastResponseMs / 1000).toFixed(2)}s
                     </span>
                   ) : null}
                 </div>
               ) : (
-                <p className="text-sm text-[#F5F1E8] mt-2">
+                <p className="text-sm text-[#efe9de] mt-2">
                   Correct answer:{" "}
                   <strong className="text-[#5ECE7B]">
                     {q.correctIndex !== undefined
@@ -712,45 +710,45 @@ export function PlayerArena({ pin }: { pin: string }) {
             </div>
 
             {me && me.rankDelta > 0 ? (
-              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#34A853]/20 border border-[#34A853]/45 text-xs font-bold text-[#5ECE7B]">
-                <TrendingUp className="w-3.5 h-3.5" />
-                Climbed {me.rankDelta} {me.rankDelta === 1 ? "spot" : "spots"}!
+              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#34A853]/20 border border-[#34A853]/45 text-xs font-medium text-[#5ECE7B]">
+                <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+                Climbed {me.rankDelta} {me.rankDelta === 1 ? "spot" : "spots"}
               </div>
             ) : null}
 
             {q.explanation ? (
-              <p className="text-xs sm:text-sm text-[#F3D49B] bg-[#090909]/65 rounded-2xl p-4 border border-white/10 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#efe9de] bg-[#0f0e0d]/65 rounded-2xl p-4 border border-[#efe9de]/8 leading-relaxed">
                 {q.explanation}
               </p>
             ) : null}
 
-            <div className="pt-2 flex items-center justify-center gap-6 rounded-2xl bg-[#090909]/55 py-3.5 px-4 border border-white/10">
+            <div className="pt-2 flex items-center justify-center gap-6 rounded-2xl bg-[#0f0e0d]/55 py-4 px-4 border border-[#efe9de]/8">
               <div>
-                <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#A5A5A5]">
-                  Your Rank
+                <span className="block text-xs font-medium text-[#aaa398]">
+                  Your rank
                 </span>
-                <span className="font-display font-bold text-2xl text-white tabular-nums">
+                <span className="font-display font-medium text-2xl text-[#efe9de] tabular-nums">
                   #{me?.rank ?? "-"}
                 </span>
               </div>
-              <div className="h-8 w-px bg-white/15" />
+              <div className="h-8 w-px bg-[#efe9de]/10" />
               <div>
-                <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#A5A5A5]">
-                  Total Score
+                <span className="block text-xs font-medium text-[#aaa398]">
+                  Total score
                 </span>
-                <span className="font-display font-bold text-2xl text-[#F4A928] tabular-nums">
+                <span className="font-display font-medium text-2xl text-[#F4A928] tabular-nums">
                   {(me?.score ?? 0).toLocaleString()}
                 </span>
               </div>
             </div>
 
             {me?.aheadGap ? (
-              <p className="text-xs text-[#F3D49B] bg-[#19150E]/80 border border-[#473820] rounded-xl py-2 px-3">
+              <p className="text-xs text-[#efe9de] bg-[#1c1a18]/80 border border-[#efe9de]/8 rounded-xl py-2 px-3">
                 Only{" "}
                 <strong className="text-[#F4A928]">
                   {me.aheadGap.pointsBehind.toLocaleString()} pts
                 </strong>{" "}
-                behind <strong>{me.aheadGap.nickname}</strong> (#{me.aheadGap.rank})!
+                behind <strong>{me.aheadGap.nickname}</strong> (#{me.aheadGap.rank})
               </p>
             ) : null}
           </div>
@@ -758,25 +756,25 @@ export function PlayerArena({ pin }: { pin: string }) {
 
         {/* PLAYER LEADERBOARD / FINISHED */}
         {(state.status === "leaderboard" || state.status === "finished") && (
-          <div className="rounded-3xl surface-gold-card border border-[#423520] p-7 text-center space-y-5 animate-fade-up">
-            <div className="w-16 h-16 rounded-2xl bg-[#F4A928]/15 border border-[#F4A928]/45 flex items-center justify-center mx-auto shadow-[0_0_28px_-6px_rgba(244,169,40,0.6)]">
+          <div className="rounded-2xl surface-gold-card border border-[#efe9de]/8 p-8 text-center space-y-5 animate-fade-up">
+            <div className="w-16 h-16 rounded-2xl bg-[#F4A928]/15 border border-[#efe9de]/10 flex items-center justify-center mx-auto">
               {me?.rank === 1 ? (
-                <Crown className="w-8 h-8 text-[#F4A928]" />
+                <Crown className="w-8 h-8 text-[#F4A928]" strokeWidth={1.5} />
               ) : (
-                <Trophy className="w-8 h-8 text-[#F4A928]" />
+                <Trophy className="w-8 h-8 text-[#F4A928]" strokeWidth={1.5} />
               )}
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#F4A928]">
+              <p className="text-xs font-medium text-[#F4A928]">
                 {state.status === "finished"
-                  ? "Final Standings"
-                  : "Current Standing"}
+                  ? "Final standings"
+                  : "Current standing"}
               </p>
-              <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mt-1.5 tabular-nums">
-                Rank #{me?.rank ?? "-"}
+              <h1 className="font-poster font-extrabold text-8xl leading-none text-[#efe9de] mt-2 tabular-nums">
+                #{me?.rank ?? "-"}
               </h1>
-              <p className="text-sm text-[#A5A5A5] mt-1.5">
+              <p className="text-sm text-[#aaa398] mt-1.5">
                 out of {state.playerCount}{" "}
                 {state.playerCount === 1 ? "player" : "players"} ·{" "}
                 <strong className="text-[#F4A928] tabular-nums">
@@ -784,26 +782,26 @@ export function PlayerArena({ pin }: { pin: string }) {
                 </strong>
               </p>
               {me?.aheadGap && state.status !== "finished" ? (
-                <p className="text-xs text-[#F3D49B] mt-3 bg-[#0E0D0B] border border-[#382E1E] rounded-xl py-2 px-3 inline-block">
+                <p className="text-xs text-[#efe9de] mt-3 bg-[#161513] border border-[#efe9de]/8 rounded-xl py-2 px-3 inline-block">
                   Just{" "}
                   <strong className="text-[#F4A928]">
                     {me.aheadGap.pointsBehind.toLocaleString()} pts
                   </strong>{" "}
-                  behind {me.aheadGap.nickname} (#{me.aheadGap.rank})!
+                  behind {me.aheadGap.nickname} (#{me.aheadGap.rank})
                 </p>
               ) : null}
             </div>
 
             {me && me.bestStreak >= 2 ? (
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F4A928]/15 border border-[#F4A928]/45 text-xs font-bold text-[#F4A928]">
-                <Flame className="w-4 h-4" />
-                Best Streak: {me.bestStreak} in a row
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#F4A928]/15 border border-[#efe9de]/10 text-xs font-medium text-[#F4A928]">
+                <Flame className="w-4 h-4" strokeWidth={1.5} />
+                Best streak: {me.bestStreak} in a row
               </div>
             ) : null}
 
-            <div className="text-left space-y-2 pt-4 border-t border-[#2E271C]">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A5A5A5] mb-2">
-                Top 5 Leaderboard
+            <div className="text-left space-y-2 pt-4 border-t border-[#efe9de]/8">
+              <p className="text-[11px] font-medium text-[#aaa398] mb-2">
+                Top 5
               </p>
               {state.leaderboard.slice(0, 5).map((entry) => {
                 const isMe = entry.playerId === playerId;
@@ -812,8 +810,8 @@ export function PlayerArena({ pin }: { pin: string }) {
                     key={entry.playerId}
                     className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm ${
                       isMe
-                        ? "bg-gradient-to-r from-[#2B200E] to-[#1A140B] border border-[#F4A928]/70 text-white shadow-md"
-                        : "bg-[#0D0C0A] border border-[#221F19] text-[#F5F1E8]"
+                        ? "bg-[#262421] border border-[#F4A928]/70 text-[#efe9de]"
+                        : "bg-[#161513] border border-[#efe9de]/8 text-[#efe9de]"
                     }`}
                   >
                     <span className="truncate font-medium inline-flex items-center gap-2 min-w-0">
@@ -823,12 +821,12 @@ export function PlayerArena({ pin }: { pin: string }) {
                       <PlayerAvatar avatar={entry.avatar} size="xs" />
                       <span className="truncate">{entry.nickname}</span>
                       {isMe ? (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F4A928] text-[#090909] shrink-0">
+                        <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-[#F4A928] text-[#12110f] shrink-0">
                           You
                         </span>
                       ) : null}
                     </span>
-                    <span className="font-display font-bold tabular-nums">
+                    <span className="font-display font-medium tabular-nums">
                       {entry.score.toLocaleString()}
                     </span>
                   </div>
@@ -839,13 +837,13 @@ export function PlayerArena({ pin }: { pin: string }) {
             {state.status === "finished" ? (
               <Link
                 href="/"
-                className="btn-shimmer inline-flex items-center justify-center w-full h-13 rounded-2xl bg-gradient-to-r from-[#F4A928] to-[#E59D22] text-[#090909] font-display font-bold text-sm shadow-[0_12px_30px_-10px_rgba(244,169,40,0.6)]"
+                className="inline-flex items-center justify-center w-full h-12 rounded-xl bg-[#F4A928] text-[#12110f] font-display font-medium text-sm"
               >
-                Play Another Quiz
+                Play another quiz
               </Link>
             ) : (
-              <p className="text-xs text-[#A5A5A5]">
-                Eyes on the stage — host is advancing to the next question!
+              <p className="text-xs text-[#aaa398]">
+                Eyes on the big screen. Next question coming up
               </p>
             )}
           </div>

@@ -95,3 +95,4 @@ export async function compressEventBannerFile(file: File): Promise<string> {
     URL.revokeObjectURL(objectUrl);
   }
 }
+

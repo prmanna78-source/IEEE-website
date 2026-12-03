@@ -4,33 +4,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Activity,
   ArrowRight,
-  CalendarClock,
   ChevronRight,
-  Clock,
   Edit3,
   FileSpreadsheet,
-  Flame,
-  Gamepad2,
-  Home,
-  Lock,
   LogOut,
-  Monitor,
   Play,
   Plus,
-  Radio,
   RefreshCw,
-  ShieldCheck,
   Trash2,
-  Trophy,
-  Users,
   X,
-  Zap,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { HostLoginForm } from "./HostLoginForm";
 import { QuizBannerSlot } from "./QuizBannerSlot";
+import { Masthead } from "./Masthead";
 import { StageBackdrop } from "./StageBackdrop";
 import type { QuizSummary } from "@/lib/types";
 
@@ -88,7 +76,7 @@ export function HomePortal({
     e.preventDefault();
     const cleaned = pinInput.replace(/\D/g, "");
     if (cleaned.length !== 6) {
-      setJoinError("Enter the 6-digit Game PIN shown on the auditorium screen.");
+      setJoinError("Enter the 6-digit PIN shown on the projector");
       return;
     }
     setJoinError("");
@@ -190,8 +178,8 @@ export function HomePortal({
   function handleParticipantQuizTap(qz: QuizSummary) {
     setScheduleNotice(
       qz.isLive
-        ? `"${qz.title}" is LIVE right now — enter the 6-digit PIN from the auditorium projector!`
-        : `"${qz.title}" (${qz.questionCount} questions) is scheduled by IEEE CS GITAM. Enter the PIN when your host opens the stage.`
+        ? `${qz.title} is live. Enter the 6-digit PIN from the projector to join.`
+        : `${qz.title} has ${qz.questionCount} questions. The PIN shows up on the projector when the host opens the stage.`
     );
     focusPinInput();
   }
@@ -199,92 +187,74 @@ export function HomePortal({
   const displayedPublicQuizzes =
     showAllSchedule || quizzes.length <= 3 ? quizzes : quizzes.slice(0, 3);
 
-  return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-[#070606]">
-      <StageBackdrop />
+  const navLink =
+    "whitespace-nowrap h-8 px-3 rounded-lg inline-flex items-center gap-2 text-sm text-[#aaa398] hover:text-[#efe9de] hover:bg-[#efe9de]/5 transition-colors cursor-pointer";
+  const quietBtn =
+    "h-9 px-3 rounded-lg inline-flex items-center gap-2 text-sm text-[#aaa398] hover:text-[#efe9de] bg-[#262421] border border-[#efe9de]/8 hover:border-[#efe9de]/16 transition-colors cursor-pointer";
+  const iconBtn =
+    "w-9 h-9 rounded-lg inline-flex items-center justify-center text-[#8a847a] hover:text-[#efe9de] bg-[#262421] border border-[#efe9de]/8 hover:border-[#efe9de]/16 transition-colors cursor-pointer";
 
-      {/* Top Glass Navigation Header */}
-      <header className="relative z-30 border-b border-[#F4A928]/15 bg-[#090807]/75 backdrop-blur-2xl sticky top-0">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between gap-3">
+  return (
+    <div className="min-h-screen flex flex-col bg-[#161513] relative isolate">
+      <StageBackdrop />
+      <header className="sticky top-0 z-30 border-b border-[#efe9de]/8 bg-[#161513]/80 backdrop-blur-md">
+        <div className="page-wrap h-16 flex items-center justify-between gap-4">
           <BrandMark />
 
-          {/* Desktop Center Navigation Pills */}
-          <nav className="hidden lg:flex items-center gap-1.5 p-1 rounded-full bg-[#120F0B]/90 border border-[#F4A928]/20">
-            <a
-              href="#top"
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full btn-amber-pill text-xs font-display font-bold text-[#090909]"
-            >
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </a>
-            <button
-              type="button"
-              onClick={scrollToLineup}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-[#D6CEC2] hover:text-white hover:bg-[#1E1710] transition-colors cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 text-[#F4A928]" />
-              <span>{isHost ? "Host Stage" : "Quizzes"}</span>
+          <nav className="hidden lg:flex items-center gap-1">
+            <button type="button" onClick={focusPinInput} className={navLink}>
+              Join
+            </button>
+            <button type="button" onClick={scrollToLineup} className={navLink}>
+              {isHost ? "Host stage" : "Quizzes"}
             </button>
             {isHost ? (
               <>
-                <Link
-                  href="/builder"
-                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-[#D6CEC2] hover:text-white hover:bg-[#1E1710] transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#F4A928]" />
-                  <span>Quiz Studio</span>
+                <Link href="/builder" className={navLink}>
+                  Quiz studio
                 </Link>
-                <Link
-                  href="/builder?import=1"
-                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-[#F3D49B] hover:text-white hover:bg-[#1E1710] transition-colors"
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#F4A928]" />
-                  <span>Import .XLSX</span>
+                <Link href="/builder?import=1" className={navLink}>
+                  Import .xlsx
                 </Link>
               </>
             ) : null}
           </nav>
 
-          {/* Right Auth & Quick Studio Controls */}
           <div className="flex items-center gap-2">
             {isHost ? (
               <>
-                <Link
-                  href="/builder"
-                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#18130D] border border-[#F4A928]/45 text-xs font-bold text-[#F3D49B]"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#F4A928]" />
+                <Link href="/builder" className={`lg:hidden ${quietBtn}`}>
+                  <Plus className="w-4 h-4" strokeWidth={1.5} />
                   <span>Studio</span>
                 </Link>
-                <div
-                  className="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#15110B] border border-[#F4A928]/40 text-xs font-medium text-[#F5F1E8]"
+                <span
+                  className="hidden sm:inline-flex items-center gap-2 text-sm text-[#aaa398]"
                   title={hostEmail ?? undefined}
                 >
-                  <span className="w-7 h-7 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-[11px] flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-[#262421] border border-[#efe9de]/8 text-[#efe9de] font-mono text-xs flex items-center justify-center">
                     {hostMonogram}
                   </span>
-                  <span className="max-w-[140px] truncate hidden md:inline">
+                  <span className="max-w-[160px] truncate hidden xl:inline">
                     {hostEmail}
                   </span>
-                </div>
+                </span>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="p-2 sm:px-3 sm:py-2 rounded-full bg-[#14110D] border border-[#32281D] hover:border-[#E5534B]/70 text-xs font-medium text-[#A5A5A5] hover:text-[#F07870] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                  title="Sign out from Organiser Console"
+                  className={navLink}
+                  title="Sign out"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Sign Out</span>
+                  <LogOut className="w-4 h-4" strokeWidth={1.5} />
+                  <span className="hidden sm:inline">Sign out</span>
                 </button>
               </>
             ) : (
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-[#15110B]/90 border border-[#F4A928]/40 hover:border-[#F4A928] text-xs font-semibold text-[#F3D49B] hover:text-white transition-all cursor-pointer shadow-[0_0_24px_-10px_rgba(244,169,40,0.5)]"
+                className={`${navLink} whitespace-nowrap`}
               >
-                <Lock className="w-3.5 h-3.5 text-[#F4A928]" />
-                <span>Organiser Login</span>
+                Organiser login
               </button>
             )}
           </div>
@@ -293,606 +263,432 @@ export function HomePortal({
 
       <main
         id="top"
-        className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-10 pb-10 flex flex-col gap-7 sm:gap-9"
+        className="flex-1 page-wrap pb-16 flex flex-col gap-20 sm:gap-28"
       >
-        {/* ================= HERO SHOWCASE (Matches Visual Reference) ================= */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center animate-fade-up">
-          {/* Left Typography & CTAs */}
-          <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#18120B]/90 border border-[#F4A928]/35 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
-              <Activity className="w-3.5 h-3.5" />
-              <span>REIGNITE · LIVE ARENA</span>
-            </div>
+        <div className="flex flex-col gap-12 sm:gap-16">
+        {/* Poster: the wordmark and the fox carry the event */}
+        <Masthead />
 
-            <h1 className="leading-[1.02] tracking-tight">
-              <span className="block font-display text-4xl sm:text-5xl lg:text-[62px] font-bold text-white">
-                Compete Live.
-              </span>
-              <span className="block font-editorial italic text-5xl sm:text-6xl lg:text-[68px] text-gold-gradient mt-0.5">
-                Own the Stage.
-              </span>
-            </h1>
-
-            <p className="font-editorial italic text-lg sm:text-xl text-[#F3D49B]/90 leading-relaxed max-w-xl mx-auto lg:mx-0 lg:border-l-2 lg:border-[#F4A928] lg:pl-4">
-              Beyond the classroom. Into the future — choose your avatar, join with the auditorium PIN, and climb the live podium.
+        {/* Join: the PIN is the front door */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end">
+          <div className="lg:col-span-6">
+            <div className="w-fit max-w-full">
+            <h2 className="font-display font-medium text-[32px] leading-[1.1] sm:text-[40px] tracking-[-0.02em] text-[#efe9de] sm:whitespace-nowrap">
+              Got the PIN?<br className="max-sm:hidden" /> Join from your phone
+            </h2>
+            {/* w-0 + min-w-full: the paragraph takes the heading's width, never its own */}
+            <p className="mt-4 w-0 min-w-full text-base sm:text-lg leading-7 text-[#aaa398] text-justify hyphens-auto">
+              Type the six digits shown on the projector and pick an avatar. A right answer scores more the faster you tap it.
             </p>
-
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-              <button
-                type="button"
-                onClick={focusPinInput}
-                className="btn-shimmer h-12 px-6 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-sm inline-flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98]"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Join Live Quiz</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => (isHost ? scrollToLineup() : setLoginOpen(true))}
-                className="h-12 px-6 rounded-full bg-[#14100C]/90 border border-[#F4A928]/45 hover:border-[#F4A928] text-[#F5F1E8] font-display font-semibold text-sm inline-flex items-center gap-2 cursor-pointer transition-colors"
-              >
-                <Monitor className="w-4 h-4 text-[#F4A928]" />
-                <span>{isHost ? "Manage Stage" : "Host a Quiz"}</span>
-              </button>
             </div>
           </div>
-
-          {/* Right Mascot + Glowing Orbital Halo Ring */}
-          <div className="lg:col-span-5 flex items-center justify-center relative py-2 sm:py-4">
-            <div className="relative w-60 h-60 sm:w-76 sm:h-76 lg:w-84 lg:h-84 flex items-center justify-center">
-              {/* Warm amber orbital aura */}
-              <div className="absolute inset-3 rounded-full bg-[#F4A928]/20 blur-3xl pointer-events-none" />
-              <div
-                className="absolute inset-0 rounded-full border border-dashed border-[#F4A928]/25 pointer-events-none"
-                aria-hidden
-              />
-              <div
-                className="absolute inset-4 rounded-full border-2 border-[#F4A928]/70 shadow-[0_0_55px_-6px_rgba(244,169,40,0.65),inset_0_0_32px_-8px_rgba(244,169,40,0.35)] pointer-events-none"
-                aria-hidden
-              />
-
-              {/* Subtle golden cube accents floating to the left */}
-              <div className="hidden sm:block absolute left-1 top-1/2 -translate-y-4 space-y-1.5 opacity-80 pointer-events-none">
-                <span className="block w-2.5 h-2.5 rounded-[3px] bg-[#F4A928] shadow-[0_0_12px_#F4A928]" />
-                <span className="block w-1.5 h-1.5 ml-3 rounded-[2px] bg-[#F3D49B]" />
-                <span className="block w-2 h-2 ml-1 rounded-[2px] bg-[#FF981F]" />
+          <div className="lg:col-span-6">
+            <form
+              id="join-console"
+              onSubmit={handleJoinSubmit}
+              className="w-full"
+            >
+              <div className="flex items-baseline justify-between mb-2">
+                <label htmlFor="pin-input" className="text-sm text-[#aaa398]">
+                  Game PIN
+                </label>
+                <span className="font-mono text-xs text-[#8a847a]">
+                  {pinInput.length}/6
+                </span>
               </div>
 
-              {/* Official REIGNITE Mascot (True transparent RGBA cutout, zero rectangular edge) */}
-              <img
-                src="/brand/mascot-cutout.png"
-                alt="REIGNITE Mascot"
-                className="relative z-10 w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-float-slow select-none drop-shadow-[0_22px_34px_rgba(0,0,0,0.92)]"
-              />
-              {/* Subtle golden stage contact glow beneath mascot feet */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-44 h-4 rounded-full bg-[#F4A928]/35 blur-md pointer-events-none" />
-            </div>
-          </div>
-        </section>
-
-        {/* ================= DUAL MOLTEN GLASS CONSOLE CARDS ================= */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-fade-up">
-          {/* Left Card: Join a Live Quiz */}
-          <div
-            id="join-console"
-            className="lg:col-span-5 rounded-3xl glass-amber-card border border-[#F4A928]/45 p-5 sm:p-7 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-3 mb-5">
-                <div>
-                  <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
-                    For Students &amp; Challengers
-                  </p>
-                  <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
-                    Join a Live Quiz
-                  </h2>
-                </div>
-                <div className="w-11 h-11 rounded-2xl bg-[#F4A928]/14 border border-[#F4A928]/40 flex items-center justify-center shrink-0">
-                  <Users className="w-5 h-5 text-[#F4A928]" />
-                </div>
-              </div>
-
-              <form onSubmit={handleJoinSubmit} className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label
-                      htmlFor="pin-input"
-                      className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#C8BEB0]"
-                    >
-                      <Gamepad2 className="w-3.5 h-3.5 text-[#F4A928]" />
-                      <span>6-Digit Game PIN</span>
-                    </label>
-                    <span className="text-[11px] font-medium text-[#8C8275] tabular-nums">
-                      {pinInput.length} / 6
-                    </span>
-                  </div>
-
-                  {/* Interactive 6-slot illuminated glass digit tiles */}
-                  <div
-                    className={`relative rounded-2xl p-2 bg-[#090807]/90 border transition-all ${
-                      pinFocused
-                        ? "border-[#F4A928] shadow-[0_0_0_3px_rgba(244,169,40,0.2)]"
-                        : "border-[#3B2E1E] hover:border-[#F4A928]/60"
-                    }`}
-                  >
-                    <div className="grid grid-cols-6 gap-1.5 sm:gap-2 pointer-events-none">
-                      {[0, 1, 2, 3, 4, 5].map((slot) => {
-                        const char = pinInput[slot] ?? "";
-                        const isCursor = pinFocused && pinInput.length === slot;
-                        return (
-                          <div
-                            key={slot}
-                            className={`h-13 sm:h-15 rounded-xl border flex items-center justify-center font-display text-2xl sm:text-3xl font-bold transition-all ${
-                              char
-                                ? "bg-[#22170C] border-[#F4A928] text-[#F4A928] shadow-[0_0_16px_-6px_rgba(244,169,40,0.65)]"
-                                : isCursor
-                                ? "bg-[#17120C] border-[#F4A928] text-white"
-                                : "bg-[#110E0B] border-[#2C2217] text-[#5C5142]"
-                            }`}
-                          >
-                            {char ? (
-                              char
-                            ) : isCursor ? (
-                              <span className="w-0.5 h-6 bg-[#F4A928] animate-pulse rounded-full" />
-                            ) : (
-                              "·"
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <input
-                      id="pin-input"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      aria-label="Enter 6-digit Game PIN"
-                      value={pinInput}
-                      onFocus={() => setPinFocused(true)}
-                      onBlur={() => setPinFocused(false)}
-                      onChange={(e) => {
-                        setPinInput(e.target.value.replace(/\D/g, "").slice(0, 6));
-                        if (joinError) setJoinError("");
-                      }}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-text"
-                    />
-                  </div>
-                </div>
-
-                {joinError ? (
-                  <p className="text-xs sm:text-sm text-[#F07870] font-medium bg-[#2B1212]/80 border border-[#E5534B]/45 rounded-xl px-3.5 py-2">
-                    {joinError}
-                  </p>
-                ) : null}
-
-                <button
-                  type="submit"
-                  className="btn-shimmer w-full h-13 sm:h-14 rounded-full btn-amber-pill text-[#090909] font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99]"
+              <div className="flex flex-col sm:flex-row gap-3">
+                {/* Scoreboard: six recessed digit cells over one invisible input */}
+                <div
+                  className={`relative flex-1 rounded-xl p-1.5 bg-[#0f0e0d] border transition-colors ${
+                    pinFocused
+                      ? "border-[#F4A928]"
+                      : "border-[#efe9de]/8 hover:border-[#efe9de]/16"
+                  }`}
                 >
-                  <span>Enter Arena</span>
-                  <ArrowRight className="w-5 h-5" />
-                </button>
-              </form>
-            </div>
-          </div>
-
-          {/* Right Card: Host Console (Organiser) OR Scheduled Quizzes Lineup (Participant) */}
-          <div
-            id="scheduled-lineup"
-            className="lg:col-span-7 rounded-3xl glass-amber-card border border-[#F4A928]/40 p-5 sm:p-7 flex flex-col justify-between"
-          >
-            {isHost ? (
-              /* ======= AUTHENTICATED ADMIN & HOST CONSOLE ======= */
-              <>
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div>
-                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#5ECE7B]">
-                        Authenticated Admin &amp; Host Console
-                      </p>
-                      <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
-                        Launch a Quiz Stage
-                      </h2>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void refreshQuizzes()}
-                        className="h-9 px-3 rounded-full text-xs font-medium bg-[#17120D] border border-[#3B2E1E] hover:border-[#F4A928]/70 text-[#C8BEB0] hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                        title="Refresh quiz decks"
-                      >
-                        <RefreshCw
-                          className={`w-3.5 h-3.5 ${
-                            refreshing ? "animate-spin text-[#F4A928]" : ""
-                          }`}
-                        />
-                        <span className="hidden sm:inline">Refresh</span>
-                      </button>
-                      <Link
-                        href="/builder?import=1"
-                        className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs font-semibold bg-[#17120D] border border-[#3B2E1E] text-[#F3D49B] hover:border-[#F4A928] transition-colors"
-                      >
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#F4A928]" />
-                        <span>Import .XLSX</span>
-                      </Link>
-                      <Link
-                        href="/builder"
-                        className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs font-bold bg-[#F4A928]/18 border border-[#F4A928]/55 text-[#F4A928] hover:bg-[#F4A928]/28 transition-colors"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>New Deck</span>
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
-                    {quizzes.map((qz) => {
-                      const active = qz.id === selectedQuizId;
-                      const estMinutes = Math.max(
-                        1,
-                        Math.ceil((qz.questionCount * 22) / 60)
-                      );
-                      const isConfirming = confirmDeleteId === qz.id;
+                  <div className="grid grid-cols-6 gap-1.5 pointer-events-none">
+                    {[0, 1, 2, 3, 4, 5].map((slot) => {
+                      const char = pinInput[slot] ?? "";
+                      const isCursor = pinFocused && pinInput.length === slot;
                       return (
                         <div
-                          key={qz.id}
-                          onClick={() => setSelectedQuizId(qz.id)}
-                          className={`group rounded-2xl p-3.5 sm:p-4 border transition-all cursor-pointer flex items-center justify-between gap-3.5 ${
-                            active
-                              ? "bg-gradient-to-r from-[#281C0E]/95 via-[#1A130B]/95 to-[#120E0B] border-[#F4A928] shadow-[0_0_24px_-10px_rgba(244,169,40,0.55)]"
-                              : "bg-[#110D0A]/90 border-[#2D2218] hover:border-[#F4A928]/55"
+                          key={slot}
+                          className={`score-cell h-16 sm:h-20 rounded-lg flex items-center justify-center text-[40px] sm:text-[52px] leading-none ${
+                            char ? "text-[#F4A928]" : "text-[#3a3733]"
                           }`}
                         >
-                          <QuizBannerSlot
-                            quizId={qz.id}
-                            quizTitle={qz.title}
-                            bannerUrl={qz.bannerUrl}
-                            active={active}
-                            editable
-                            onBannerSaved={(nextUrl) => {
-                              setQuizzes((prev) =>
-                                prev.map((item) =>
-                                  item.id === qz.id
-                                    ? { ...item, bannerUrl: nextUrl }
-                                    : item
-                                )
-                              );
-                              setHostError("");
-                            }}
-                            onError={(msg) => setHostError(msg)}
-                          />
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2 mb-1">
-                              <span className="text-[10px] font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded-md bg-[#2A1D0F] text-[#F4A928] border border-[#4D3820]">
-                                {qz.category}
-                              </span>
-                              <span className="text-[11px] font-medium text-[#C8BEB0] tabular-nums">
-                                {qz.questionCount} Questions
-                              </span>
-                              <span className="inline-flex items-center gap-1 text-[11px] text-[#8C8275]">
-                                <Clock className="w-3 h-3" />~{estMinutes}m
-                              </span>
-                              {qz.isLive ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#34A853]/20 border border-[#34A853]/50 text-[#5ECE7B]">
-                                  <Radio className="w-3 h-3 animate-pulse" />
-                                  Live Now
-                                </span>
-                              ) : null}
-                            </div>
-                            <h3 className="font-display font-bold text-white text-base sm:text-lg truncate">
-                              {qz.title}
-                            </h3>
-                            {qz.description ? (
-                              <p className="text-xs text-[#A5A5A5] line-clamp-1 mt-0.5">
-                                {qz.description}
-                              </p>
-                            ) : null}
-                          </div>
-
-                          <div
-                            className="shrink-0 flex items-center gap-1.5"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <Link
-                              href={`/builder?id=${encodeURIComponent(qz.id)}`}
-                              className="p-2 rounded-xl bg-[#1A140F] border border-[#36291D] hover:border-[#F4A928] text-[#A5A5A5] hover:text-[#F4A928] transition-colors"
-                              title="Edit Quiz Deck"
-                            >
-                              <Edit3 className="w-4 h-4" />
-                            </Link>
-
-                            {isConfirming ? (
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  disabled={deletingId === qz.id}
-                                  onClick={() => void handleDeleteQuiz(qz.id)}
-                                  className="px-2.5 py-1.5 rounded-xl bg-[#E5534B] text-white text-[11px] font-bold cursor-pointer"
-                                >
-                                  {deletingId === qz.id ? "..." : "Delete"}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteId(null)}
-                                  className="px-2 py-1.5 rounded-xl bg-[#1D1712] text-[#A5A5A5] text-[11px] cursor-pointer"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(qz.id)}
-                                className="p-2 rounded-xl bg-[#1A140F] border border-[#36291D] hover:border-[#E5534B]/70 text-[#77736C] hover:text-[#F07870] transition-colors cursor-pointer"
-                                title="Delete Quiz Deck"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
+                          {char ? (
+                            char
+                          ) : isCursor ? (
+                            <span className="w-5 h-0.5 mt-8 bg-[#F4A928]" />
+                          ) : (
+                            "0"
+                          )}
                         </div>
                       );
                     })}
                   </div>
+
+                  <input
+                    id="pin-input"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    aria-label="Enter 6-digit Game PIN"
+                    value={pinInput}
+                    onFocus={() => setPinFocused(true)}
+                    onBlur={() => setPinFocused(false)}
+                    onChange={(e) => {
+                      setPinInput(e.target.value.replace(/\D/g, "").slice(0, 6));
+                      if (joinError) setJoinError("");
+                    }}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-text"
+                  />
                 </div>
 
-                {/* Mascot Reveal Toggle + Launch Stage CTA */}
-                <div className="mt-5 pt-4 border-t border-[#F4A928]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                  <label className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#100C09]/90 border border-[#33271B] hover:border-[#F4A928]/45 cursor-pointer select-none transition-colors">
-                    <input
-                      type="checkbox"
-                      checked={showMascot}
-                      onChange={(e) => setShowMascot(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-10 h-5.5 bg-[#261E16] border border-[#423424] rounded-full peer peer-checked:bg-[#F4A928] relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white peer-checked:after:translate-x-4.5 peer-checked:after:bg-[#090909] after:transition-transform" />
-                    <div>
-                      <span className="block text-xs font-semibold text-[#F5F1E8]">
-                        Post-Reveal Mascot Mode
-                      </span>
-                      <span className="block text-[10px] text-[#8C8275]">
-                        {showMascot
-                          ? "Mascot unveiled on projector & podium"
-                          : "Keep off until keynote Slide 11 unveil"}
-                      </span>
-                    </div>
-                  </label>
+                <button
+                  type="submit"
+                  className="btn-amber-pill h-14 sm:h-auto px-8 rounded-xl font-medium text-lg inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                >
+                  <span>Join</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                </button>
+              </div>
 
-                  <button
-                    type="button"
-                    disabled={launching || !selectedQuizId}
-                    onClick={() => void handleLaunchHost()}
-                    className="btn-shimmer h-12 px-6 rounded-full bg-[#F5F1E8] hover:bg-white disabled:opacity-50 text-[#090909] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 shadow-[0_12px_30px_-10px_rgba(245,241,232,0.45)]"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>{launching ? "Creating Room..." : "Launch Host Stage"}</span>
-                  </button>
-                </div>
+              {joinError ? (
+                <p className="mt-3 text-sm text-[#e5484d]">{joinError}</p>
+              ) : null}
 
-                {hostError ? (
-                  <p className="mt-3 text-sm text-[#F07870]">{hostError}</p>
-                ) : null}
-              </>
-            ) : (
-              /* ======= PUBLIC PARTICIPANT SCHEDULED QUIZZES LINEUP ======= */
-              <>
+              <p className="mt-6 text-sm text-[#8a847a]">
+                Running the event?{" "}
+                <button
+                  type="button"
+                  onClick={() => (isHost ? scrollToLineup() : setLoginOpen(true))}
+                  className="text-[#efe9de] underline decoration-[#efe9de]/30 underline-offset-4 hover:decoration-[#F4A928] transition-colors cursor-pointer"
+                >
+                  {isHost ? "Open the host stage" : "Host a quiz"}
+                </button>
+              </p>
+            </form>
+          </div>
+        </section>
+        </div>
+
+        {/* Lineup (students) or host console (organisers) */}
+        <section
+          id="scheduled-lineup"
+          className={
+            isHost
+              ? "rounded-2xl glass-amber-card border border-[#efe9de]/8 p-5 sm:p-6 animate-fade-up"
+              : "animate-fade-up"
+          }
+        >
+          {isHost ? (
+            <>
+              <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
                 <div>
-                  <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                    <div>
-                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4A928]">
-                        Official Event Lineup
-                      </p>
-                      <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white mt-1">
-                        Scheduled Quizzes by IEEE CS GITAM
-                      </h2>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void refreshQuizzes()}
-                        className="h-9 px-3.5 rounded-full text-xs font-medium bg-[#16110D] border border-[#3B2E1E] hover:border-[#F4A928]/70 text-[#D6CEC2] hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <RefreshCw
-                          className={`w-3.5 h-3.5 ${
-                            refreshing ? "animate-spin text-[#F4A928]" : ""
-                          }`}
-                        />
-                        <span>Refresh Schedule</span>
-                      </button>
-
-                      {quizzes.length > 3 ? (
-                        <button
-                          type="button"
-                          onClick={() => setShowAllSchedule((s) => !s)}
-                          className="h-9 px-3.5 rounded-full text-xs font-semibold bg-[#1B140D] border border-[#F4A928]/40 hover:border-[#F4A928] text-[#F3D49B] inline-flex items-center gap-1 cursor-pointer transition-colors"
-                        >
-                          <span>{showAllSchedule ? "Compact" : "View All"}</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {scheduleNotice ? (
-                    <div className="mb-3 rounded-2xl bg-[#1D150C] border border-[#F4A928]/45 px-4 py-2.5 text-xs sm:text-sm text-[#F3D49B] animate-pop-in">
-                      {scheduleNotice}
-                    </div>
-                  ) : null}
-
-                  <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1">
-                    {displayedPublicQuizzes.length === 0 ? (
-                      <div className="rounded-2xl bg-[#100D0A] border border-[#2D2218] p-7 text-center text-sm text-[#A5A5A5]">
-                        No quizzes scheduled yet — check back shortly!
-                      </div>
-                    ) : (
-                      displayedPublicQuizzes.map((qz) => {
-                        const estMinutes = Math.max(
-                          1,
-                          Math.ceil((qz.questionCount * 22) / 60)
-                        );
-                        return (
-                          <button
-                            key={qz.id}
-                            type="button"
-                            onClick={() => handleParticipantQuizTap(qz)}
-                            className="w-full text-left rounded-2xl p-3.5 sm:p-4 border bg-[#110D0A]/90 border-[#30241A] hover:border-[#F4A928]/75 hover:bg-[#19120B] transition-all flex items-center justify-between gap-3.5 cursor-pointer"
-                          >
-                            <QuizBannerSlot
-                              quizId={qz.id}
-                              quizTitle={qz.title}
-                              bannerUrl={qz.bannerUrl}
-                              active={Boolean(qz.isLive)}
-                            />
-
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2 mb-1">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-md bg-[#2A1D0F] text-[#F4A928] border border-[#4D3820]">
-                                  {qz.category}
-                                </span>
-                                <span className="text-[11px] font-semibold text-[#E8DFD1] tabular-nums">
-                                  {qz.questionCount}{" "}
-                                  {qz.questionCount === 1
-                                    ? "Question"
-                                    : "Questions"}
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-[11px] text-[#8C8275]">
-                                  <Clock className="w-3 h-3" />~{estMinutes} min
-                                </span>
-                              </div>
-
-                              <h3 className="font-display font-bold text-white text-base sm:text-lg truncate">
-                                {qz.title}
-                              </h3>
-                              {qz.description ? (
-                                <p className="text-xs text-[#A5A5A5] line-clamp-1 mt-0.5">
-                                  {qz.description}
-                                </p>
-                              ) : null}
-                            </div>
-
-                            <div className="shrink-0">
-                              {qz.isLive ? (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#34A853]/18 border border-[#34A853]/55 text-xs font-bold text-[#5ECE7B] shadow-[0_0_20px_-6px_rgba(52,168,83,0.7)]">
-                                  <span className="w-2 h-2 rounded-full bg-[#5ECE7B] animate-pulse" />
-                                  Live Now
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#19140E] border border-[#3B2E1E] text-xs font-semibold text-[#C8BEB0]">
-                                  <CalendarClock className="w-3.5 h-3.5 text-[#F4A928]" />
-                                  Scheduled
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
+                  <p className="text-sm text-[#8a847a]">Signed in as organiser</p>
+                  <h2 className="font-display text-2xl font-medium text-[#efe9de] mt-1">
+                    Launch a quiz
+                  </h2>
                 </div>
-
-                <div className="mt-5 pt-4 border-t border-[#F4A928]/15 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs text-[#A5A5A5]">
-                    Questions unlock live on your phone once the host opens a round.
-                  </p>
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setLoginOpen(true)}
-                    className="text-xs font-semibold text-[#F3D49B] hover:text-[#F4A928] inline-flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => void refreshQuizzes()}
+                    className={quietBtn}
+                    title="Refresh quizzes"
                   >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>IEEE Organiser Sign In</span>
+                    <RefreshCw
+                      className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+                      strokeWidth={1.5}
+                    />
+                    <span className="hidden sm:inline">Refresh</span>
                   </button>
+                  <Link href="/builder?import=1" className={quietBtn}>
+                    <FileSpreadsheet className="w-4 h-4" strokeWidth={1.5} />
+                    <span>Import .xlsx</span>
+                  </Link>
+                  <Link href="/builder" className={quietBtn}>
+                    <Plus className="w-4 h-4" strokeWidth={1.5} />
+                    <span>New quiz</span>
+                  </Link>
                 </div>
-              </>
-            )}
-          </div>
+              </div>
+
+              <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+                {quizzes.map((qz) => {
+                  const active = qz.id === selectedQuizId;
+                  const estMinutes = Math.max(1, Math.ceil((qz.questionCount * 22) / 60));
+                  const isConfirming = confirmDeleteId === qz.id;
+                  return (
+                    <div
+                      key={qz.id}
+                      onClick={() => setSelectedQuizId(qz.id)}
+                      className={`rounded-xl p-3 border transition-colors cursor-pointer flex items-center justify-between gap-4 ${
+                        active
+                          ? "bg-[#262421] border-[#F4A928]"
+                          : "bg-[#161513] border-[#efe9de]/8 hover:border-[#efe9de]/16"
+                      }`}
+                    >
+                      <QuizBannerSlot
+                        quizId={qz.id}
+                        quizTitle={qz.title}
+                        bannerUrl={qz.bannerUrl}
+                        active={active}
+                        editable
+                        onBannerSaved={(nextUrl) => {
+                          setQuizzes((prev) =>
+                            prev.map((item) =>
+                              item.id === qz.id ? { ...item, bannerUrl: nextUrl } : item
+                            )
+                          );
+                          setHostError("");
+                        }}
+                        onError={(msg) => setHostError(msg)}
+                      />
+
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-display font-medium text-[#efe9de] text-base sm:text-lg truncate">
+                          {qz.title}
+                        </h3>
+                        <p className="mt-1 font-mono text-xs text-[#8a847a] flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span>{qz.category}</span>
+                          <span>{qz.questionCount} questions</span>
+                          <span>~{estMinutes} min</span>
+                          {qz.isLive ? (
+                            <span className="inline-flex items-center gap-1.5 text-[#4cc38a]">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" />
+                              Live now
+                            </span>
+                          ) : null}
+                        </p>
+                        {qz.description ? (
+                          <p className="text-sm text-[#aaa398] line-clamp-1 mt-1">
+                            {qz.description}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <div
+                        className="shrink-0 flex items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Link
+                          href={`/builder?id=${encodeURIComponent(qz.id)}`}
+                          className={iconBtn}
+                          title="Edit quiz"
+                        >
+                          <Edit3 className="w-4 h-4" strokeWidth={1.5} />
+                        </Link>
+
+                        {isConfirming ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={deletingId === qz.id}
+                              onClick={() => void handleDeleteQuiz(qz.id)}
+                              className="h-9 px-3 rounded-lg bg-[#e5484d] text-white text-sm cursor-pointer"
+                            >
+                              {deletingId === qz.id ? "Deleting" : "Delete"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="h-9 px-3 rounded-lg text-[#aaa398] hover:text-[#efe9de] text-sm cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(qz.id)}
+                            className={`${iconBtn} hover:text-[#e5484d]`}
+                            title="Delete quiz"
+                          >
+                            <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 pt-5 border-t border-[#efe9de]/8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <label className="flex items-center gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showMascot}
+                    onChange={(e) => setShowMascot(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <span className="w-9 h-5 bg-[#262421] border border-[#efe9de]/10 rounded-full peer-checked:bg-[#F4A928] peer-checked:border-[#F4A928] relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3.5 after:h-3.5 after:rounded-full after:bg-[#efe9de] peer-checked:after:translate-x-4 peer-checked:after:bg-[#12110f] after:transition-transform peer-focus-visible:outline-2 peer-focus-visible:outline-[#F4A928]" />
+                  <span>
+                    <span className="block text-sm text-[#efe9de]">Show the fox</span>
+                    <span className="block text-xs text-[#8a847a]">
+                      {showMascot
+                        ? "Mascot appears on the projector and podium"
+                        : "Hidden until the keynote reveal on slide 11"}
+                    </span>
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  disabled={launching || !selectedQuizId}
+                  onClick={() => void handleLaunchHost()}
+                  className="btn-amber-pill h-11 px-5 rounded-xl disabled:opacity-50 font-medium text-sm inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 active:scale-[0.98]"
+                >
+                  <Play className="w-4 h-4" strokeWidth={1.5} />
+                  <span>{launching ? "Creating room" : "Launch host stage"}</span>
+                </button>
+              </div>
+
+              {hostError ? <p className="mt-3 text-sm text-[#e5484d]">{hostError}</p> : null}
+            </>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
+                <div>
+                  <p className="text-sm text-[#8a847a]">Tonight&apos;s lineup</p>
+                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#efe9de] mt-1">
+                    Quizzes from IEEE CS GITAM
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void refreshQuizzes()}
+                    className={quietBtn}
+                  >
+                    <RefreshCw
+                      className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+                      strokeWidth={1.5}
+                    />
+                    <span>Refresh</span>
+                  </button>
+                  {quizzes.length > 3 ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllSchedule((s) => !s)}
+                      className={quietBtn}
+                    >
+                      <span>{showAllSchedule ? "Show fewer" : "Show all"}</span>
+                      <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              {scheduleNotice ? (
+                <p className="mb-4 rounded-xl bg-[#262421] border border-[#efe9de]/8 px-4 py-3 text-sm text-[#aaa398] animate-pop-in">
+                  {scheduleNotice}
+                </p>
+              ) : null}
+
+              <div className="ruled border-y border-[#efe9de]/8 max-h-[400px] overflow-y-auto">
+                {displayedPublicQuizzes.length === 0 ? (
+                  <p className="py-12 text-center text-sm text-[#aaa398]">
+                    Nothing scheduled yet. Check back closer to the event
+                  </p>
+                ) : (
+                  displayedPublicQuizzes.map((qz) => {
+                    const estMinutes = Math.max(1, Math.ceil((qz.questionCount * 22) / 60));
+                    return (
+                      <button
+                        key={qz.id}
+                        type="button"
+                        onClick={() => handleParticipantQuizTap(qz)}
+                        className="group w-full text-left py-4 hover:bg-[#1c1a18] transition-colors flex items-center justify-between gap-4 sm:gap-6 cursor-pointer"
+                      >
+                        <QuizBannerSlot
+                          quizId={qz.id}
+                          quizTitle={qz.title}
+                          bannerUrl={qz.bannerUrl}
+                          active={Boolean(qz.isLive)}
+                        />
+
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-display font-medium text-[#efe9de] text-lg sm:text-xl truncate">
+                            {qz.title}
+                          </h3>
+                          <p className="mt-2 font-mono text-xs text-[#8a847a] flex flex-wrap gap-x-3 gap-y-1">
+                            <span>{qz.category}</span>
+                            <span>
+                              {qz.questionCount} {qz.questionCount === 1 ? "question" : "questions"}
+                            </span>
+                            <span>~{estMinutes} min</span>
+                          </p>
+                          {qz.description ? (
+                            <p className="text-sm text-[#aaa398] line-clamp-1 mt-1">
+                              {qz.description}
+                            </p>
+                          ) : null}
+                        </div>
+
+                        <span className="shrink-0 hidden sm:inline-flex items-center gap-2 text-sm">
+                          {qz.isLive ? (
+                            <>
+                              <span className="w-2 h-2 rounded-full bg-[#4cc38a]" />
+                              <span className="text-[#4cc38a]">Live now</span>
+                            </>
+                          ) : (
+                            <span className="text-[#8a847a] group-hover:text-[#efe9de] transition-colors inline-flex items-center gap-2">
+                              Scheduled
+                              <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              <p className="mt-4 text-sm text-[#8a847a]">
+                Questions appear on your phone the moment the host opens a round.
+              </p>
+            </>
+          )}
         </section>
 
-        {/* ================= BOTTOM 3 TELEMETRY PILLARS ================= */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-up">
-          <div className="rounded-2xl glass-amber-card border border-[#F4A928]/25 px-5 py-4 flex items-center gap-4">
-            <div className="w-11 h-11 rounded-full bg-[#F4A928]/14 border border-[#F4A928]/45 flex items-center justify-center shrink-0 shadow-[0_0_24px_-6px_rgba(244,169,40,0.65)]">
-              <Flame className="w-5 h-5 text-[#F4A928]" />
-            </div>
-            <div>
-              <h3 className="font-display font-bold text-sm sm:text-base text-white">
-                Streak Bonus
-              </h3>
-              <p className="text-xs text-[#A5A5A5] mt-0.5">
-                Build your winning streak
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl glass-amber-card border border-[#F4A928]/25 px-5 py-4 flex items-center gap-4">
-            <div className="w-11 h-11 rounded-full bg-[#F4A928]/14 border border-[#F4A928]/45 flex items-center justify-center shrink-0 shadow-[0_0_24px_-6px_rgba(244,169,40,0.65)]">
-              <Zap className="w-5 h-5 text-[#F4A928]" />
-            </div>
-            <div>
-              <h3 className="font-display font-bold text-sm sm:text-base text-white">
-                Fastest Finger
-              </h3>
-              <p className="text-xs text-[#A5A5A5] mt-0.5">
-                Answer. Be First.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl glass-amber-card border border-[#F4A928]/25 px-5 py-4 flex items-center gap-4">
-            <div className="w-11 h-11 rounded-full bg-[#F4A928]/14 border border-[#F4A928]/45 flex items-center justify-center shrink-0 shadow-[0_0_24px_-6px_rgba(244,169,40,0.65)]">
-              <Trophy className="w-5 h-5 text-[#F3D49B]" />
-            </div>
-            <div>
-              <h3 className="font-display font-bold text-sm sm:text-base text-white">
-                Live Podium
-              </h3>
-              <p className="text-xs text-[#A5A5A5] mt-0.5">
-                See real-time rankings
-              </p>
-            </div>
-          </div>
-        </section>
       </main>
 
-      <footer className="relative z-10 border-t border-[#F4A928]/12 py-5 px-4 sm:px-8 text-center text-[10px] sm:text-[11px] text-[#9E9486] tracking-[0.22em] uppercase">
-        REIGNITE · IEEE Computer Society — GITAM · Beyond the Classroom. Into the Future.
+      <footer className="border-t border-[#efe9de]/8">
+        <div className="page-wrap py-6 flex flex-col sm:flex-row gap-2 justify-between text-sm text-[#8a847a]">
+          <span>REIGNITE · live quiz</span>
+          <span>Beyond the classroom. Into the future</span>
+        </div>
       </footer>
 
-      {/* Organiser Login Modal */}
       {loginOpen ? (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-5"
+          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
           onClick={() => setLoginOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl glass-amber-card border border-[#F4A928]/50 p-6 sm:p-8 space-y-5 shadow-2xl animate-pop-in"
+            className="w-full max-w-md rounded-2xl bg-[#1c1a18] border border-[#efe9de]/10 p-6 sm:p-8 space-y-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] animate-pop-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F4A928]">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Host &amp; Admin Access</span>
-                </span>
-                <h2 className="font-display text-2xl font-bold text-white mt-1">
-                  Organiser Sign In
+                <h2 className="font-display text-2xl font-medium text-[#efe9de]">
+                  Organiser sign in
                 </h2>
-                <p className="text-xs text-[#A5A5A5] mt-1">
-                  Sign in with an authorised IEEE CS GITAM email to unlock Quiz Studio and Host controls.
+                <p className="text-sm text-[#aaa398] mt-2">
+                  Use an authorised IEEE CS GITAM email to open the quiz studio and host controls.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setLoginOpen(false)}
-                className="p-2 rounded-full bg-[#18140F] border border-[#3B2E1E] text-[#A5A5A5] hover:text-white cursor-pointer"
-                aria-label="Close login modal"
+                className={iconBtn}
+                aria-label="Close sign in"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 

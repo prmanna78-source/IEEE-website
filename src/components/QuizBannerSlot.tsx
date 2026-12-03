@@ -109,14 +109,14 @@ export function QuizBannerSlot({
       : "w-20 h-14 sm:w-28 sm:h-[72px] rounded-xl";
 
   const borderClass = active
-    ? "border-[#F4A928]/70 shadow-[0_0_24px_rgba(244,169,40,0.22)]"
+    ? "border-[#F4A928]/70"
     : editable && !hasCustomBanner
-    ? "border-dashed border-[#F4A928]/45 hover:border-[#F4A928]"
-    : "border-[#382A1D]";
+    ? "border-dashed border-[#efe9de]/10 hover:border-[#F4A928]"
+    : "border-[#2e2b28]";
 
   const content = (
     <div
-      className={`relative shrink-0 overflow-hidden border bg-[#0E0A07] flex items-center justify-center select-none transition-all ${frameSizeClass} ${borderClass}`}
+      className={`relative shrink-0 overflow-hidden border bg-[#161513] flex items-center justify-center select-none transition ${frameSizeClass} ${borderClass}`}
     >
       {hasCustomBanner ? (
         <>
@@ -171,10 +171,10 @@ export function QuizBannerSlot({
 
       {editable && !busy ? (
         <span
-          className={`pointer-events-none absolute bottom-1 right-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wide backdrop-blur-md border transition-colors ${
+          className={`pointer-events-none absolute bottom-1 right-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium border transition-colors ${
             hasCustomBanner
-              ? "bg-[#0D0A07]/80 border-white/15 text-[#F5EFE6]"
-              : "bg-[#1A130B]/90 border-[#F4A928]/45 text-[#FFD27D]"
+              ? "bg-[#161513]/80 border-white/15 text-[#efe9de]"
+              : "bg-[#1c1a18]/90 border-[#efe9de]/10 text-[#F4A928]"
           }`}
         >
           {hasCustomBanner ? (
@@ -194,14 +194,14 @@ export function QuizBannerSlot({
           onClick={handleRemove}
           aria-label="Remove event banner"
           title="Remove event banner"
-          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#0C0907]/85 hover:bg-[#3A1616] border border-white/15 hover:border-[#F07870]/60 text-[#EAE2D3] hover:text-[#FFD2CE] flex items-center justify-center transition-colors cursor-pointer z-10"
+          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#0f0e0d]/85 hover:bg-[#3A1616] border border-white/15 hover:border-[#F07870]/60 text-[#efe9de] hover:text-[#FFD2CE] flex items-center justify-center transition-colors cursor-pointer z-10"
         >
           <Trash2 className="w-2.5 h-2.5" />
         </button>
       ) : null}
 
       {busy ? (
-        <div className="absolute inset-0 bg-[#0A0806]/80 backdrop-blur-xs flex items-center justify-center z-20">
+        <div className="absolute inset-0 bg-[#0f0e0d]/80 flex items-center justify-center z-20">
           <Loader2 className="w-4 h-4 text-[#F4A928] animate-spin" />
         </div>
       ) : null}
@@ -239,3 +239,4 @@ export function QuizBannerSlot({
     </div>
   );
 }
+

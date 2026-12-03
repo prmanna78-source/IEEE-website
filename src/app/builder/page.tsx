@@ -10,7 +10,7 @@ export default async function BuilderPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#090909] text-[#A5A5A5]">
+        <div className="min-h-screen flex items-center justify-center bg-[#0f0e0d] text-[#aaa398]">
           Loading Quiz Studio...
         </div>
       }
