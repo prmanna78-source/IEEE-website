@@ -269,7 +269,7 @@ export function HomePortal({
           {/* Poster: the wordmark and the fox carry the event */}
           <Masthead />
 
-        {/* Join: PIN keypad + live unlocked player avatar showcase */}
+        {/* Join: the PIN is the front door */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-6">
             <div className="w-fit max-w-full">
@@ -282,8 +282,9 @@ export function HomePortal({
                 Type the six digits shown on the projector and pick an avatar. A right answer scores more the faster you tap it.
               </p>
             </div>
+          </div>
 
-            <div className="lg:col-span-6">
+          <div className="lg:col-span-6">
               <form
                 id="join-console"
                 onSubmit={handleJoinSubmit}
@@ -309,25 +310,26 @@ export function HomePortal({
                 <div className="flex flex-col sm:flex-row gap-3">
                   {/* Scoreboard: six tactile digit wells over one invisible input */}
                   <div
-                    className={`relative flex-1 rounded-xl p-1.5 bg-[#0a0908] border transition-colors ${pinFocused
-                      ? "border-[#F4A928]"
-                      : "border-white/10 hover:border-white/20"
-                  }`}
-                >
-                  <div className="grid grid-cols-6 gap-1.5 pointer-events-none">
-                    {[0, 1, 2, 3, 4, 5].map((slot) => {
-                      const char = pinInput[slot] ?? "";
-                      const isCursor = pinFocused && pinInput.length === slot;
-                      return (
-                        <div
-                          key={slot}
-                          className={`score-cell h-14 sm:h-18 rounded-lg flex items-center justify-center text-[28px] sm:text-[40px] leading-none transition-all ${
-                            char
-                              ? "border-[#F4A928]/75 text-[#FFD37A] shadow-[0_0_16px_-6px_rgba(244,169,40,0.65)]"
-                              : isCursor
+                    className={`relative flex-1 rounded-xl p-1.5 bg-[#0a0908] border transition-colors ${
+                      pinFocused
+                        ? "border-[#F4A928]"
+                        : "border-white/10 hover:border-white/20"
+                    }`}
+                  >
+                    <div className="grid grid-cols-6 gap-1.5 pointer-events-none">
+                      {[0, 1, 2, 3, 4, 5].map((slot) => {
+                        const char = pinInput[slot] ?? "";
+                        const isCursor = pinFocused && pinInput.length === slot;
+                        return (
+                          <div
+                            key={slot}
+                            className={`score-cell h-14 sm:h-18 rounded-lg flex items-center justify-center text-[28px] sm:text-[40px] leading-none transition-all ${
+                              char
+                                ? "border-[#F4A928]/75 text-[#FFD37A] shadow-[0_0_16px_-6px_rgba(244,169,40,0.65)]"
+                                : isCursor
                                 ? "border-[#F4A928]/55 text-[#f3eee4]"
                                 : "text-[#3a3630]"
-                              }`}
+                            }`}
                           >
                             {char ? (
                               char
@@ -346,67 +348,67 @@ export function HomePortal({
                       {[0, 1, 2, 3, 4, 5].map((slot) => (
                         <span
                           key={slot}
-                          className={`h-1 rounded-full transition-all duration-150 ${pinInput.length > slot
-                            ? "bg-[#F4A928] shadow-[0_0_8px_rgba(244,169,40,0.65)]"
-                            : "bg-white/8"
-                            }`}
+                          className={`h-1 rounded-full transition-all duration-150 ${
+                            pinInput.length > slot
+                              ? "bg-[#F4A928] shadow-[0_0_8px_rgba(244,169,40,0.65)]"
+                              : "bg-white/8"
+                          }`}
                         />
                       ))}
                     </div>
 
-                    <button
-                      type="submit"
-                      className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] h-14 sm:h-auto px-8 rounded-xl font-display font-bold uppercase tracking-wider text-base sm:text-lg inline-flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <span>Join</span>
-                      <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
-                    </button>
+                    <input
+                      id="pin-input"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      aria-label="Enter 6-digit Game PIN"
+                      value={pinInput}
+                      onFocus={() => setPinFocused(true)}
+                      onBlur={() => setPinFocused(false)}
+                      onChange={(e) => {
+                        setPinInput(e.target.value.replace(/\D/g, "").slice(0, 6));
+                        if (joinError) setJoinError("");
+                      }}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-text"
+                    />
                   </div>
 
-                  <input
-                    id="pin-input"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    aria-label="Enter 6-digit Game PIN"
-                    value={pinInput}
-                    onFocus={() => setPinFocused(true)}
-                    onBlur={() => setPinFocused(false)}
-                    onChange={(e) => {
-                      setPinInput(e.target.value.replace(/\D/g, "").slice(0, 6));
-                      if (joinError) setJoinError("");
-                    }}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-text"
-                  />
+                  <button
+                    type="submit"
+                    className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] h-14 sm:h-auto px-8 rounded-xl font-display font-bold tracking-wide text-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>Join</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
+                  </button>
                 </div>
 
-              {joinError ? (
-                <p className="mt-3 text-sm text-[#e5484d]">{joinError}</p>
-              ) : null}
+                {joinError ? (
+                  <p className="mt-3 text-sm text-[#e5484d]">{joinError}</p>
+                ) : null}
 
-          <p className="mt-5 text-sm text-[#837d73]">
-            Running the event?{" "}
-            <button
-              type="button"
-              onClick={() => (isHost ? scrollToLineup() : setLoginOpen(true))}
-              className="text-[#F3D49B] underline decoration-[#F4A928]/40 underline-offset-4 hover:text-white hover:decoration-[#F4A928] transition-colors cursor-pointer"
-            >
-              {isHost ? "Open the host stage" : "Host a quiz"}
-            </button>
-          </p>
-        </form>
-    </div>
-        </section >
-        </div >
+                <p className="mt-5 text-sm text-[#837d73]">
+                  Running the event?{" "}
+                  <button
+                    type="button"
+                    onClick={() => (isHost ? scrollToLineup() : setLoginOpen(true))}
+                    className="text-[#F3D49B] underline decoration-[#F4A928]/40 underline-offset-4 hover:text-white hover:decoration-[#F4A928] transition-colors cursor-pointer"
+                  >
+                    {isHost ? "Open the host stage" : "Host a quiz"}
+                  </button>
+                </p>
+              </form>
+            </div>
+          </section>
+        </div>
 
-    {/* Lineup (students) or host console (organisers) */ }
-    < section
-  id = "scheduled-lineup"
-  className = "rounded-2xl glass-amber-card border border-white/10 p-5 sm:p-7 animate-fade-up"
-    >
-  {
-    isHost?(
+        {/* Lineup (students) or host console (organisers) */}
+        <section
+          id="scheduled-lineup"
+          className="rounded-2xl glass-amber-card border border-white/10 p-5 sm:p-7 animate-fade-up"
+        >
+          {isHost ? (
             <>
               <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
                 <div>
@@ -679,59 +681,56 @@ export function HomePortal({
         Questions unlock on your phone the moment the host opens a round.
       </p>
     </>
-  )
-}
-        </section >
+  )}
+        </section>
 
-      </main >
+      </main>
 
-  <footer className="border-t border-white/8 bg-[#090807]/70">
-    <div className="page-wrap py-6 flex flex-col sm:flex-row gap-2 justify-between font-mono text-xs text-[#837d73]">
-      <span>REIGNITE · live quiz</span>
-      <span>Beyond the classroom. Into the future</span>
-    </div>
-  </footer>
-
-{
-  loginOpen ? (
-    <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-      onClick={() => setLoginOpen(false)}
-    >
-      <div
-        className="w-full max-w-md rounded-2xl glass-amber-card border border-white/12 p-6 sm:p-8 space-y-6 shadow-[0_24px_64px_rgba(0,0,0,0.75)] animate-pop-in"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#f3eee4]">
-              Organiser sign in
-            </h2>
-            <p className="text-sm text-[#b4ada1] mt-2">
-              Use an authorised IEEE CS GITAM email to open the quiz studio and host controls.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setLoginOpen(false)}
-            className={iconBtn}
-            aria-label="Close sign in"
-          >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
+      <footer className="border-t border-white/8 bg-[#090807]/70">
+        <div className="page-wrap py-6 flex flex-col sm:flex-row gap-2 justify-between font-mono text-xs text-[#837d73]">
+          <span>REIGNITE · live quiz</span>
+          <span>Beyond the classroom. Into the future</span>
         </div>
+      </footer>
 
-        <HostLoginForm
-          onSuccess={(email) => {
-            setHostEmail(email);
-            setLoginOpen(false);
-            router.refresh();
-          }}
-        />
-      </div>
+      {loginOpen ? (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setLoginOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl glass-amber-card border border-white/12 p-6 sm:p-8 space-y-6 shadow-[0_24px_64px_rgba(0,0,0,0.75)] animate-pop-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#f3eee4]">
+                  Organiser sign in
+                </h2>
+                <p className="text-sm text-[#b4ada1] mt-2">
+                  Use an authorised IEEE CS GITAM email to open the quiz studio and host controls.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoginOpen(false)}
+                className={iconBtn}
+                aria-label="Close sign in"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <HostLoginForm
+              onSuccess={(email) => {
+                setHostEmail(email);
+                setLoginOpen(false);
+                router.refresh();
+              }}
+            />
+          </div>
+        </div>
+      ) : null}
     </div>
-  ) : null
-}
-    </div >
   );
 }
