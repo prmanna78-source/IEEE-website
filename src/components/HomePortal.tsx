@@ -188,20 +188,20 @@ export function HomePortal({
     showAllSchedule || quizzes.length <= 3 ? quizzes : quizzes.slice(0, 3);
 
   const navLink =
-    "whitespace-nowrap h-8 px-3 rounded-lg inline-flex items-center gap-2 text-sm text-[#aaa398] hover:text-[#efe9de] hover:bg-[#efe9de]/5 transition-colors cursor-pointer";
+    "whitespace-nowrap h-8 px-3.5 rounded-lg inline-flex items-center gap-2 font-display text-sm font-medium text-[#b8b0a3] hover:text-[#efe9de] hover:bg-[#F4A928]/10 transition-colors cursor-pointer";
   const quietBtn =
-    "h-9 px-3 rounded-lg inline-flex items-center gap-2 text-sm text-[#aaa398] hover:text-[#efe9de] bg-[#262421] border border-[#efe9de]/8 hover:border-[#efe9de]/16 transition-colors cursor-pointer";
+    "h-9 px-3.5 rounded-lg inline-flex items-center gap-2 font-display text-sm font-medium text-[#d2cabd] hover:text-[#efe9de] bg-[#1b1814] border border-[#F4A928]/20 hover:border-[#F4A928]/55 transition-all cursor-pointer";
   const iconBtn =
-    "w-9 h-9 rounded-lg inline-flex items-center justify-center text-[#8a847a] hover:text-[#efe9de] bg-[#262421] border border-[#efe9de]/8 hover:border-[#efe9de]/16 transition-colors cursor-pointer";
+    "w-9 h-9 rounded-lg inline-flex items-center justify-center text-[#9b9387] hover:text-[#FFD480] bg-[#1b1814] border border-[#F4A928]/20 hover:border-[#F4A928]/55 transition-all cursor-pointer";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#161513] relative isolate">
+    <div className="min-h-screen flex flex-col bg-[#0c0b0a] relative isolate">
       <StageBackdrop />
-      <header className="sticky top-0 z-30 border-b border-[#efe9de]/8 bg-[#161513]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#F4A928]/18 bg-[#0c0b0a]/82 backdrop-blur-xl">
         <div className="page-wrap h-16 flex items-center justify-between gap-4">
           <BrandMark />
 
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1 px-1.5 py-1 rounded-xl bg-[#151310]/85 border border-[#F4A928]/18">
             <button type="button" onClick={focusPinInput} className={navLink}>
               Join
             </button>
@@ -220,21 +220,21 @@ export function HomePortal({
             ) : null}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {isHost ? (
               <>
                 <Link href="/builder" className={`lg:hidden ${quietBtn}`}>
-                  <Plus className="w-4 h-4" strokeWidth={1.5} />
+                  <Plus className="w-4 h-4 text-[#F4A928]" strokeWidth={1.5} />
                   <span>Studio</span>
                 </Link>
                 <span
-                  className="hidden sm:inline-flex items-center gap-2 text-sm text-[#aaa398]"
+                  className="hidden sm:inline-flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-[#171410] border border-[#F4A928]/35 text-xs text-[#efe9de]"
                   title={hostEmail ?? undefined}
                 >
-                  <span className="w-7 h-7 rounded-full bg-[#262421] border border-[#efe9de]/8 text-[#efe9de] font-mono text-xs flex items-center justify-center">
+                  <span className="w-6 h-6 rounded-full btn-amber-pill text-[#100e0c] font-tech font-bold text-[10px] flex items-center justify-center">
                     {hostMonogram}
                   </span>
-                  <span className="max-w-[160px] truncate hidden xl:inline">
+                  <span className="max-w-[160px] truncate hidden xl:inline font-mono">
                     {hostEmail}
                   </span>
                 </span>
@@ -252,7 +252,7 @@ export function HomePortal({
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className={`${navLink} whitespace-nowrap`}
+                className="whitespace-nowrap h-9 px-4 rounded-xl bg-[#16130F] border border-[#F4A928]/38 hover:border-[#F4A928] text-[#F3D49B] hover:text-white font-display font-semibold text-xs sm:text-sm inline-flex items-center gap-2 transition-all cursor-pointer shadow-[0_0_24px_-10px_rgba(244,169,40,0.45)]"
               >
                 Organiser login
               </button>
@@ -263,21 +263,25 @@ export function HomePortal({
 
       <main
         id="top"
-        className="flex-1 page-wrap pb-16 flex flex-col gap-20 sm:gap-28"
+        className="flex-1 page-wrap pb-16 flex flex-col gap-16 sm:gap-24"
       >
         <div className="flex flex-col gap-12 sm:gap-16">
         {/* Poster: the wordmark and the fox carry the event */}
         <Masthead />
 
         {/* Join: the PIN is the front door */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-end">
           <div className="lg:col-span-6">
             <div className="w-fit max-w-full">
-            <h2 className="font-display font-medium text-[32px] leading-[1.1] sm:text-[40px] tracking-[-0.02em] text-[#efe9de] sm:whitespace-nowrap">
-              Got the PIN?<br className="max-sm:hidden" /> Join from your phone
+            <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F4A928] mb-2">
+              01 // LIVE ACCESS TERMINAL
+            </p>
+            <h2 className="font-display font-bold text-[30px] leading-[1.1] sm:text-[40px] tracking-tight text-[#efe9de] sm:whitespace-nowrap">
+              Got the PIN?<br className="max-sm:hidden" />{" "}
+              <span className="text-gold-gradient">Join from your phone</span>
             </h2>
             {/* w-0 + min-w-full: the paragraph takes the heading's width, never its own */}
-            <p className="mt-4 w-0 min-w-full text-base sm:text-lg leading-7 text-[#aaa398] text-justify hyphens-auto">
+            <p className="mt-4 w-0 min-w-full text-base sm:text-lg leading-7 text-[#b8b0a3] text-justify hyphens-auto border-l-2 border-[#F4A928]/60 pl-4">
               Type the six digits shown on the projector and pick an avatar. A right answer scores more the faster you tap it.
             </p>
             </div>
@@ -286,24 +290,27 @@ export function HomePortal({
             <form
               id="join-console"
               onSubmit={handleJoinSubmit}
-              className="w-full"
+              className="w-full rounded-2xl glass-amber-card hud-corners border border-[#F4A928]/35 p-4 sm:p-6"
             >
-              <div className="flex items-baseline justify-between mb-2">
-                <label htmlFor="pin-input" className="text-sm text-[#aaa398]">
+              <div className="flex items-baseline justify-between mb-2.5">
+                <label
+                  htmlFor="pin-input"
+                  className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#d2cabd]"
+                >
                   Game PIN
                 </label>
-                <span className="font-mono text-xs text-[#8a847a]">
+                <span className="font-mono-tech text-xs text-[#F3D49B] bg-[#16130F] border border-[#F4A928]/25 px-2 py-0.5 rounded-md">
                   {pinInput.length}/6
                 </span>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
-                {/* Scoreboard: six recessed digit cells over one invisible input */}
+                {/* Cyber scoreboard: six illuminated digit cells over one invisible input */}
                 <div
-                  className={`relative flex-1 rounded-xl p-1.5 bg-[#0f0e0d] border transition-colors ${
+                  className={`relative flex-1 rounded-xl p-1.5 bg-[#090807] border transition-all ${
                     pinFocused
-                      ? "border-[#F4A928]"
-                      : "border-[#efe9de]/8 hover:border-[#efe9de]/16"
+                      ? "border-[#F4A928] shadow-[0_0_26px_-8px_rgba(244,169,40,0.65)]"
+                      : "border-[#F4A928]/20 hover:border-[#F4A928]/50"
                   }`}
                 >
                   <div className="grid grid-cols-6 gap-1.5 pointer-events-none">
@@ -313,14 +320,18 @@ export function HomePortal({
                       return (
                         <div
                           key={slot}
-                          className={`score-cell h-16 sm:h-20 rounded-lg flex items-center justify-center text-[40px] sm:text-[52px] leading-none ${
-                            char ? "text-[#F4A928]" : "text-[#3a3733]"
+                          className={`score-cell h-14 sm:h-18 rounded-lg flex items-center justify-center text-[28px] sm:text-[40px] leading-none transition-all ${
+                            char
+                              ? "border-[#F4A928]/70 text-[#FFD37A] shadow-[0_0_16px_-4px_rgba(244,169,40,0.65)]"
+                              : isCursor
+                              ? "border-[#F4A928]/60 text-[#efe9de]"
+                              : "text-[#3d3730]"
                           }`}
                         >
                           {char ? (
                             char
                           ) : isCursor ? (
-                            <span className="w-5 h-0.5 mt-8 bg-[#F4A928]" />
+                            <span className="w-4 h-0.5 mt-6 bg-[#F4A928] animate-pulse shadow-[0_0_10px_#F4A928]" />
                           ) : (
                             "0"
                           )}
@@ -349,10 +360,10 @@ export function HomePortal({
 
                 <button
                   type="submit"
-                  className="btn-amber-pill h-14 sm:h-auto px-8 rounded-xl font-medium text-lg inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="btn-shimmer btn-amber-pill h-14 sm:h-auto px-8 rounded-xl font-display font-bold tracking-wide text-lg inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
                   <span>Join</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
                 </button>
               </div>
 
@@ -360,12 +371,12 @@ export function HomePortal({
                 <p className="mt-3 text-sm text-[#e5484d]">{joinError}</p>
               ) : null}
 
-              <p className="mt-6 text-sm text-[#8a847a]">
+              <p className="mt-5 text-sm text-[#8a847a]">
                 Running the event?{" "}
                 <button
                   type="button"
                   onClick={() => (isHost ? scrollToLineup() : setLoginOpen(true))}
-                  className="text-[#efe9de] underline decoration-[#efe9de]/30 underline-offset-4 hover:decoration-[#F4A928] transition-colors cursor-pointer"
+                  className="text-[#F3D49B] underline decoration-[#F4A928]/45 underline-offset-4 hover:text-white hover:decoration-[#F4A928] transition-colors cursor-pointer"
                 >
                   {isHost ? "Open the host stage" : "Host a quiz"}
                 </button>
@@ -378,18 +389,16 @@ export function HomePortal({
         {/* Lineup (students) or host console (organisers) */}
         <section
           id="scheduled-lineup"
-          className={
-            isHost
-              ? "rounded-2xl glass-amber-card border border-[#efe9de]/8 p-5 sm:p-6 animate-fade-up"
-              : "animate-fade-up"
-          }
+          className="rounded-2xl glass-amber-card hud-corners border border-[#F4A928]/30 p-5 sm:p-7 animate-fade-up"
         >
           {isHost ? (
             <>
               <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
                 <div>
-                  <p className="text-sm text-[#8a847a]">Signed in as organiser</p>
-                  <h2 className="font-display text-2xl font-medium text-[#efe9de] mt-1">
+                  <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5ECE7B]">
+                    02 // ORGANISER STAGE CONTROL
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#efe9de] mt-1">
                     Launch a quiz
                   </h2>
                 </div>
@@ -401,23 +410,23 @@ export function HomePortal({
                     title="Refresh quizzes"
                   >
                     <RefreshCw
-                      className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+                      className={`w-4 h-4 text-[#F4A928] ${refreshing ? "animate-spin" : ""}`}
                       strokeWidth={1.5}
                     />
                     <span className="hidden sm:inline">Refresh</span>
                   </button>
                   <Link href="/builder?import=1" className={quietBtn}>
-                    <FileSpreadsheet className="w-4 h-4" strokeWidth={1.5} />
+                    <FileSpreadsheet className="w-4 h-4 text-[#F4A928]" strokeWidth={1.5} />
                     <span>Import .xlsx</span>
                   </Link>
                   <Link href="/builder" className={quietBtn}>
-                    <Plus className="w-4 h-4" strokeWidth={1.5} />
+                    <Plus className="w-4 h-4 text-[#F4A928]" strokeWidth={1.5} />
                     <span>New quiz</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
                 {quizzes.map((qz) => {
                   const active = qz.id === selectedQuizId;
                   const estMinutes = Math.max(1, Math.ceil((qz.questionCount * 22) / 60));
@@ -426,10 +435,10 @@ export function HomePortal({
                     <div
                       key={qz.id}
                       onClick={() => setSelectedQuizId(qz.id)}
-                      className={`rounded-xl p-3 border transition-colors cursor-pointer flex items-center justify-between gap-4 ${
+                      className={`tech-scan-card rounded-xl p-3 sm:p-3.5 border transition-all cursor-pointer flex items-center justify-between gap-4 ${
                         active
-                          ? "bg-[#262421] border-[#F4A928]"
-                          : "bg-[#161513] border-[#efe9de]/8 hover:border-[#efe9de]/16"
+                          ? "bg-gradient-to-r from-[#281C0E]/95 via-[#1B150E] to-[#14110D] border-[#F4A928] shadow-[inset_3px_0_0_#F4A928,0_0_24px_-10px_rgba(244,169,40,0.55)]"
+                          : "bg-[#12100E]/90 border-[#efe9de]/10 hover:border-[#F4A928]/45"
                       }`}
                     >
                       <QuizBannerSlot
@@ -540,9 +549,9 @@ export function HomePortal({
                   type="button"
                   disabled={launching || !selectedQuizId}
                   onClick={() => void handleLaunchHost()}
-                  className="btn-amber-pill h-11 px-5 rounded-xl disabled:opacity-50 font-medium text-sm inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 active:scale-[0.98]"
+                  className="btn-shimmer btn-amber-pill h-11 px-6 rounded-xl disabled:opacity-50 font-display font-bold tracking-wide text-sm inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 active:scale-[0.98]"
                 >
-                  <Play className="w-4 h-4" strokeWidth={1.5} />
+                  <Play className="w-4 h-4 fill-current" strokeWidth={1.5} />
                   <span>{launching ? "Creating room" : "Launch host stage"}</span>
                 </button>
               </div>
@@ -553,8 +562,10 @@ export function HomePortal({
             <>
               <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
                 <div>
-                  <p className="text-sm text-[#8a847a]">Tonight&apos;s lineup</p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#efe9de] mt-1">
+                  <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F4A928]">
+                    02 // TONIGHT&apos;S LINEUP
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#efe9de] mt-1">
                     Quizzes from IEEE CS GITAM
                   </h2>
                 </div>
@@ -565,7 +576,7 @@ export function HomePortal({
                     className={quietBtn}
                   >
                     <RefreshCw
-                      className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+                      className={`w-4 h-4 text-[#F4A928] ${refreshing ? "animate-spin" : ""}`}
                       strokeWidth={1.5}
                     />
                     <span>Refresh</span>
@@ -584,12 +595,12 @@ export function HomePortal({
               </div>
 
               {scheduleNotice ? (
-                <p className="mb-4 rounded-xl bg-[#262421] border border-[#efe9de]/8 px-4 py-3 text-sm text-[#aaa398] animate-pop-in">
+                <p className="mb-4 rounded-xl bg-[#1D160E] border border-[#F4A928]/40 px-4 py-3 text-sm text-[#F3D49B] animate-pop-in">
                   {scheduleNotice}
                 </p>
               ) : null}
 
-              <div className="ruled border-y border-[#efe9de]/8 max-h-[400px] overflow-y-auto">
+              <div className="ruled border-y border-[#F4A928]/15 max-h-[400px] overflow-y-auto">
                 {displayedPublicQuizzes.length === 0 ? (
                   <p className="py-12 text-center text-sm text-[#aaa398]">
                     Nothing scheduled yet. Check back closer to the event
@@ -602,7 +613,7 @@ export function HomePortal({
                         key={qz.id}
                         type="button"
                         onClick={() => handleParticipantQuizTap(qz)}
-                        className="group w-full text-left py-4 hover:bg-[#1c1a18] transition-colors flex items-center justify-between gap-4 sm:gap-6 cursor-pointer"
+                        className="tech-scan-card group w-full text-left py-4 px-2 sm:px-3 rounded-xl hover:bg-[#191510]/85 transition-colors flex items-center justify-between gap-4 sm:gap-6 cursor-pointer"
                       >
                         <QuizBannerSlot
                           quizId={qz.id}
@@ -612,31 +623,33 @@ export function HomePortal({
                         />
 
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-display font-medium text-[#efe9de] text-lg sm:text-xl truncate">
+                          <h3 className="font-display font-bold text-[#efe9de] group-hover:text-white text-lg sm:text-xl truncate transition-colors">
                             {qz.title}
                           </h3>
-                          <p className="mt-2 font-mono text-xs text-[#8a847a] flex flex-wrap gap-x-3 gap-y-1">
-                            <span>{qz.category}</span>
+                          <p className="mt-2 font-mono-tech text-xs text-[#9b9387] flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="px-2 py-0.5 rounded bg-[#221A10] border border-[#F4A928]/30 text-[#F4A928] text-[10px] font-semibold uppercase tracking-wider">
+                              {qz.category}
+                            </span>
                             <span>
                               {qz.questionCount} {qz.questionCount === 1 ? "question" : "questions"}
                             </span>
                             <span>~{estMinutes} min</span>
                           </p>
                           {qz.description ? (
-                            <p className="text-sm text-[#aaa398] line-clamp-1 mt-1">
+                            <p className="text-sm text-[#b8b0a3] line-clamp-1 mt-1">
                               {qz.description}
                             </p>
                           ) : null}
                         </div>
 
-                        <span className="shrink-0 hidden sm:inline-flex items-center gap-2 text-sm">
+                        <span className="shrink-0 hidden sm:inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider">
                           {qz.isLive ? (
-                            <>
-                              <span className="w-2 h-2 rounded-full bg-[#4cc38a]" />
-                              <span className="text-[#4cc38a]">Live now</span>
-                            </>
+                            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#34A853]/16 border border-[#4cc38a]/50 text-[#4cc38a] shadow-[0_0_18px_-6px_rgba(76,195,138,0.6)]">
+                              <span className="w-2 h-2 rounded-full bg-[#4cc38a] animate-pulse" />
+                              Live now
+                            </span>
                           ) : (
-                            <span className="text-[#8a847a] group-hover:text-[#efe9de] transition-colors inline-flex items-center gap-2">
+                            <span className="text-[#9b9387] group-hover:text-[#FFD480] transition-colors inline-flex items-center gap-1.5">
                               Scheduled
                               <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
                             </span>
@@ -648,7 +661,7 @@ export function HomePortal({
                 )}
               </div>
 
-              <p className="mt-4 text-sm text-[#8a847a]">
+              <p className="mt-4 font-mono-tech text-xs text-[#8a847a]">
                 Questions appear on your phone the moment the host opens a round.
               </p>
             </>
@@ -657,28 +670,31 @@ export function HomePortal({
 
       </main>
 
-      <footer className="border-t border-[#efe9de]/8">
-        <div className="page-wrap py-6 flex flex-col sm:flex-row gap-2 justify-between text-sm text-[#8a847a]">
-          <span>REIGNITE · live quiz</span>
+      <footer className="border-t border-[#F4A928]/15 bg-[#0a0908]/65">
+        <div className="page-wrap py-6 flex flex-col sm:flex-row gap-2 justify-between font-mono-tech text-xs uppercase tracking-[0.14em] text-[#8a847a]">
+          <span>REIGNITE // LIVE QUIZ</span>
           <span>Beyond the classroom. Into the future</span>
         </div>
       </footer>
 
       {loginOpen ? (
         <div
-          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setLoginOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-[#1c1a18] border border-[#efe9de]/10 p-6 sm:p-8 space-y-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] animate-pop-in"
+            className="w-full max-w-md rounded-2xl glass-amber-card hud-corners border border-[#F4A928]/45 p-6 sm:p-8 space-y-6 shadow-[0_24px_64px_rgba(0,0,0,0.75)] animate-pop-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl font-medium text-[#efe9de]">
+                <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F4A928]">
+                  IEEE CS // ORGANISER GATE
+                </p>
+                <h2 className="font-display text-2xl font-bold text-[#efe9de] mt-1">
                   Organiser sign in
                 </h2>
-                <p className="text-sm text-[#aaa398] mt-2">
+                <p className="text-sm text-[#b8b0a3] mt-2">
                   Use an authorised IEEE CS GITAM email to open the quiz studio and host controls.
                 </p>
               </div>

@@ -47,7 +47,7 @@ export function HostLoginForm({
       <div>
         <label
           htmlFor="host-login-email"
-          className="block text-[11px] font-medium text-[#aaa398] mb-1.5"
+          className="block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#b8b0a3] mb-1.5"
         >
           Authorised email
         </label>
@@ -62,14 +62,14 @@ export function HostLoginForm({
             setEmail(e.target.value);
             if (error) setError("");
           }}
-          className="w-full h-12 px-4 rounded-xl bg-[#0f0e0d] border border-[#2e2b28] focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#8a847a] transition-colors"
+          className="w-full h-12 px-4 rounded-xl bg-[#090807] border border-[#F4A928]/25 focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#6f695f] transition-colors"
         />
       </div>
 
       <div>
         <label
           htmlFor="host-login-password"
-          className="block text-[11px] font-medium text-[#aaa398] mb-1.5"
+          className="block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#b8b0a3] mb-1.5"
         >
           Organiser passkey
         </label>
@@ -85,7 +85,7 @@ export function HostLoginForm({
               setPassword(e.target.value);
               if (error) setError("");
             }}
-            className="w-full h-12 pl-4 pr-11 rounded-xl bg-[#0f0e0d] border border-[#2e2b28] focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#8a847a] transition-colors"
+            className="w-full h-12 pl-4 pr-11 rounded-xl bg-[#090807] border border-[#F4A928]/25 focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#6f695f] transition-colors"
           />
           <button
             type="button"
@@ -107,7 +107,7 @@ export function HostLoginForm({
       <button
         type="submit"
         disabled={loading}
-        className="btn-shimmer w-full h-12 rounded-xl btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#12110f] font-display font-medium text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+        className="btn-shimmer w-full h-12 rounded-xl btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#12110f] font-display font-bold tracking-wide text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />

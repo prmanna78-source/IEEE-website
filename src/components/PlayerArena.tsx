@@ -333,18 +333,18 @@ export function PlayerArena({ pin }: { pin: string }) {
           <BrandMark compact />
         </div>
 
-        <div className="relative z-10 max-w-md w-full mx-auto rounded-2xl glass-amber-card border border-[#efe9de]/10 p-5 sm:p-8 space-y-5 animate-fade-up my-4">
+        <div className="relative z-10 max-w-md w-full mx-auto rounded-2xl glass-amber-card hud-corners border border-[#F4A928]/35 p-5 sm:p-8 space-y-5 animate-fade-up my-4">
           <div className="text-center">
-            <span className="font-mono text-sm text-[#aaa398]">
-              Room <span className="text-[#F4A928]">{pin}</span>
+            <span className="inline-block px-3 py-1 rounded-full bg-[#F4A928]/12 border border-[#F4A928]/35 font-mono-tech text-xs tracking-[0.16em] uppercase text-[#F3D49B]">
+              Room <span className="text-[#F4A928] font-bold">{pin}</span>
             </span>
             <div className="mt-4 flex flex-col items-center gap-2">
               <PlayerAvatar avatar={avatar} size="xl" />
-              <span className="text-xs text-[#aaa398]">
+              <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#F3D49B]">
                 {getAvatarPreset(avatar).name}
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#efe9de] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#efe9de] mt-2">
               Pick a nickname
             </h1>
             <p className="text-xs sm:text-sm text-[#aaa398] mt-1">
@@ -677,7 +677,7 @@ export function PlayerArena({ pin }: { pin: string }) {
             </div>
 
             <div>
-              <h2 className="font-display text-3xl font-medium text-[#efe9de]">
+              <h2 className="font-display text-3xl font-bold text-[#efe9de]">
                 {me?.lastCorrect
                   ? "Spot on"
                   : chosen === null
@@ -686,10 +686,10 @@ export function PlayerArena({ pin }: { pin: string }) {
               </h2>
               {me?.lastCorrect ? (
                 <div className="space-y-1.5 mt-2">
-                  <p className="font-poster font-extrabold text-7xl leading-none text-[#F4A928] pt-2 tabular-nums">
+                  <p className="font-tech font-extrabold text-5xl sm:text-6xl leading-none text-gold-shimmer pt-2 tabular-nums">
                     +{me.lastDelta.toLocaleString("en-US")}
                   </p>
-                  <p className="text-sm text-[#aaa398]">points</p>
+                  <p className="font-mono-tech text-xs uppercase tracking-widest text-[#aaa398]">points</p>
                   {me.lastResponseMs ? (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#34A853]/15 border border-[#34A853]/35 text-xs text-[#5ECE7B] font-medium tabular-nums">
                       <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -722,21 +722,21 @@ export function PlayerArena({ pin }: { pin: string }) {
               </p>
             ) : null}
 
-            <div className="pt-2 flex items-center justify-center gap-6 rounded-2xl bg-[#0f0e0d]/55 py-4 px-4 border border-[#efe9de]/8">
+            <div className="pt-2 flex items-center justify-center gap-6 rounded-2xl bg-[#0f0e0d]/65 py-4 px-4 border border-[#F4A928]/20">
               <div>
-                <span className="block text-xs font-medium text-[#aaa398]">
+                <span className="block font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#aaa398]">
                   Your rank
                 </span>
-                <span className="font-display font-medium text-2xl text-[#efe9de] tabular-nums">
+                <span className="font-tech font-bold text-2xl text-[#efe9de] tabular-nums">
                   #{me?.rank ?? "-"}
                 </span>
               </div>
-              <div className="h-8 w-px bg-[#efe9de]/10" />
+              <div className="h-8 w-px bg-[#F4A928]/20" />
               <div>
-                <span className="block text-xs font-medium text-[#aaa398]">
+                <span className="block font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#aaa398]">
                   Total score
                 </span>
-                <span className="font-display font-medium text-2xl text-[#F4A928] tabular-nums">
+                <span className="font-tech font-bold text-2xl text-[#F4A928] tabular-nums">
                   {(me?.score ?? 0).toLocaleString()}
                 </span>
               </div>
@@ -756,8 +756,8 @@ export function PlayerArena({ pin }: { pin: string }) {
 
         {/* PLAYER LEADERBOARD / FINISHED */}
         {(state.status === "leaderboard" || state.status === "finished") && (
-          <div className="rounded-2xl surface-gold-card border border-[#efe9de]/8 p-8 text-center space-y-5 animate-fade-up">
-            <div className="w-16 h-16 rounded-2xl bg-[#F4A928]/15 border border-[#efe9de]/10 flex items-center justify-center mx-auto">
+          <div className="rounded-2xl surface-gold-card hud-corners border border-[#F4A928]/35 p-8 text-center space-y-5 animate-fade-up">
+            <div className="w-16 h-16 rounded-2xl bg-[#F4A928]/15 border border-[#F4A928]/40 flex items-center justify-center mx-auto">
               {me?.rank === 1 ? (
                 <Crown className="w-8 h-8 text-[#F4A928]" strokeWidth={1.5} />
               ) : (
@@ -766,12 +766,12 @@ export function PlayerArena({ pin }: { pin: string }) {
             </div>
 
             <div>
-              <p className="text-xs font-medium text-[#F4A928]">
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#F4A928]">
                 {state.status === "finished"
                   ? "Final standings"
                   : "Current standing"}
               </p>
-              <h1 className="font-poster font-extrabold text-8xl leading-none text-[#efe9de] mt-2 tabular-nums">
+              <h1 className="font-tech font-extrabold text-6xl sm:text-7xl leading-none text-gold-shimmer mt-2 tabular-nums">
                 #{me?.rank ?? "-"}
               </h1>
               <p className="text-sm text-[#aaa398] mt-1.5">

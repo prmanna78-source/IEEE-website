@@ -376,10 +376,10 @@ export function HostStage({
             className="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 hover:border-[#F4A928] transition-colors cursor-pointer"
             title="Copy player join link"
           >
-            <span className="text-xs font-medium text-[#aaa398]">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#aaa398]">
               PIN
             </span>
-            <span className="font-display font-medium text-base text-[#F4A928]">
+            <span className="font-tech font-bold text-base tracking-[0.12em] text-[#F4A928]">
               {state.pin}
             </span>
             {copied ? (
@@ -452,14 +452,17 @@ export function HostStage({
         {state.status === "lobby" ? (
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch animate-fade-up">
             {/* Left Bezel: QR Beacon & PIN */}
-            <div className="lg:col-span-5 rounded-2xl surface-gold-card border border-[#efe9de]/8 p-8 text-center flex flex-col justify-center gap-8">
+            <div className="lg:col-span-5 rounded-2xl surface-gold-card hud-corners border border-[#F4A928]/30 p-8 text-center flex flex-col justify-center gap-8">
               <div>
-                <p className="text-lg text-[#efe9de]">
+                <p className="font-mono-tech text-xs sm:text-sm uppercase tracking-[0.12em] text-[#F3D49B]">
                   Scan to join, or enter the PIN at the REIGNITE site
                 </p>
 
-                <div className="mt-5 relative inline-block p-4 rounded-2xl bg-[#F5F1E8]">
-                  {/* Viewfinder framing corners */}
+                <div className="mt-5 relative inline-block p-4 rounded-2xl bg-[#F5F1E8] shadow-[0_20px_48px_-14px_rgba(244,169,40,0.45)]">
+                  <span className="absolute -top-1.5 -left-1.5 w-4 h-4 border-t-2 border-l-2 border-[#F4A928] rounded-tl" />
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 border-t-2 border-r-2 border-[#F4A928] rounded-tr" />
+                  <span className="absolute -bottom-1.5 -left-1.5 w-4 h-4 border-b-2 border-l-2 border-[#F4A928] rounded-bl" />
+                  <span className="absolute -bottom-1.5 -right-1.5 w-4 h-4 border-b-2 border-r-2 border-[#F4A928] rounded-br" />
                   {qrDataUrl ? (
                     <img
                       src={qrDataUrl}
@@ -474,12 +477,14 @@ export function HostStage({
 
               <div className="space-y-3">
                 <div>
-                  <p className="text-sm text-[#aaa398] mb-2">Game PIN</p>
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#aaa398] mb-2">
+                    Game PIN
+                  </p>
                   <div className="grid grid-cols-6 gap-2" aria-label={`Game PIN ${formattedPin}`}>
                     {state.pin.split("").map((d, i) => (
                       <span
                         key={i}
-                        className="score-cell h-20 rounded-lg flex items-center justify-center text-5xl text-[#F4A928]"
+                        className="score-cell h-18 sm:h-20 rounded-lg flex items-center justify-center text-3xl sm:text-4xl text-[#FFD37A] border-[#F4A928]/45 shadow-[0_0_20px_-8px_rgba(244,169,40,0.65)]"
                       >
                         {d}
                       </span>
@@ -490,7 +495,7 @@ export function HostStage({
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#1c1a18] border border-[#efe9de]/8 hover:border-[#F4A928]/70 text-xs font-medium text-[#efe9de] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 px-4 rounded-2xl bg-[#161310] border border-[#F4A928]/25 hover:border-[#F4A928]/70 text-xs font-medium text-[#efe9de] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-[#5ECE7B]" strokeWidth={1.5} />
@@ -508,10 +513,10 @@ export function HostStage({
             <div className="lg:col-span-7 flex flex-col justify-between gap-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="font-mono text-xs text-[#8a847a]">
+                  <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#F4A928]">
                     {state.totalQuestions} questions ready
                   </span>
-                  <h1 className="font-poster font-extrabold uppercase leading-[0.85] text-5xl sm:text-6xl lg:text-[80px] text-[#efe9de] mt-3">
+                  <h1 className="font-poster font-extrabold uppercase leading-[0.88] text-4xl sm:text-5xl lg:text-[68px] text-[#efe9de] mt-3">
                     {state.quizTitle}
                   </h1>
                 </div>
@@ -599,9 +604,9 @@ export function HostStage({
                   type="button"
                   disabled={busy}
                   onClick={() => void sendControl("start")}
-                  className="h-14 px-9 rounded-xl bg-[#F4A928] hover:brightness-105 disabled:opacity-50 text-[#12110f] font-display font-medium text-lg inline-flex items-center gap-3 cursor-pointer transition-colors"
+                  className="btn-shimmer btn-amber-pill h-14 px-9 rounded-xl disabled:opacity-50 font-display font-bold tracking-wide text-lg inline-flex items-center gap-3 cursor-pointer"
                 >
-                  <Play className="w-5 h-5" strokeWidth={1.5} />
+                  <Play className="w-5 h-5 fill-current" strokeWidth={1.5} />
                   <span>Start quiz</span>
                 </button>
               </div>
@@ -615,11 +620,11 @@ export function HostStage({
             {/* Top Status HUD */}
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="px-4 py-1.5 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 font-display font-medium text-sm text-[#F4A928]">
-                  Question <span className="font-mono">{q.orderIndex + 1}/{q.totalQuestions}</span>
+                <span className="px-4 py-1.5 rounded-xl bg-[#161310] border border-[#F4A928]/25 font-display font-bold text-sm text-[#F4A928]">
+                  Question <span className="font-tech">{q.orderIndex + 1}/{q.totalQuestions}</span>
                 </span>
                 {q.doublePoints ? (
-                  <span className="px-4 py-1.5 rounded-xl bg-[#F4A928]/18 border border-[#F4A928] text-xs font-medium text-[#F4A928] inline-flex items-center gap-1.5">
+                  <span className="px-4 py-1.5 rounded-xl bg-[#F4A928]/18 border border-[#F4A928] font-mono-tech text-xs font-bold uppercase tracking-wider text-[#F4A928] inline-flex items-center gap-1.5 shadow-[0_0_20px_-6px_rgba(244,169,40,0.6)]">
                     <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
                     Double points
                   </span>
@@ -627,19 +632,21 @@ export function HostStage({
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="px-4 py-2 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 text-sm flex items-center gap-2">
-                  <span className="font-display font-medium text-[#efe9de] tabular-nums">
+                <div className="px-4 py-2 rounded-xl bg-[#161310] border border-[#F4A928]/25 text-sm flex items-center gap-2">
+                  <span className="font-tech font-bold text-[#efe9de] tabular-nums">
                     {state.answeredCount} / {state.playerCount}
                   </span>
-                  <span className="text-[#aaa398] text-xs">
+                  <span className="font-mono-tech text-[#aaa398] text-[11px] uppercase tracking-wider">
                     answered
                   </span>
                 </div>
 
                 {state.status === "question" ? (
                   <div
-                    className={`score-cell w-20 h-16 rounded-lg flex items-center justify-center text-4xl transition-colors ${
-                      secondsLeft <= 5 ? "text-[#e5484d]" : "text-[#F4A928]"
+                    className={`score-cell w-20 h-16 rounded-lg flex items-center justify-center text-3xl transition-colors ${
+                      secondsLeft <= 5
+                        ? "text-[#e5484d] border-[#e5484d]/60"
+                        : "text-[#FFD37A] border-[#F4A928]/50"
                     }`}
                   >
                     {secondsLeft}
@@ -650,7 +657,7 @@ export function HostStage({
 
             {/* Animated Timer Progress Rail */}
             {state.status === "question" ? (
-              <div className="w-full h-2.5 rounded-full bg-[#1c1a18] border border-[#efe9de]/8 overflow-hidden p-0.5">
+              <div className="w-full h-2.5 rounded-full bg-[#161310] border border-[#F4A928]/20 overflow-hidden p-0.5">
                 <div
                   className={`h-full w-full origin-left transition-[transform,background-color] duration-300 rounded-full ${
                     secondsLeft <= 5 ? "bg-[#e5484d]" : "bg-[#F4A928]"
@@ -663,7 +670,7 @@ export function HostStage({
             ) : null}
 
             {/* Monumental Question Stage Card */}
-            <div className="rounded-2xl surface-glass border border-[#efe9de]/8 p-8 sm:p-10 text-center">
+            <div className="rounded-2xl surface-glass hud-corners border border-[#F4A928]/25 p-8 sm:p-10 text-center">
               <h2 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-medium text-[#efe9de] leading-[1.18] tracking-tight">
                 {q.prompt}
               </h2>

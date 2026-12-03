@@ -1,27 +1,40 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono, Big_Shoulders } from "next/font/google";
+import {
+  Chakra_Petch,
+  Orbitron,
+  Tektur,
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const chakraPetch = Chakra_Petch({
   subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-space-grotesk",
+  weight: ["500", "600", "700"],
+  variable: "--font-chakra",
 });
 
-const inter = Inter({
+const orbitron = Orbitron({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-inter",
+  weight: ["600", "700", "800"],
+  variable: "--font-orbitron",
 });
 
-const poster = Big_Shoulders({
+const tektur = Tektur({
   subsets: ["latin"],
-  variable: "--font-poster",
+  weight: ["600", "700", "800"],
+  variable: "--font-tektur",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
 });
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
 });
 
@@ -39,12 +52,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${mono.variable} ${poster.variable} dark`}
+      className={`${chakraPetch.variable} ${orbitron.variable} ${tektur.variable} ${plusJakarta.variable} ${mono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#161513] text-[#efe9de] selection:bg-[#F4A928] selection:text-[#12110f]">
+      <body className="min-h-screen bg-[#0c0b0a] text-[#efe9de] selection:bg-[#F4A928] selection:text-[#12110f]">
         {children}
       </body>
     </html>
   );
 }
-

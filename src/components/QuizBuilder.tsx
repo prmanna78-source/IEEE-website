@@ -375,7 +375,7 @@ export function QuizBuilder({
             type="button"
             disabled={saving}
             onClick={() => void saveQuiz(true)}
-            className="btn-shimmer px-4 sm:px-5 py-2 rounded-xl bg-[#F4A928] text-xs sm:text-sm font-display font-medium text-[#12110f] inline-flex items-center gap-1.5 cursor-pointer"
+            className="btn-shimmer btn-amber-pill px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold tracking-wide inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Play className="w-4 h-4 fill-current" />
             <span>Save &amp; Host</span>
@@ -401,17 +401,17 @@ export function QuizBuilder({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[11px] font-medium text-[#F4A928]">
+              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F4A928]">
                 REIGNITE Quiz Studio
               </p>
               {hostEmail ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5ECE7B]">
+                <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] font-medium text-[#5ECE7B]">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>{hostEmail}</span>
                 </span>
               ) : null}
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-medium text-white mt-1">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mt-1">
               {editId ? "Edit quiz" : "New quiz"}
             </h1>
           </div>
@@ -506,7 +506,7 @@ export function QuizBuilder({
         ) : null}
 
         {/* Quiz Metadata Card */}
-        <section className="rounded-2xl surface-glass border border-[#2e2b28] p-6 space-y-4">
+        <section className="rounded-2xl surface-glass hud-corners border border-[#F4A928]/25 p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-[#aaa398] mb-1.5">
