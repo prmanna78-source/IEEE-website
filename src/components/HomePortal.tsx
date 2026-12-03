@@ -8,12 +8,15 @@ import {
   ChevronRight,
   Edit3,
   FileSpreadsheet,
+  Flame,
   LogOut,
   Play,
   Plus,
   RefreshCw,
   Trash2,
+  Trophy,
   X,
+  Zap,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { HostLoginForm } from "./HostLoginForm";
@@ -360,10 +363,10 @@ export function HomePortal({
 
                 <button
                   type="submit"
-                  className="btn-shimmer btn-amber-pill h-14 sm:h-auto px-8 rounded-xl font-display font-bold tracking-wide text-lg inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] h-14 sm:h-auto px-8 rounded-xl font-display font-bold uppercase tracking-wider text-base sm:text-lg inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Join</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                  <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
                 </button>
               </div>
 
@@ -384,12 +387,69 @@ export function HomePortal({
             </form>
           </div>
         </section>
+
+        {/* Compact Game Engine Telemetry Modules */}
+        <section
+          aria-label="Game mechanics"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 animate-fade-up"
+        >
+          <div className="rounded-2xl surface-glass hud-corners tech-scan-card hud-scanlines border border-[#F4A928]/25 px-4 py-3.5 flex items-center gap-3.5">
+            <div className="clip-chamfer w-10 h-10 bg-[#F4A928]/15 border border-[#F4A928]/45 flex items-center justify-center shrink-0 shadow-[0_0_20px_-6px_rgba(244,169,40,0.65)]">
+              <Zap className="w-4.5 h-4.5 text-[#FFD37A]" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono-tech text-[9px] font-semibold uppercase tracking-[0.2em] text-[#F4A928]/90">
+                01 // Velocity
+              </p>
+              <p className="font-display font-bold text-sm text-[#efe9de] truncate">
+                Fastest Finger Bonus
+              </p>
+              <p className="text-xs text-[#9b9387] truncate">
+                Speed multiplier per round
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl surface-glass hud-corners tech-scan-card hud-scanlines border border-[#F4A928]/25 px-4 py-3.5 flex items-center gap-3.5">
+            <div className="clip-chamfer w-10 h-10 bg-[#E5534B]/16 border border-[#E5534B]/45 flex items-center justify-center shrink-0 shadow-[0_0_20px_-6px_rgba(229,83,75,0.65)]">
+              <Flame className="w-4.5 h-4.5 text-[#FF8C85]" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono-tech text-[9px] font-semibold uppercase tracking-[0.2em] text-[#FF8C85]">
+                02 // Overdrive
+              </p>
+              <p className="font-display font-bold text-sm text-[#efe9de] truncate">
+                Streak Multiplier
+              </p>
+              <p className="text-xs text-[#9b9387] truncate">
+                Chain hits charge score
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl surface-glass hud-corners tech-scan-card hud-scanlines border border-[#F4A928]/25 px-4 py-3.5 flex items-center gap-3.5">
+            <div className="clip-chamfer w-10 h-10 bg-[#2EA39D]/16 border border-[#2EA39D]/45 flex items-center justify-center shrink-0 shadow-[0_0_20px_-6px_rgba(46,163,157,0.65)]">
+              <Trophy className="w-4.5 h-4.5 text-[#63E4DD]" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono-tech text-[9px] font-semibold uppercase tracking-[0.2em] text-[#63E4DD]">
+                03 // Ranking
+              </p>
+              <p className="font-display font-bold text-sm text-[#efe9de] truncate">
+                Live Projector Podium
+              </p>
+              <p className="text-xs text-[#9b9387] truncate">
+                Real-time hall leaderboard
+              </p>
+            </div>
+          </div>
+        </section>
         </div>
 
         {/* Lineup (students) or host console (organisers) */}
         <section
           id="scheduled-lineup"
-          className="rounded-2xl glass-amber-card hud-corners border border-[#F4A928]/30 p-5 sm:p-7 animate-fade-up"
+          className="rounded-2xl glass-amber-card hud-corners hud-scanlines border border-[#F4A928]/30 p-5 sm:p-7 animate-fade-up"
         >
           {isHost ? (
             <>

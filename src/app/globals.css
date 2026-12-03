@@ -124,6 +124,65 @@
   z-index: 2;
 }
 
+/* Subtle futuristic hologram scanline glaze for game panels */
+.hud-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Chamfered sci-fi game tag & pedestal clip */
+.clip-chamfer {
+  clip-path: polygon(
+    10px 0%,
+    100% 0%,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0% 100%,
+    0% 10px
+  );
+}
+
+/* Tactile arcade/esports keycap button press feel */
+.tactile-pad {
+  border-bottom-width: 4px;
+  transition:
+    transform 120ms var(--ease),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+}
+
+.tactile-pad:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* 3D Metallic Esports Podium Towers */
+.podium-gold {
+  background: linear-gradient(180deg, rgba(244, 169, 40, 0.24) 0%, rgba(36, 25, 11, 0.92) 45%, rgba(15, 12, 9, 0.98) 100%);
+  box-shadow:
+    0 -12px 44px -14px rgba(244, 169, 40, 0.55),
+    inset 0 1px 0 rgba(255, 232, 180, 0.45);
+}
+
+.podium-silver {
+  background: linear-gradient(180deg, rgba(203, 213, 225, 0.16) 0%, rgba(32, 31, 30, 0.92) 45%, rgba(16, 15, 14, 0.98) 100%);
+  box-shadow:
+    0 -8px 32px -16px rgba(203, 213, 225, 0.35),
+    inset 0 1px 0 rgba(226, 232, 240, 0.28);
+}
+
+.podium-bronze {
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.18) 0%, rgba(34, 24, 17, 0.92) 45%, rgba(16, 14, 12, 0.98) 100%);
+  box-shadow:
+    0 -8px 32px -16px rgba(217, 119, 6, 0.38),
+    inset 0 1px 0 rgba(251, 191, 120, 0.28);
+}
+
 /* Primary action: luminous molten gold pill + specular shine */
 .btn-amber-pill {
   background: linear-gradient(135deg, #ffd06b 0%, #f4a928 50%, #df7a14 100%);

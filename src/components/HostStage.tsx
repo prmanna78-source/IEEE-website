@@ -563,14 +563,14 @@ export function HostStage({
                     {state.players.map((p) => (
                       <div
                         key={p.id}
-                        className="animate-pop-in group inline-flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 hover:border-[#efe9de]/20 text-sm font-medium text-[#efe9de] transition-colors"
+                        className="animate-pop-in tech-scan-card group inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#1D1710] to-[#12100C] border border-[#F4A928]/25 hover:border-[#F4A928]/70 text-sm font-semibold text-[#efe9de] transition-all shadow-[0_4px_16px_-6px_rgba(0,0,0,0.75)]"
                       >
                         <PlayerAvatar avatar={p.avatar} size="sm" />
                         <span>{p.nickname}</span>
                         <button
                           type="button"
                           onClick={() => void sendControl("kickPlayer", p.id)}
-                          className="text-[#aaa398] hover:text-[#F07870] cursor-pointer ml-0.5"
+                          className="text-[#8a847a] hover:text-[#F07870] cursor-pointer ml-0.5"
                           title={`Remove ${p.nickname}`}
                         >
                           <X className="w-3.5 h-3.5" />
@@ -744,24 +744,24 @@ export function HostStage({
                 return (
                   <div
                     key={idx}
-                    className={`rounded-2xl border-2 p-5 sm:p-6 flex items-center gap-4 transition-[opacity,background-color,border-color] duration-300 ${
+                    className={`rounded-2xl border-2 border-b-4 p-5 sm:p-6 flex items-center gap-4 transition-[opacity,background-color,border-color,box-shadow] duration-300 ${
                       isRevealed
                         ? isCorrect
-                          ? "bg-[#122C1A] border-[#34A853]"
-                          : "bg-[#161513] border-[#efe9de]/8 opacity-40"
+                          ? "bg-gradient-to-br from-[#13311C] to-[#0B1D11] border-[#34A853] border-b-[#1D6A32] shadow-[0_0_38px_-6px_rgba(52,168,83,0.5)]"
+                          : "bg-[#12110F] border-[#efe9de]/8 opacity-40"
                         : `${st.bg} ${st.border} ${st.glow}`
                     }`}
                   >
                     <span
-                      className={`w-12 h-12 rounded-xl shrink-0 font-display font-medium text-lg flex items-center justify-center ${st.badgeBg}`}
+                      className={`w-12 h-12 rounded-xl shrink-0 font-display font-bold text-lg flex items-center justify-center ${st.badgeBg}`}
                     >
                       {st.symbol}
                     </span>
-                    <span className="font-display text-lg sm:text-2xl font-medium text-[#efe9de] flex-1 leading-snug">
+                    <span className="font-display text-lg sm:text-2xl font-semibold text-[#efe9de] flex-1 leading-snug">
                       {opt}
                     </span>
                     {isRevealed && isCorrect ? (
-                      <CheckCircle2 className="w-7 h-7 text-[#5ECE7B] shrink-0" strokeWidth={1.5} />
+                      <CheckCircle2 className="w-7 h-7 text-[#5ECE7B] shrink-0" strokeWidth={1.75} />
                     ) : null}
                   </div>
                 );
@@ -775,7 +775,7 @@ export function HostStage({
                   type="button"
                   disabled={busy}
                   onClick={() => void sendControl("reveal")}
-                  className="h-12 px-6 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 hover:border-[#F4A928] text-[#efe9de] font-display font-medium text-sm transition-colors cursor-pointer"
+                  className="tactile-pad h-12 px-6 rounded-xl bg-[#181512] border border-[#F4A928]/35 border-b-[#6B4B16] hover:border-[#F4A928] text-[#efe9de] font-display font-bold text-sm transition-colors cursor-pointer"
                 >
                   Reveal answer
                 </button>
@@ -784,11 +784,11 @@ export function HostStage({
                   type="button"
                   disabled={busy}
                   onClick={() => void sendControl("leaderboard")}
-                  className="h-14 px-8 rounded-xl bg-[#F4A928] text-[#12110f] font-display font-medium text-base inline-flex items-center gap-2 cursor-pointer"
+                  className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] h-14 px-8 rounded-xl font-display font-bold tracking-wide text-base inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Trophy className="w-5 h-5" strokeWidth={1.5} />
+                  <Trophy className="w-5 h-5" strokeWidth={1.75} />
                   <span>Show the standings</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
                 </button>
               )}
             </div>
@@ -800,11 +800,11 @@ export function HostStage({
           <div className="flex-1 flex flex-col justify-between gap-6 max-w-4xl w-full mx-auto animate-fade-up">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="font-mono text-xs text-[#8a847a]">
+                <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4A928]">
                   After question {state.currentQIdx + 1} of {state.totalQuestions}
                 </p>
                 <h1 className="font-poster font-extrabold uppercase leading-[0.85] text-6xl sm:text-[88px] text-[#efe9de] mt-3">
-                  Standings
+                  Standings<span className="text-[#F4A928]">.</span>
                 </h1>
               </div>
               {state.showMascot ? (
@@ -824,28 +824,28 @@ export function HostStage({
                   <div
                     key={entry.playerId}
                     style={{ animationDelay: `${idx * 45}ms` }}
-                    className={`animate-fade-up relative isolate overflow-hidden rounded-2xl px-5 py-4 border flex items-center justify-between gap-4 transition ${
+                    className={`animate-fade-up tech-scan-card relative isolate overflow-hidden rounded-2xl px-5 py-4 border flex items-center justify-between gap-4 transition ${
                       entry.rank === 1
-                        ? "bg-[#262421] border-[#F4A928]"
+                        ? "bg-gradient-to-r from-[#281D0F] via-[#1C160E] to-[#13110E] border-[#F4A928] shadow-[inset_3px_0_0_#F4A928,0_0_28px_-10px_rgba(244,169,40,0.55)]"
                         : entry.rank <= 3
-                        ? "bg-[#1c1a18] border-[#efe9de]/8"
-                        : "bg-[#161513] border-[#efe9de]/8"
+                        ? "bg-[#191612] border-[#F4A928]/25"
+                        : "bg-[#12110F] border-[#efe9de]/10"
                     }`}
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 origin-left bg-[#F4A928]/[0.06] transition-transform duration-700"
+                      className="pointer-events-none absolute inset-0 origin-left bg-gradient-to-r from-[#F4A928]/14 to-transparent transition-transform duration-700"
                       style={{ transform: `scaleX(${barPct / 100})` }}
                     />
                     <div className="relative z-10 flex items-center gap-4 min-w-0">
                       <span
-                        className={`w-10 font-poster font-extrabold text-4xl leading-none text-center shrink-0 ${
-                          entry.rank === 1 ? "text-[#F4A928]" : "text-[#8a847a]"
+                        className={`w-10 font-tech font-extrabold text-3xl leading-none text-center shrink-0 ${
+                          entry.rank === 1 ? "text-[#FFD37A]" : "text-[#8a847a]"
                         }`}
                       >
                         {entry.rank}
                       </span>
                       <PlayerAvatar avatar={entry.avatar} size="md" />
-                      <span className="font-display font-medium text-lg text-[#efe9de] truncate">
+                      <span className="font-display font-bold text-lg text-[#efe9de] truncate">
                         {entry.nickname}
                       </span>
                       {entry.rankDelta > 0 ? (
@@ -859,7 +859,7 @@ export function HostStage({
                         </span>
                       ) : null}
                       {entry.streak >= 2 ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#F4A928]/15 border border-[#efe9de]/10 text-xs font-medium text-[#F4A928]">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#F4A928]/15 border border-[#F4A928]/35 font-mono-tech text-xs font-bold text-[#F4A928]">
                           <Flame className="w-3.5 h-3.5" strokeWidth={1.5} />
                           {entry.streak}x
                         </span>
@@ -868,11 +868,11 @@ export function HostStage({
 
                     <div className="relative z-10 flex items-center gap-4 shrink-0">
                       {entry.lastDelta > 0 ? (
-                        <span className="text-xs sm:text-sm font-medium text-[#5ECE7B] tabular-nums">
+                        <span className="font-mono-tech text-xs sm:text-sm font-bold text-[#5ECE7B] tabular-nums">
                           +{entry.lastDelta}
                         </span>
                       ) : null}
-                      <span className="score-cell h-12 px-4 rounded-lg inline-flex items-center text-3xl text-[#efe9de]">
+                      <span className="score-cell h-12 px-4 rounded-lg inline-flex items-center text-2xl sm:text-3xl text-[#FFD37A]">
                         {entry.score.toLocaleString("en-US")}
                       </span>
                     </div>
@@ -886,14 +886,14 @@ export function HostStage({
                 type="button"
                 disabled={busy}
                 onClick={() => void sendControl("next")}
-                className="h-14 px-8 rounded-xl bg-[#F4A928] text-[#12110f] font-display font-medium text-lg inline-flex items-center gap-2 cursor-pointer"
+                className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] h-14 px-8 rounded-xl font-display font-bold tracking-wide text-lg inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>
                   {state.currentQIdx + 1 >= state.totalQuestions
                     ? "Reveal the podium"
                     : "Next question"}
                 </span>
-                <ArrowRight className="w-5 h-5" strokeWidth={1.5} />
+                <ArrowRight className="w-5 h-5" strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -903,11 +903,12 @@ export function HostStage({
         {state.status === "finished" ? (
           <div className="flex-1 flex flex-col items-center justify-between gap-8 py-4 animate-fade-up">
             <div className="text-center space-y-2">
-              <span className="font-mono text-xs text-[#8a847a]">
-                Final results · {state.quizTitle}
+              <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#F4A928]">
+                Final results // {state.quizTitle}
               </span>
-              <h1 className="font-poster font-extrabold uppercase leading-[0.85] text-7xl sm:text-[120px] text-[#efe9de] pt-2">
-                The podium<span className="text-[#F4A928]">.</span>
+              <h1 className="font-poster font-extrabold uppercase leading-[0.85] text-6xl sm:text-[108px] text-[#efe9de] pt-2">
+                <span className="wordmark-letter">The podium</span>
+                <span className="text-[#F4A928] drop-shadow-[0_0_24px_rgba(244,169,40,0.8)]">.</span>
               </h1>
             </div>
 
@@ -922,16 +923,16 @@ export function HostStage({
                   {podium[1] ? (
                     <>
                       <PlayerAvatar avatar={podium[1].avatar} size="lg" className="mb-2" />
-                      <p className="font-display font-medium text-lg sm:text-xl text-[#efe9de] text-center truncate max-w-full mb-1">
+                      <p className="font-display font-bold text-lg sm:text-xl text-[#efe9de] text-center truncate max-w-full mb-1">
                         {podium[1].nickname}
                       </p>
-                      <p className="text-sm text-[#aaa398] mb-3 tabular-nums">
+                      <p className="font-mono-tech text-sm text-[#cbd5e1] mb-3 tabular-nums">
                         {podium[1].score.toLocaleString()} pts
                       </p>
                     </>
                   ) : null}
-                  <div className="w-full h-40 rounded-t-2xl bg-[#262421] border border-[#efe9de]/8 flex flex-col items-center justify-center">
-                    <span className="font-poster font-extrabold text-7xl text-[#aaa398]">
+                  <div className="w-full h-40 rounded-t-2xl podium-silver hud-corners border border-[#cbd5e1]/30 flex flex-col items-center justify-center">
+                    <span className="font-tech font-extrabold text-6xl text-[#cbd5e1]">
                       2
                     </span>
                   </div>
@@ -941,20 +942,20 @@ export function HostStage({
                 <div className="flex flex-col items-center animate-fade-up">
                   {podium[0] ? (
                     <>
-                      <div className="w-10 h-10 rounded-xl bg-[#F4A928]/15 border border-[#efe9de]/10 flex items-center justify-center mb-1.5">
-                        <Crown className="w-5 h-5 text-[#F4A928]" strokeWidth={1.5} />
+                      <div className="clip-chamfer w-11 h-11 bg-[#F4A928]/20 border border-[#F4A928]/60 flex items-center justify-center mb-2 shadow-[0_0_24px_-4px_rgba(244,169,40,0.75)]">
+                        <Crown className="w-5 h-5 text-[#FFD37A]" strokeWidth={1.75} />
                       </div>
-                      <PlayerAvatar avatar={podium[0].avatar} size="xl" className="mb-2" />
-                      <p className="font-display font-medium text-2xl sm:text-3xl text-[#F4A928] text-center truncate max-w-full mb-1">
+                      <PlayerAvatar avatar={podium[0].avatar} size="xl" className="mb-2 ring-2 ring-[#F4A928]/60" />
+                      <p className="font-display font-bold text-2xl sm:text-3xl text-[#FFD37A] text-center truncate max-w-full mb-1">
                         {podium[0].nickname}
                       </p>
-                      <p className="text-base font-medium text-[#efe9de] mb-3 tabular-nums">
+                      <p className="font-mono-tech text-base font-bold text-[#efe9de] mb-3 tabular-nums">
                         {podium[0].score.toLocaleString()} pts
                       </p>
                     </>
                   ) : null}
-                  <div className="w-full h-56 rounded-t-2xl bg-[#262421] border-2 border-[#F4A928] flex flex-col items-center justify-center">
-                    <span className="font-poster font-extrabold text-8xl sm:text-9xl text-[#F4A928]">
+                  <div className="w-full h-56 rounded-t-2xl podium-gold hud-corners border-2 border-[#F4A928] flex flex-col items-center justify-center">
+                    <span className="font-tech font-extrabold text-7xl sm:text-8xl text-gold-shimmer">
                       1
                     </span>
                   </div>
@@ -965,16 +966,16 @@ export function HostStage({
                   {podium[2] ? (
                     <>
                       <PlayerAvatar avatar={podium[2].avatar} size="lg" className="mb-2" />
-                      <p className="font-display font-medium text-lg sm:text-xl text-[#efe9de] text-center truncate max-w-full mb-1">
+                      <p className="font-display font-bold text-lg sm:text-xl text-[#efe9de] text-center truncate max-w-full mb-1">
                         {podium[2].nickname}
                       </p>
-                      <p className="text-sm text-[#aaa398] mb-3 tabular-nums">
+                      <p className="font-mono-tech text-sm text-[#f5b076] mb-3 tabular-nums">
                         {podium[2].score.toLocaleString()} pts
                       </p>
                     </>
                   ) : null}
-                  <div className="w-full h-28 rounded-t-2xl bg-[#262421] border border-[#efe9de]/8 flex flex-col items-center justify-center">
-                    <span className="font-poster font-extrabold text-6xl text-[#aaa398]">
+                  <div className="w-full h-28 rounded-t-2xl podium-bronze hud-corners border border-[#d97706]/35 flex flex-col items-center justify-center">
+                    <span className="font-tech font-extrabold text-5xl text-[#f5b076]">
                       3
                     </span>
                   </div>
@@ -994,18 +995,18 @@ export function HostStage({
 
             {/* Rest of Top 10 */}
             {state.leaderboard.length > 3 ? (
-              <div className="w-full max-w-3xl rounded-2xl surface-glass border border-[#efe9de]/8 p-5 space-y-2">
+              <div className="w-full max-w-3xl rounded-2xl surface-glass hud-corners border border-[#F4A928]/25 p-5 space-y-2">
                 {state.leaderboard.slice(3, 10).map((entry) => (
                   <div
                     key={entry.playerId}
                     className="flex items-center justify-between text-sm py-2 px-3 rounded-xl hover:bg-[#1c1a18] transition-colors"
                   >
                     <span className="text-[#efe9de] font-medium inline-flex items-center gap-2">
-                      <strong className="text-[#F4A928] tabular-nums">#{entry.rank}</strong>
+                      <strong className="font-tech text-[#F4A928] tabular-nums">#{entry.rank}</strong>
                       <PlayerAvatar avatar={entry.avatar} size="xs" />
                       <span>{entry.nickname}</span>
                     </span>
-                    <span className="font-display font-medium text-[#efe9de] tabular-nums">
+                    <span className="font-tech font-bold text-[#efe9de] tabular-nums">
                       {entry.score.toLocaleString()}
                     </span>
                   </div>
@@ -1017,17 +1018,17 @@ export function HostStage({
               <button
                 type="button"
                 onClick={exportResultsCsv}
-                className="h-12 px-5 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 hover:border-[#F4A928] text-[#efe9de] font-display font-medium text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="tactile-pad h-12 px-5 rounded-xl bg-[#181512] border border-[#F4A928]/35 border-b-[#6B4B16] hover:border-[#F4A928] text-[#efe9de] font-display font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4 text-[#F4A928]" strokeWidth={1.5} />
                 <span>Download results (.csv)</span>
               </button>
               <Link
                 href="/"
-                className="h-12 px-6 rounded-xl bg-[#F4A928] hover:bg-[#f7b747] text-[#12110f] font-display font-medium text-sm inline-flex items-center gap-2"
+                className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] h-12 px-6 rounded-xl font-display font-bold text-sm inline-flex items-center gap-2"
               >
                 <span>Back to home</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
               </Link>
             </div>
           </div>
