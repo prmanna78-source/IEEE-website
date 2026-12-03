@@ -1,10 +1,103 @@
-// The hall behind every screen: cyber circuit matrix, warm volumetric amber
-// stage spotlight, subtle corner viewfinder ticks, film grain, and molten horizon trace.
-export function StageBackdrop({ compact = false }: { compact?: boolean }) {
+"use client";
+
+import FluxLines from "./FluxLines";
+import type { FluxLinesProps } from "./FluxLines";
+
+type FluxPreset = "hero" | "stage" | "subtle";
+
+const FLUX_PRESETS: Record<FluxPreset, Partial<FluxLinesProps>> = {
+  hero: {
+    colors: ["#fff4d6", "#eab308", "#f4a928", "#ff981f"],
+    speed: 0.42,
+    scale: 1.55,
+    turbulence: 1,
+    fluidity: 0.12,
+    rimWidth: 0.2,
+    sharpness: 2.5,
+    shimmer: 1.4,
+    glow: 1.85,
+    lineWidth: 1,
+    flowDirection: "down",
+    opacity: 0.44,
+    mouseInteraction: true,
+    mouseStrength: 1,
+    mouseRadius: 0.35,
+    mouseDampening: 0.15,
+    clickSwirl: true,
+    dpr: 1.5,
+  },
+  stage: {
+    colors: ["#ffffff", "#eab308", "#f4a928"],
+    speed: 0.32,
+    scale: 1.7,
+    turbulence: 0.95,
+    fluidity: 0.12,
+    rimWidth: 0.2,
+    sharpness: 2.6,
+    shimmer: 1.45,
+    glow: 1.6,
+    lineWidth: 0.9,
+    flowDirection: "down",
+    opacity: 0.34,
+    mouseInteraction: true,
+    mouseStrength: 0.9,
+    mouseRadius: 0.35,
+    mouseDampening: 0.15,
+    clickSwirl: true,
+    dpr: 1.5,
+  },
+  subtle: {
+    colors: ["#fff4d6", "#eab308", "#f4a928"],
+    speed: 0.28,
+    scale: 1.8,
+    turbulence: 0.9,
+    fluidity: 0.12,
+    rimWidth: 0.2,
+    sharpness: 2.6,
+    shimmer: 1.5,
+    glow: 1.45,
+    lineWidth: 0.9,
+    flowDirection: "down",
+    opacity: 0.28,
+    mouseInteraction: true,
+    mouseStrength: 0.8,
+    mouseRadius: 0.35,
+    mouseDampening: 0.15,
+    clickSwirl: true,
+    dpr: 1.25,
+  },
+};
+
+// The hall behind every screen: cyber circuit matrix, volumetric stage light,
+// interactive WebGL2 FluxLines backdrop where atmosphere matters, and dark vignette.
+export function StageBackdrop({
+  compact = false,
+  flux = false,
+}: {
+  compact?: boolean;
+  flux?: FluxPreset | false;
+}) {
+  const fluxProps = flux ? FLUX_PRESETS[flux] : null;
+
   return (
     <div aria-hidden className={`hall-backdrop ${compact ? "hall-backdrop--compact" : ""}`}>
       <span className="hall-light" />
-      <span className="bg-stage-grid opacity-80" />
+      <span className="bg-stage-grid opacity-75" />
+
+      {fluxProps ? (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            maskImage:
+              "radial-gradient(ellipse 92% 86% at 54% 42%, #000 32%, transparent 98%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 92% 86% at 54% 42%, #000 32%, transparent 98%)",
+          }}
+        >
+          <FluxLines {...fluxProps} transparent mixBlendMode="screen" />
+        </div>
+      ) : null}
+
       <span className="hall-grain" />
       <span className="hall-vignette" />
 
@@ -21,8 +114,8 @@ export function StageBackdrop({ compact = false }: { compact?: boolean }) {
         </div>
       ) : null}
 
-      {/* Luminous horizon light-wave curves along auditorium floor */}
-      {!compact ? (
+      {/* Fallback static ribbon floor curves when FluxLines is not active */}
+      {!compact && !fluxProps ? (
         <div className="absolute inset-x-0 bottom-0 h-44 sm:h-56 overflow-hidden opacity-45">
           <svg
             viewBox="0 0 1440 280"

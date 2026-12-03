@@ -20,7 +20,7 @@ export function StudioAccessGate({
   if (!hostEmail) {
     return (
       <div className="min-h-screen flex flex-col justify-between bg-[#0f0e0d] px-4 sm:px-5 py-8 relative isolate overflow-hidden">
-        <StageBackdrop compact />
+        <StageBackdrop compact flux="subtle" />
 
         <div className="relative z-10 page-wrap flex items-center justify-between">
           <BrandMark compact />

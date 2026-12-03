@@ -196,7 +196,7 @@ export function HomePortal({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0c0b0a] relative isolate">
-      <StageBackdrop />
+      <StageBackdrop flux="hero" />
       <header className="sticky top-0 z-30 border-b border-[#F4A928]/18 bg-[#0c0b0a]/82 backdrop-blur-xl">
         <div className="page-wrap h-16 flex items-center justify-between gap-4">
           <BrandMark />

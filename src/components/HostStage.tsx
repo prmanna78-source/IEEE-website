@@ -314,27 +314,27 @@ export function HostStage({
 
   if (secretChecked && !canControl) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center gap-6 relative bg-[#0f0e0d] overflow-hidden">
-        <StageBackdrop compact />
+      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center gap-6 relative isolate bg-[#0f0e0d] overflow-hidden">
+        <StageBackdrop compact flux="subtle" />
         <BrandMark />
-        <div className="relative z-10 max-w-md rounded-2xl glass-amber-card border border-[#efe9de]/10 p-8 space-y-4">
-          <h1 className="font-display text-2xl font-medium text-[#efe9de]">
+        <div className="relative z-10 max-w-md rounded-2xl glass-amber-card hud-corners border border-[#F4A928]/35 p-8 space-y-4">
+          <h1 className="font-display text-2xl font-bold text-[#efe9de]">
             Organiser sign-in needed
           </h1>
-          <p className="text-sm text-[#aaa398] leading-relaxed">
+          <p className="text-sm text-[#b8b0a3] leading-relaxed">
             Sign in with an authorised IEEE CS GITAM email on the home page to run room{" "}
             <span className="text-[#F4A928] font-medium">{pin}</span>. Players join from their phones.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href={`/play/${pin}`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl btn-amber-pill text-[#12110f] font-display font-medium text-sm"
+              className="btn-shimmer inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl btn-amber-pill text-[#12110f] font-display font-bold text-sm"
             >
               Join as player
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1c1a18] border border-[#efe9de]/8 text-[#efe9de] font-display font-medium text-sm"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1c1a18] border border-[#efe9de]/10 text-[#efe9de] font-display font-medium text-sm"
             >
               Back to home
             </Link>
@@ -346,7 +346,7 @@ export function HostStage({
 
   if (!state) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-5 relative bg-[#0f0e0d] overflow-hidden">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-5 relative isolate bg-[#0f0e0d] overflow-hidden">
         <StageBackdrop compact />
         <BrandMark />
         <div className="relative z-10 flex items-center gap-3 px-5 py-3 rounded-lg glass-amber-card border border-[#efe9de]/10 text-sm text-[#efe9de]">
@@ -362,8 +362,8 @@ export function HostStage({
   const formattedPin = `${state.pin.slice(0, 3)} ${state.pin.slice(3)}`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0f0e0d] text-[#efe9de] relative isolate overflow-hidden">
-      <StageBackdrop />
+    <div className="min-h-screen flex flex-col bg-[#0c0b0a] text-[#efe9de] relative isolate overflow-hidden">
+      <StageBackdrop flux="stage" />
 
       {/* Auditorium Broadcast Control Bar */}
       <header className="relative z-20 border-b border-[#efe9de]/10 bg-[#0f0e0d]/80 px-4 sm:px-8 h-18 flex items-center justify-between gap-4">

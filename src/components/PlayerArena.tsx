@@ -327,7 +327,7 @@ export function PlayerArena({ pin }: { pin: string }) {
   if (!playerId || !state) {
     return (
       <div className="min-h-dvh flex flex-col justify-between bg-[#0f0e0d] px-4 sm:px-5 py-6 sm:py-8 relative isolate overflow-hidden">
-        <StageBackdrop compact />
+        <StageBackdrop compact flux="subtle" />
 
         <div className="relative z-10 max-w-md w-full mx-auto flex justify-center">
           <BrandMark compact />
