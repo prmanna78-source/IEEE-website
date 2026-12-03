@@ -59,7 +59,7 @@ export function StudioAccessGate({
         </div>
 
         <footer className="relative z-10 text-center font-mono text-xs text-[#837d73]">
-          REIGNITE · IEEE Computer Society GITAM
+          REIGNITE · IEEE Computer Society × GITAM School of CSE
         </footer>
       </div>
     );

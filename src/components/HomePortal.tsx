@@ -686,10 +686,52 @@ export function HomePortal({
 
       </main>
 
-      <footer className="border-t border-white/8 bg-[#090807]/70">
-        <div className="page-wrap py-6 flex flex-col sm:flex-row gap-2 justify-between font-mono text-xs text-[#837d73]">
-          <span>REIGNITE · live quiz</span>
-          <span>Beyond the classroom. Into the future</span>
+      <footer className="border-t border-white/8 bg-[#090807]/80 backdrop-blur-sm">
+        <div className="page-wrap py-7 flex flex-col md:flex-row md:items-center gap-5 justify-between">
+          <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="h-9 w-9 rounded-full bg-[#161411] border border-white/15 p-1 inline-flex items-center justify-center shrink-0">
+                <img
+                  src="/brand/ieee-cs-logo.png"
+                  alt="IEEE Computer Society"
+                  className="w-full h-full object-contain"
+                />
+              </span>
+              <span className="leading-tight">
+                <span className="block font-display text-xs font-bold tracking-wider uppercase text-[#f3eee4]">
+                  IEEE Computer Society
+                </span>
+                <span className="block font-mono text-[10px] text-[#837d73] mt-0.5">
+                  Student Chapter · GITAM
+                </span>
+              </span>
+            </div>
+
+            <span className="hidden sm:inline-block h-7 w-px bg-white/12" aria-hidden />
+
+            <div className="inline-flex items-center gap-2.5">
+              <span className="h-9 w-9 rounded-full bg-[#063832] border border-[#1c7c70]/55 p-1 inline-flex items-center justify-center shrink-0 shadow-[0_0_18px_-6px_rgba(0,107,97,0.75)]">
+                <img
+                  src="/brand/gitam-cse-crest.png"
+                  alt="GITAM School of Computer Science and Engineering"
+                  className="w-full h-full object-contain"
+                />
+              </span>
+              <span className="leading-tight">
+                <span className="block font-display text-xs font-bold tracking-[0.14em] uppercase text-[#f0e6cb]">
+                  GITAM
+                </span>
+                <span className="block text-[10px] tracking-[0.05em] uppercase text-[#9b9387] mt-0.5">
+                  School of Computer Science &amp; Engineering
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 font-mono text-xs text-[#837d73]">
+            <span className="text-[#b4ada1]">REIGNITE · live quiz</span>
+            <span>Beyond the classroom. Into the future</span>
+          </div>
         </div>
       </footer>
 
