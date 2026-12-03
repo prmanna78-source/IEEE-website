@@ -177,7 +177,7 @@ export function HostStage({
         if (d.state) applyNewState(d.state);
         else if (d.error) setError(d.error);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       closed = true;
@@ -398,11 +398,10 @@ export function HostStage({
           <button
             type="button"
             onClick={() => void sendControl("toggleMascot")}
-            className={`px-4 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
-              state.showMascot
-                ? "bg-[#F4A928]/18 border-[#F4A928] text-[#F4A928]"
-                : "bg-[#1c1a18] border-[#efe9de]/8 text-[#aaa398] hover:text-[#efe9de]"
-            }`}
+            className={`px-4 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${state.showMascot
+              ? "bg-[#F4A928]/18 border-[#F4A928] text-[#F4A928]"
+              : "bg-[#1c1a18] border-[#efe9de]/8 text-[#aaa398] hover:text-[#efe9de]"
+              }`}
             title="Toggle post-reveal mascot visibility"
           >
             {state.showMascot ? "Fox on" : "Fox off"}
@@ -411,11 +410,10 @@ export function HostStage({
           <button
             type="button"
             onClick={() => void sendControl("toggleLock")}
-            className={`p-2 rounded-xl border transition-colors cursor-pointer ${
-              state.locked
-                ? "bg-[#E5534B]/18 border-[#E5534B] text-[#F07870]"
-                : "bg-[#1c1a18] border-[#efe9de]/8 text-[#aaa398] hover:text-[#efe9de]"
-            }`}
+            className={`p-2 rounded-xl border transition-colors cursor-pointer ${state.locked
+              ? "bg-[#E5534B]/18 border-[#E5534B] text-[#F07870]"
+              : "bg-[#1c1a18] border-[#efe9de]/8 text-[#aaa398] hover:text-[#efe9de]"
+              }`}
             title={state.locked ? "Unlock room" : "Lock room"}
           >
             {state.locked ? <Lock className="w-4 h-4" strokeWidth={1.5} /> : <Unlock className="w-4 h-4" strokeWidth={1.5} />}
@@ -452,17 +450,13 @@ export function HostStage({
         {state.status === "lobby" ? (
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch animate-fade-up">
             {/* Left Bezel: QR Beacon & PIN */}
-            <div className="lg:col-span-5 rounded-2xl surface-gold-card hud-corners border border-[#F4A928]/30 p-8 text-center flex flex-col justify-center gap-8">
+            <div className="lg:col-span-5 rounded-2xl surface-gold-card border border-white/10 p-8 text-center flex flex-col justify-center gap-8">
               <div>
-                <p className="font-mono-tech text-xs sm:text-sm uppercase tracking-[0.12em] text-[#F3D49B]">
+                <p className="text-sm text-[#b4ada1]">
                   Scan to join, or enter the PIN at the REIGNITE site
                 </p>
 
-                <div className="mt-5 relative inline-block p-4 rounded-2xl bg-[#F5F1E8] shadow-[0_20px_48px_-14px_rgba(244,169,40,0.45)]">
-                  <span className="absolute -top-1.5 -left-1.5 w-4 h-4 border-t-2 border-l-2 border-[#F4A928] rounded-tl" />
-                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 border-t-2 border-r-2 border-[#F4A928] rounded-tr" />
-                  <span className="absolute -bottom-1.5 -left-1.5 w-4 h-4 border-b-2 border-l-2 border-[#F4A928] rounded-bl" />
-                  <span className="absolute -bottom-1.5 -right-1.5 w-4 h-4 border-b-2 border-r-2 border-[#F4A928] rounded-br" />
+                <div className="mt-5 relative inline-block p-4 rounded-2xl bg-[#F5F1E8] shadow-[0_20px_48px_-14px_rgba(244,169,40,0.4)]">
                   {qrDataUrl ? (
                     <img
                       src={qrDataUrl}
@@ -617,51 +611,71 @@ export function HostStage({
         {/* ================= STAGE 2 & 3: QUESTION + REVEAL ================= */}
         {(state.status === "question" || state.status === "reveal") && q ? (
           <div className="flex-1 flex flex-col justify-between gap-5 animate-fade-up">
-            {/* Top Status HUD */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="px-4 py-1.5 rounded-xl bg-[#161310] border border-[#F4A928]/25 font-display font-bold text-sm text-[#F4A928]">
-                  Question <span className="font-tech">{q.orderIndex + 1}/{q.totalQuestions}</span>
-                </span>
-                {q.doublePoints ? (
-                  <span className="px-4 py-1.5 rounded-xl bg-[#F4A928]/18 border border-[#F4A928] font-mono-tech text-xs font-bold uppercase tracking-wider text-[#F4A928] inline-flex items-center gap-1.5 shadow-[0_0_20px_-6px_rgba(244,169,40,0.6)]">
-                    <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    Double points
-                  </span>
-                ) : null}
+            {/* Top Status HUD + Segmented Round Stepper */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-1.5" aria-label={`Round ${q.orderIndex + 1} of ${q.totalQuestions}`}>
+                {Array.from({ length: Math.min(q.totalQuestions, 24) }).map((_, seg) => {
+                  const done = seg < q.orderIndex;
+                  const active = seg === q.orderIndex;
+                  return (
+                    <span
+                      key={seg}
+                      className={`h-1.5 flex-1 rounded-full transition-all ${
+                        active
+                          ? "bg-[#FFD37A] shadow-[0_0_10px_rgba(244,169,40,0.85)]"
+                          : done
+                          ? "bg-[#F4A928]/65"
+                          : "bg-white/10"
+                      }`}
+                    />
+                  );
+                })}
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="px-4 py-2 rounded-xl bg-[#161310] border border-[#F4A928]/25 text-sm flex items-center gap-2">
-                  <span className="font-tech font-bold text-[#efe9de] tabular-nums">
-                    {state.answeredCount} / {state.playerCount}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="px-4 py-1.5 rounded-xl bg-[#161310] border border-white/10 font-display font-bold text-sm text-[#F4A928]">
+                    Round <span className="font-tech">{q.orderIndex + 1}/{q.totalQuestions}</span>
                   </span>
-                  <span className="font-mono-tech text-[#aaa398] text-[11px] uppercase tracking-wider">
-                    answered
-                  </span>
+                  {q.doublePoints ? (
+                    <span className="px-4 py-1.5 rounded-xl bg-[#F4A928]/18 border border-[#F4A928] font-mono text-xs font-bold uppercase tracking-wider text-[#F4A928] inline-flex items-center gap-1.5 shadow-[0_0_20px_-6px_rgba(244,169,40,0.6)]">
+                      <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      Double points
+                    </span>
+                  ) : null}
                 </div>
 
-                {state.status === "question" ? (
-                  <div
-                    className={`score-cell w-20 h-16 rounded-lg flex items-center justify-center text-3xl transition-colors ${
-                      secondsLeft <= 5
-                        ? "text-[#e5484d] border-[#e5484d]/60"
-                        : "text-[#FFD37A] border-[#F4A928]/50"
-                    }`}
-                  >
-                    {secondsLeft}
+                <div className="flex items-center gap-4">
+                  <div className="px-4 py-2 rounded-xl bg-[#161310] border border-white/10 text-sm flex items-center gap-2">
+                    <span className="font-tech font-bold text-[#efe9de] tabular-nums">
+                      {state.answeredCount} / {state.playerCount}
+                    </span>
+                    <span className="font-mono text-[#aaa398] text-xs">
+                      answered
+                    </span>
                   </div>
-                ) : null}
+
+                  {state.status === "question" ? (
+                    <div
+                      className={`score-cell w-20 h-16 rounded-lg flex items-center justify-center text-3xl transition-colors ${
+                        secondsLeft <= 5
+                          ? "text-[#e5484d] border-[#e5484d]/60"
+                          : "text-[#FFD37A] border-white/15"
+                      }`}
+                    >
+                      {secondsLeft}
+                    </div>
+                  ) : null}
+                </div>
               </div>
             </div>
 
             {/* Animated Timer Progress Rail */}
             {state.status === "question" ? (
-              <div className="w-full h-2.5 rounded-full bg-[#161310] border border-[#F4A928]/20 overflow-hidden p-0.5">
+              <div className="w-full h-2.5 rounded-full bg-[#161310] border border-white/10 overflow-hidden p-0.5">
                 <div
-                  className={`h-full w-full origin-left transition-[transform,background-color] duration-300 rounded-full ${
-                    secondsLeft <= 5 ? "bg-[#e5484d]" : "bg-[#F4A928]"
-                  }`}
+                  className={`h-full w-full origin-left transition-[transform,background-color] duration-300 rounded-full ${secondsLeft <= 5 ? "bg-[#e5484d]" : "bg-[#F4A928]"
+                    }`}
                   style={{
                     transform: `scaleX(${Math.min(1, Math.max(0, secondsLeft / q.timeLimitSec))})`,
                   }}
@@ -670,7 +684,7 @@ export function HostStage({
             ) : null}
 
             {/* Monumental Question Stage Card */}
-            <div className="rounded-2xl surface-glass hud-corners border border-[#F4A928]/25 p-8 sm:p-10 text-center">
+            <div className="rounded-2xl surface-glass border border-white/10 p-8 sm:p-10 text-center">
               <h2 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-medium text-[#efe9de] leading-[1.18] tracking-tight">
                 {q.prompt}
               </h2>
@@ -694,9 +708,8 @@ export function HostStage({
                 ) : null}
 
                 <div
-                  className={`grid gap-4 items-end h-36 ${
-                    q.options.length === 2 ? "grid-cols-2 max-w-xl mx-auto" : "grid-cols-4"
-                  }`}
+                  className={`grid gap-4 items-end h-36 ${q.options.length === 2 ? "grid-cols-2 max-w-xl mx-auto" : "grid-cols-4"
+                    }`}
                 >
                   {q.options.map((_opt, idx) => {
                     const count = state.optionCounts?.[idx] ?? 0;
@@ -713,9 +726,8 @@ export function HostStage({
                         </span>
                         <div className="w-full max-w-[96px] bg-[#161513] rounded-t-xl h-24 flex items-end overflow-hidden border border-[#efe9de]/8 p-1">
                           <div
-                            className={`w-full h-full origin-bottom rounded-t-lg transition-[transform,opacity] duration-500 ${st.barBg} ${
-                              isRight ? "opacity-100" : "opacity-40"
-                            }`}
+                            className={`w-full h-full origin-bottom rounded-t-lg transition-[transform,opacity] duration-500 ${st.barBg} ${isRight ? "opacity-100" : "opacity-40"
+                              }`}
                             style={{ transform: `scaleY(${(count === 0 ? 5 : pct) / 100})` }}
                           />
                         </div>
@@ -744,13 +756,12 @@ export function HostStage({
                 return (
                   <div
                     key={idx}
-                    className={`rounded-2xl border-2 border-b-4 p-5 sm:p-6 flex items-center gap-4 transition-[opacity,background-color,border-color,box-shadow] duration-300 ${
-                      isRevealed
-                        ? isCorrect
-                          ? "bg-gradient-to-br from-[#13311C] to-[#0B1D11] border-[#34A853] border-b-[#1D6A32] shadow-[0_0_38px_-6px_rgba(52,168,83,0.5)]"
-                          : "bg-[#12110F] border-[#efe9de]/8 opacity-40"
-                        : `${st.bg} ${st.border} ${st.glow}`
-                    }`}
+                    className={`rounded-2xl border-2 border-b-4 p-5 sm:p-6 flex items-center gap-4 transition-[opacity,background-color,border-color,box-shadow] duration-300 ${isRevealed
+                      ? isCorrect
+                        ? "bg-gradient-to-br from-[#13311C] to-[#0B1D11] border-[#34A853] border-b-[#1D6A32] shadow-[0_0_38px_-6px_rgba(52,168,83,0.5)]"
+                        : "bg-[#12110F] border-[#efe9de]/8 opacity-40"
+                      : `${st.bg} ${st.border} ${st.glow}`
+                      }`}
                   >
                     <span
                       className={`w-12 h-12 rounded-xl shrink-0 font-display font-bold text-lg flex items-center justify-center ${st.badgeBg}`}
@@ -824,13 +835,12 @@ export function HostStage({
                   <div
                     key={entry.playerId}
                     style={{ animationDelay: `${idx * 45}ms` }}
-                    className={`animate-fade-up tech-scan-card relative isolate overflow-hidden rounded-2xl px-5 py-4 border flex items-center justify-between gap-4 transition ${
-                      entry.rank === 1
-                        ? "bg-gradient-to-r from-[#281D0F] via-[#1C160E] to-[#13110E] border-[#F4A928] shadow-[inset_3px_0_0_#F4A928,0_0_28px_-10px_rgba(244,169,40,0.55)]"
-                        : entry.rank <= 3
+                    className={`animate-fade-up tech-scan-card relative isolate overflow-hidden rounded-2xl px-5 py-4 border flex items-center justify-between gap-4 transition ${entry.rank === 1
+                      ? "bg-gradient-to-r from-[#281D0F] via-[#1C160E] to-[#13110E] border-[#F4A928] shadow-[inset_3px_0_0_#F4A928,0_0_28px_-10px_rgba(244,169,40,0.55)]"
+                      : entry.rank <= 3
                         ? "bg-[#191612] border-[#F4A928]/25"
                         : "bg-[#12110F] border-[#efe9de]/10"
-                    }`}
+                      }`}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 origin-left bg-gradient-to-r from-[#F4A928]/14 to-transparent transition-transform duration-700"
@@ -838,9 +848,8 @@ export function HostStage({
                     />
                     <div className="relative z-10 flex items-center gap-4 min-w-0">
                       <span
-                        className={`w-10 font-tech font-extrabold text-3xl leading-none text-center shrink-0 ${
-                          entry.rank === 1 ? "text-[#FFD37A]" : "text-[#8a847a]"
-                        }`}
+                        className={`w-10 font-tech font-extrabold text-3xl leading-none text-center shrink-0 ${entry.rank === 1 ? "text-[#FFD37A]" : "text-[#8a847a]"
+                          }`}
                       >
                         {entry.rank}
                       </span>
@@ -903,20 +912,18 @@ export function HostStage({
         {state.status === "finished" ? (
           <div className="flex-1 flex flex-col items-center justify-between gap-8 py-4 animate-fade-up">
             <div className="text-center space-y-2">
-              <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#F4A928]">
-                Final results // {state.quizTitle}
+              <span className="font-mono text-xs text-[#b4ada1]">
+                Final results · {state.quizTitle}
               </span>
               <h1 className="font-poster font-extrabold uppercase leading-[0.85] text-6xl sm:text-[108px] text-[#efe9de] pt-2">
-                <span className="wordmark-letter">The podium</span>
-                <span className="text-[#F4A928] drop-shadow-[0_0_24px_rgba(244,169,40,0.8)]">.</span>
+                The podium<span className="text-[#F4A928]">.</span>
               </h1>
             </div>
 
             <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
               <div
-                className={`${
-                  state.showMascot ? "md:col-span-9" : "md:col-span-12"
-                } grid grid-cols-3 gap-4 items-end`}
+                className={`${state.showMascot ? "md:col-span-9" : "md:col-span-12"
+                  } grid grid-cols-3 gap-4 items-end`}
               >
                 {/* 2nd Place */}
                 <div className="flex flex-col items-center animate-fade-up">
@@ -926,13 +933,13 @@ export function HostStage({
                       <p className="font-display font-bold text-lg sm:text-xl text-[#efe9de] text-center truncate max-w-full mb-1">
                         {podium[1].nickname}
                       </p>
-                      <p className="font-mono-tech text-sm text-[#cbd5e1] mb-3 tabular-nums">
+                      <p className="font-mono text-sm text-[#cbd5e1] mb-3 tabular-nums">
                         {podium[1].score.toLocaleString()} pts
                       </p>
                     </>
                   ) : null}
-                  <div className="w-full h-40 rounded-t-2xl podium-silver hud-corners border border-[#cbd5e1]/30 flex flex-col items-center justify-center">
-                    <span className="font-tech font-extrabold text-6xl text-[#cbd5e1]">
+                  <div className="w-full h-40 rounded-t-2xl podium-silver border border-[#cbd5e1]/25 flex flex-col items-center justify-center">
+                    <span className="font-burst font-extrabold text-5xl sm:text-6xl text-[#cbd5e1]">
                       2
                     </span>
                   </div>
@@ -945,17 +952,17 @@ export function HostStage({
                       <div className="clip-chamfer w-11 h-11 bg-[#F4A928]/20 border border-[#F4A928]/60 flex items-center justify-center mb-2 shadow-[0_0_24px_-4px_rgba(244,169,40,0.75)]">
                         <Crown className="w-5 h-5 text-[#FFD37A]" strokeWidth={1.75} />
                       </div>
-                      <PlayerAvatar avatar={podium[0].avatar} size="xl" className="mb-2 ring-2 ring-[#F4A928]/60" />
+                      <PlayerAvatar avatar={podium[0].avatar} size="xl" className="mb-2" />
                       <p className="font-display font-bold text-2xl sm:text-3xl text-[#FFD37A] text-center truncate max-w-full mb-1">
                         {podium[0].nickname}
                       </p>
-                      <p className="font-mono-tech text-base font-bold text-[#efe9de] mb-3 tabular-nums">
+                      <p className="font-mono text-base font-bold text-[#efe9de] mb-3 tabular-nums">
                         {podium[0].score.toLocaleString()} pts
                       </p>
                     </>
                   ) : null}
-                  <div className="w-full h-56 rounded-t-2xl podium-gold hud-corners border-2 border-[#F4A928] flex flex-col items-center justify-center">
-                    <span className="font-tech font-extrabold text-7xl sm:text-8xl text-gold-shimmer">
+                  <div className="w-full h-56 rounded-t-2xl podium-gold border-2 border-[#F4A928] flex flex-col items-center justify-center">
+                    <span className="font-burst font-extrabold text-6xl sm:text-8xl text-gold-shimmer">
                       1
                     </span>
                   </div>
@@ -969,13 +976,13 @@ export function HostStage({
                       <p className="font-display font-bold text-lg sm:text-xl text-[#efe9de] text-center truncate max-w-full mb-1">
                         {podium[2].nickname}
                       </p>
-                      <p className="font-mono-tech text-sm text-[#f5b076] mb-3 tabular-nums">
+                      <p className="font-mono text-sm text-[#f5b076] mb-3 tabular-nums">
                         {podium[2].score.toLocaleString()} pts
                       </p>
                     </>
                   ) : null}
-                  <div className="w-full h-28 rounded-t-2xl podium-bronze hud-corners border border-[#d97706]/35 flex flex-col items-center justify-center">
-                    <span className="font-tech font-extrabold text-5xl text-[#f5b076]">
+                  <div className="w-full h-28 rounded-t-2xl podium-bronze border border-[#d97706]/30 flex flex-col items-center justify-center">
+                    <span className="font-burst font-extrabold text-4xl sm:text-5xl text-[#f5b076]">
                       3
                     </span>
                   </div>

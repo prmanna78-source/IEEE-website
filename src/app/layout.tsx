@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
 import {
-  Chakra_Petch,
-  Orbitron,
+  Oxanium,
+  Unbounded,
   Tektur,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
 
-const chakraPetch = Chakra_Petch({
+const oxanium = Oxanium({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-chakra",
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-oxanium",
 });
 
-const orbitron = Orbitron({
+const unbounded = Unbounded({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-  variable: "--font-orbitron",
+  variable: "--font-unbounded",
 });
 
 const tektur = Tektur({
@@ -52,9 +52,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${chakraPetch.variable} ${orbitron.variable} ${tektur.variable} ${plusJakarta.variable} ${mono.variable} dark`}
+      className={`${oxanium.variable} ${unbounded.variable} ${tektur.variable} ${plusJakarta.variable} ${mono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#0c0b0a] text-[#efe9de] selection:bg-[#F4A928] selection:text-[#12110f]">
+      <body className="min-h-screen bg-[#0b0a09] text-[#f3eee4] selection:bg-[#F4A928] selection:text-[#11100e]">
         {children}
       </body>
     </html>

@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 /*
-  REIGNITE: cyber-luxury auditorium stage. Deep obsidian glass, champagne amber
-  telemetry accents, Tektur poster wordmark, Orbitron HUD digits, Chakra Petch UI.
+  REIGNITE: modern tournament game client UI.
+  Matte forged carbon panels, directional top specular rim, electric tournament amber,
+  Oxanium HUD typography, Unbounded burst ranks, Tektur tournament masthead.
 */
 :root {
   --hall-deep: #070606;
-  --hall: #0c0b0a;
-  --card: #161411;
-  --raised: #201c17;
-  --line: rgba(244, 169, 40, 0.14);
-  --line-muted: rgba(239, 233, 222, 0.09);
-  --text: #efe9de;
-  --text-2: #b8b0a3;
-  --text-3: #8c857a;
+  --hall: #0b0a09;
+  --card: #131210;
+  --raised: #1b1916;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-amber: rgba(244, 169, 40, 0.24);
+  --text: #f3eee4;
+  --text-2: #b4ada1;
+  --text-3: #837d73;
   --amber: #f4a928;
-  --amber-hover: #ffc14d;
+  --amber-hover: #ffc352;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+
   html,
   body {
     background-color: var(--hall);
@@ -35,17 +37,22 @@
   h3,
   h4,
   .font-display {
-    font-family: var(--font-chakra), system-ui, sans-serif;
+    font-family: var(--font-oxanium), system-ui, sans-serif;
     letter-spacing: -0.015em;
   }
 
   .font-poster {
-    font-family: var(--font-tektur), var(--font-chakra), sans-serif;
+    font-family: var(--font-tektur), var(--font-oxanium), sans-serif;
     font-variant-numeric: tabular-nums;
   }
 
   .font-tech {
-    font-family: var(--font-orbitron), var(--font-chakra), system-ui, sans-serif;
+    font-family: var(--font-oxanium), system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-burst {
+    font-family: var(--font-unbounded), var(--font-oxanium), sans-serif;
     font-variant-numeric: tabular-nums;
   }
 
@@ -62,159 +69,117 @@
   }
 }
 
-/* Precision cyber circuit matrix background */
+/* Kept clean so subtle dot texture stays understated behind FluxLines */
 .bg-stage-grid {
-  background-image:
-    linear-gradient(to right, rgba(244, 169, 40, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 169, 40, 0.045) 1px, transparent 1px),
-    radial-gradient(rgba(255, 200, 110, 0.2) 1px, transparent 1px);
-  background-size: 44px 44px, 44px 44px, 44px 44px;
-  background-position: 0 0, 0 0, 22px 22px;
-  mask-image: radial-gradient(ellipse 90% 80% at 50% 25%, #000 35%, transparent 100%);
+  background-image: radial-gradient(rgba(255, 232, 195, 0.09) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 28%, #000 20%, transparent 95%);
 }
 
-/* Specular obsidian glass surfaces with amber depth glow */
+/* Clean matte forged-carbon glass panels with subtle specular top edge */
 .surface-glass {
-  background: linear-gradient(
-    160deg,
-    rgba(25, 21, 16, 0.88) 0%,
-    rgba(13, 12, 10, 0.95) 60%,
-    rgba(19, 15, 11, 0.93) 100%
-  );
-  backdrop-filter: blur(20px);
+  background: linear-gradient(175deg, rgba(24, 22, 19, 0.9) 0%, rgba(14, 13, 12, 0.95) 100%);
+  backdrop-filter: blur(18px);
   box-shadow:
-    0 24px 60px -22px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(255, 226, 175, 0.14),
-    inset 1px 0 0 rgba(244, 169, 40, 0.05);
+    0 20px 50px -24px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .surface-gold-card,
 .glass-amber-card {
-  background: linear-gradient(
-    152deg,
-    rgba(29, 22, 14, 0.88) 0%,
-    rgba(12, 11, 10, 0.95) 58%,
-    rgba(22, 16, 10, 0.92) 100%
-  );
-  backdrop-filter: blur(22px);
+  background: linear-gradient(168deg, rgba(26, 22, 17, 0.92) 0%, rgba(13, 12, 11, 0.96) 100%);
+  backdrop-filter: blur(20px);
   box-shadow:
-    0 26px 64px -20px rgba(0, 0, 0, 0.94),
-    0 0 46px -22px rgba(244, 169, 40, 0.28),
-    inset 0 1px 0 rgba(255, 226, 175, 0.18),
-    inset 1px 0 0 rgba(244, 169, 40, 0.06);
+    0 24px 60px -22px rgba(0, 0, 0, 0.94),
+    0 0 42px -28px rgba(244, 169, 40, 0.25),
+    inset 0 1px 0 rgba(255, 232, 194, 0.12);
 }
 
-/* Precision cyber HUD corner bracket reticle overlay */
-.hud-corners {
+/* Subtle compatibility no-op classes */
+.hud-corners,
+.hud-scanlines {
   position: relative;
 }
 
-.hud-corners::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    linear-gradient(90deg, rgba(244, 169, 40, 0.72) 14px, transparent 14px) top left / 100% 1.5px no-repeat,
-    linear-gradient(180deg, rgba(244, 169, 40, 0.72) 14px, transparent 14px) top left / 1.5px 100% no-repeat,
-    linear-gradient(-90deg, rgba(244, 169, 40, 0.72) 14px, transparent 14px) bottom right / 100% 1.5px no-repeat,
-    linear-gradient(0deg, rgba(244, 169, 40, 0.72) 14px, transparent 14px) bottom right / 1.5px 100% no-repeat;
-  pointer-events: none;
-  opacity: 0.65;
-  z-index: 2;
-}
-
-/* Subtle futuristic hologram scanline glaze for game panels */
-.hud-scanlines {
-  background-image: repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.015) 0px,
-    rgba(255, 255, 255, 0.015) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
-/* Chamfered sci-fi game tag & pedestal clip */
+/* Sharp clipped championship badge / accent pill */
 .clip-chamfer {
   clip-path: polygon(
-    10px 0%,
+    8px 0%,
     100% 0%,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
     0% 100%,
-    0% 10px
+    0% 8px
   );
 }
 
-/* Tactile arcade/esports keycap button press feel */
+/* Tactile arcade/esports keycap button */
 .tactile-pad {
   border-bottom-width: 4px;
   transition:
-    transform 120ms var(--ease),
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    background 180ms ease;
+    transform 110ms var(--ease),
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
 }
 
 .tactile-pad:active:not(:disabled) {
   transform: translateY(2px);
 }
 
-/* 3D Metallic Esports Podium Towers */
+/* 3D Metallic Championship Podium Towers */
 .podium-gold {
-  background: linear-gradient(180deg, rgba(244, 169, 40, 0.24) 0%, rgba(36, 25, 11, 0.92) 45%, rgba(15, 12, 9, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(244, 169, 40, 0.22) 0%, rgba(28, 21, 12, 0.94) 48%, rgba(14, 12, 10, 0.98) 100%);
   box-shadow:
-    0 -12px 44px -14px rgba(244, 169, 40, 0.55),
-    inset 0 1px 0 rgba(255, 232, 180, 0.45);
+    0 -14px 42px -18px rgba(244, 169, 40, 0.5),
+    inset 0 1px 0 rgba(255, 236, 195, 0.45);
 }
 
 .podium-silver {
-  background: linear-gradient(180deg, rgba(203, 213, 225, 0.16) 0%, rgba(32, 31, 30, 0.92) 45%, rgba(16, 15, 14, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(203, 213, 225, 0.14) 0%, rgba(26, 25, 24, 0.94) 48%, rgba(14, 13, 12, 0.98) 100%);
   box-shadow:
-    0 -8px 32px -16px rgba(203, 213, 225, 0.35),
-    inset 0 1px 0 rgba(226, 232, 240, 0.28);
+    0 -10px 30px -18px rgba(203, 213, 225, 0.28),
+    inset 0 1px 0 rgba(226, 232, 240, 0.25);
 }
 
 .podium-bronze {
-  background: linear-gradient(180deg, rgba(217, 119, 6, 0.18) 0%, rgba(34, 24, 17, 0.92) 45%, rgba(16, 14, 12, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.16) 0%, rgba(27, 20, 15, 0.94) 48%, rgba(14, 12, 11, 0.98) 100%);
   box-shadow:
-    0 -8px 32px -16px rgba(217, 119, 6, 0.38),
-    inset 0 1px 0 rgba(251, 191, 120, 0.28);
+    0 -10px 30px -18px rgba(217, 119, 6, 0.3),
+    inset 0 1px 0 rgba(251, 191, 120, 0.25);
 }
 
-/* Primary action: luminous molten gold pill + specular shine */
+/* Primary action: clean directional tournament gold button */
 .btn-amber-pill {
-  background: linear-gradient(135deg, #ffd06b 0%, #f4a928 50%, #df7a14 100%);
-  color: #100e0c;
+  background: linear-gradient(180deg, #ffb83d 0%, #f4a21c 58%, #db840d 100%);
+  color: #110f0c;
   box-shadow:
-    0 12px 32px -10px rgba(244, 169, 40, 0.68),
-    inset 0 1px 0 rgba(255, 248, 224, 0.52);
-  transition: transform 180ms var(--ease), box-shadow 200ms var(--ease), filter 180ms var(--ease);
+    0 10px 28px -10px rgba(244, 169, 40, 0.65),
+    inset 0 1px 0 rgba(255, 248, 226, 0.55);
+  transition: transform 150ms var(--ease), box-shadow 180ms var(--ease), filter 150ms var(--ease);
 }
+
 .btn-amber-pill:hover {
   filter: brightness(1.06);
   box-shadow:
-    0 16px 38px -10px rgba(244, 169, 40, 0.84),
+    0 14px 34px -10px rgba(244, 169, 40, 0.8),
     inset 0 1px 0 rgba(255, 250, 232, 0.65);
 }
 
 .text-gold-gradient {
-  background: linear-gradient(135deg, #fff0cc 0%, #f7b338 48%, #e28019 100%);
+  background: linear-gradient(135deg, #fff1cf 0%, #f7b338 52%, #e28019 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .text-gold-shimmer {
-  background: linear-gradient(
-    115deg,
-    #fff1cf 0%,
-    #f9b83e 28%,
-    #ffe9ba 48%,
-    #f49d1e 70%,
-    #fff1cf 100%
-  );
+  background: linear-gradient(115deg,
+      #fff1cf 0%,
+      #f9b83e 28%,
+      #ffe9ba 48%,
+      #f49d1e 70%,
+      #fff1cf 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -222,58 +187,34 @@
   animation: goldShimmer 5.5s linear infinite;
 }
 
-/* Kinetic light-sweep hover card */
+/* Crisp match row hover highlight */
 .tech-scan-card {
   position: relative;
   overflow: hidden;
   transition:
-    transform 0.25s var(--ease),
-    border-color 0.22s ease,
-    background-color 0.22s ease,
-    box-shadow 0.25s ease;
-}
-
-.tech-scan-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 50%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(244, 169, 40, 0.08),
-    rgba(255, 234, 190, 0.14),
-    transparent
-  );
-  transform: translateX(-140%) skewX(-20deg);
-  transition: transform 0.72s var(--ease);
-  pointer-events: none;
+    transform 0.22s var(--ease),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.22s ease;
 }
 
 .tech-scan-card:hover {
-  box-shadow:
-    0 18px 40px -20px rgba(0, 0, 0, 0.9),
-    0 0 28px -16px rgba(244, 169, 40, 0.38);
+  box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.85);
 }
 
-.tech-scan-card:hover::after {
-  transform: translateX(250%) skewX(-20deg);
-}
-
-/*
-  Cyber split-flap scoreboard digit cell with Orbitron futuristic numerals
-*/
+/* Mechanical split-flap digit well */
 .score-cell {
   position: relative;
-  background: linear-gradient(180deg, #151310 0%, #0d0b09 100%);
-  border: 1px solid rgba(244, 169, 40, 0.18);
+  background: linear-gradient(180deg, #171512 0%, #0d0c0a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    inset 0 2px 8px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 224, 175, 0.06);
-  font-family: var(--font-orbitron), var(--font-mono), sans-serif;
+    inset 0 2px 6px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  font-family: var(--font-oxanium), var(--font-mono), sans-serif;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 800;
 }
+
 .score-cell::after {
   content: "";
   position: absolute;
@@ -281,8 +222,8 @@
   right: 0;
   top: 50%;
   height: 1px;
-  background: rgba(0, 0, 0, 0.65);
-  box-shadow: 0 1px 0 rgba(244, 169, 40, 0.07);
+  background: rgba(0, 0, 0, 0.68);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.035);
   pointer-events: none;
 }
 
@@ -290,13 +231,16 @@
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--hall-deep);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #362d22;
+  background: #312d28;
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--amber);
 }
@@ -305,46 +249,21 @@
   0% {
     background-position: 0% center;
   }
+
   100% {
     background-position: 220% center;
   }
 }
 
-@keyframes orbitSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orbitReverse {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
-}
-
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
 @keyframes pulseGold {
+
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(244, 169, 40, 0.36);
+    box-shadow: 0 0 0 0 rgba(244, 169, 40, 0.35);
   }
+
   50% {
-    box-shadow: 0 0 34px 4px rgba(244, 169, 40, 0.24);
+    box-shadow: 0 0 28px 3px rgba(244, 169, 40, 0.22);
   }
 }
 
@@ -353,6 +272,7 @@
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -362,32 +282,21 @@
 @keyframes popIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: scale(0.96) translateY(5px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
   }
 }
 
-.animate-spin-slow {
-  animation: orbitSlow 28s linear infinite;
-}
-
-.animate-spin-reverse {
-  animation: orbitReverse 20s linear infinite;
-}
-
-.animate-float-slow {
-  animation: floatSlow 4.2s ease-in-out infinite;
-}
-
 .animate-pulse-gold {
-  animation: pulseGold 2.4s ease-in-out infinite;
+  animation: pulseGold 2.2s ease-in-out infinite;
 }
 
 .animate-fade-up {
-  animation: fadeSlideUp 0.4s var(--ease) both;
+  animation: fadeSlideUp 0.38s var(--ease) both;
 }
 
 .animate-pop-in {
@@ -403,56 +312,46 @@
   content: "";
   position: absolute;
   inset: 0;
-  width: 45%;
+  width: 40%;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.28),
     transparent
   );
-  transform: translateX(-120%) skewX(-18deg);
-  transition: transform 0.65s ease;
+  transform: translateX(-140%) skewX(-18deg);
+  transition: transform 0.6s ease;
   pointer-events: none;
 }
 
 .btn-shimmer:hover::after {
-  transform: translateX(240%) skewX(-18deg);
+  transform: translateX(260%) skewX(-18deg);
 }
 
-/*
-  Hero stage spotlight & projector floor
-*/
+/* Projector stage floor */
 .stage-floor {
   display: none;
   position: absolute;
   left: -6%;
   right: -6%;
   bottom: -6%;
-  height: 32%;
-  background: radial-gradient(45% 55% at 50% 70%, rgba(244, 169, 40, 0.2), rgba(244, 169, 40, 0) 70%);
+  height: 30%;
+  background: radial-gradient(45% 55% at 50% 70%, rgba(244, 169, 40, 0.16), rgba(244, 169, 40, 0) 70%);
   pointer-events: none;
 }
+
 @media (min-width: 640px) {
   .stage-floor {
     display: block;
   }
 }
-.projector {
-  background: linear-gradient(155deg, #1b1814 0%, #100e0c 100%);
-  border: 1px solid rgba(244, 169, 40, 0.2);
-  box-shadow:
-    0 32px 64px -24px rgba(0, 0, 0, 0.8),
-    0 0 42px -22px rgba(244, 169, 40, 0.28);
-}
-.projector-row {
-  animation: fadeSlideUp 0.5s var(--ease) both;
-}
+
 
 /*
-  Masthead: monumental futuristic Tektur cyber wordmark paired cleanly with the mascot fox
+  Masthead: crisp architectural poster wordmark paired cleanly with the fox cutout
 */
 .wordmark {
-  font-family: var(--font-tektur), var(--font-chakra), sans-serif;
+  font-family: var(--font-tektur), var(--font-oxanium), sans-serif;
   font-weight: 800;
   font-size: clamp(46px, 14vw, 210px);
   line-height: 0.84;
@@ -461,53 +360,50 @@
 }
 
 .wordmark-letter {
-  background: linear-gradient(180deg, #ffffff 0%, #efe9de 58%, #bfa57b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.72));
+  color: #f6f1e7;
 }
 
-/* Full-bleed page frame */
 .page-wrap {
   width: 100%;
   padding-inline: clamp(20px, 4.5vw, 96px);
 }
 
-/* Container-scaled wordmark matching fox proportions cleanly on both phone and laptop */
 .masthead-stage {
   container-type: inline-size;
 }
+
 .masthead-stage .wordmark {
   font-size: calc(100cqw / 7.2);
 }
+
 @media (min-width: 640px) {
   .masthead-stage .wordmark {
     font-size: 16.5cqw;
   }
 }
 
-.wordmark > span {
+.wordmark>span {
   display: inline-block;
-  animation: riseIn 0.7s var(--ease) both;
+  animation: riseIn 0.65s var(--ease) both;
 }
+
 .fox-step {
-  animation: riseIn 0.8s var(--ease) 0.45s both;
+  animation: riseIn 0.75s var(--ease) 0.4s both;
 }
+
 @keyframes riseIn {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/*
-  Hall backdrop: cyber architectural circuit grid, overhead stage beam, dark edges
-*/
+/* Clean dark hall backdrop */
 .hall-backdrop {
   position: fixed;
   inset: 0;
@@ -515,44 +411,42 @@
   pointer-events: none;
   overflow: hidden;
 }
-.hall-backdrop > span {
+
+.hall-backdrop>span {
   position: absolute;
   inset: 0;
 }
+
 .hall-light {
   background:
-    radial-gradient(56% 44% at 62% -4%, rgba(244, 169, 40, 0.16), rgba(244, 169, 40, 0) 72%),
-    radial-gradient(45% 35% at 15% 88%, rgba(224, 118, 18, 0.1), rgba(224, 118, 18, 0) 72%),
-    radial-gradient(90% 60% at 50% 0%, rgba(239, 233, 222, 0.04), rgba(239, 233, 222, 0) 70%);
+    radial-gradient(54% 40% at 68% 12%, rgba(244, 169, 40, 0.12), rgba(244, 169, 40, 0) 70%),
+    radial-gradient(80% 55% at 50% 0%, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 70%);
 }
+
 .hall-grain {
-  opacity: 0.055;
+  opacity: 0.045;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
 .hall-vignette {
-  background: radial-gradient(130% 95% at 50% 35%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.65) 100%);
-}
-.hall-backdrop--compact .hall-light {
-  background:
-    radial-gradient(88% 40% at 50% -6%, rgba(244, 169, 40, 0.14), rgba(244, 169, 40, 0) 72%),
-    radial-gradient(120% 60% at 50% 0%, rgba(239, 233, 222, 0.03), rgba(239, 233, 222, 0) 70%);
+  background: radial-gradient(130% 95% at 50% 35%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.62) 100%);
 }
 
-/* Hairline divider list */
-.ruled > * + * {
-  border-top: 1px solid rgba(244, 169, 40, 0.12);
+.hall-backdrop--compact .hall-light {
+  background: radial-gradient(85% 38% at 50% -6%, rgba(244, 169, 40, 0.11), rgba(244, 169, 40, 0) 72%);
+}
+
+.ruled>*+* {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-fade-up,
   .animate-pop-in,
-  .animate-spin-slow,
-  .animate-spin-reverse,
-  .animate-float-slow,
   .text-gold-shimmer,
-  .projector-row,
-  .wordmark > span,
+  .wordmark>span,
   .fox-step {
     animation: none;
   }
