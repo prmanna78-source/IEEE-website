@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { PlayerAvatar } from "./PlayerAvatar";
+import SlideCommit from "./SlideCommit";
 import { StageBackdrop } from "./StageBackdrop";
 import { AVATARS, getAvatarPreset } from "@/lib/avatars";
 import { OPTION_STYLES } from "@/lib/options-theme";
@@ -41,7 +42,14 @@ export function PlayerArena({ pin }: { pin: string }) {
   const [playerId, setPlayerId] = useState<string>("");
   const [nickname, setNickname] = useState<string>("");
   const [avatar, setAvatar] = useState<string>("bot");
-  const [joining, setJoining] = useState(false);
+  const [joinSignal, setJoinSignal] = useState(0);
+  const [joinSliderError, setJoinSliderError] = useState("Check nickname");
+  const pendingJoinRef = useRef<{
+    playerId: string;
+    nickname: string;
+    avatar: string;
+    state: RoomStatePayload;
+  } | null>(null);
   const [checkingSaved, setCheckingSaved] = useState(true);
   const [error, setError] = useState("");
   const [state, setState] = useState<RoomStatePayload | null>(null);
@@ -178,43 +186,53 @@ export function PlayerArena({ pin }: { pin: string }) {
     if (error) setError("");
   }
 
-  async function handleJoin(e: React.FormEvent) {
-    e.preventDefault();
+  async function commitJoin() {
     const trimmed = nickname.trim();
     if (trimmed.length < 2) {
-      setError("Enter a nickname of at least 2 characters.");
-      return;
+      const msg = "Enter a nickname of at least 2 characters.";
+      setJoinSliderError("Need 2+ chars");
+      setError(msg);
+      throw new Error(msg);
     }
     intentionalLeaveRef.current = false;
-    setJoining(true);
     setError("");
     setLeftNotice(false);
-    try {
-      const res = await fetch(`/api/rooms/${pin}/join`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname: trimmed, avatar }),
-      });
-      const data = (await res.json()) as {
-        playerId?: string;
-        nickname?: string;
-        avatar?: string;
-        state?: RoomStatePayload;
-        error?: string;
-      };
-      if (!res.ok || !data.playerId || !data.state) {
-        throw new Error(data.error || "Unable to join room.");
-      }
-      sessionStorage.setItem(`reignite_player_${pin}`, data.playerId);
-      setPlayerId(data.playerId);
-      setNickname(data.nickname ?? trimmed);
-      if (data.avatar) setAvatar(data.avatar);
-      applyState(data.state);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to join.");
-    } finally {
-      setJoining(false);
+    const res = await fetch(`/api/rooms/${pin}/join`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nickname: trimmed, avatar }),
+    });
+    const data = (await res.json()) as {
+      playerId?: string;
+      nickname?: string;
+      avatar?: string;
+      state?: RoomStatePayload;
+      error?: string;
+    };
+    if (!res.ok || !data.playerId || !data.state) {
+      const msg = data.error || "Unable to join room.";
+      setJoinSliderError(
+        res.status === 409
+          ? "Nickname taken"
+          : res.status === 403
+            ? "Room locked"
+            : "Join failed"
+      );
+      setError(msg);
+      throw new Error(msg);
     }
+    sessionStorage.setItem(`reignite_player_${pin}`, data.playerId);
+    pendingJoinRef.current = {
+      playerId: data.playerId,
+      nickname: data.nickname ?? trimmed,
+      avatar: data.avatar ?? avatar,
+      state: data.state,
+    };
+  }
+
+  function handleJoin(e: React.FormEvent) {
+    e.preventDefault();
+    setJoinSignal((n) => n + 1);
   }
 
   async function handleSubmitChoice(choiceIdx: number) {
@@ -413,17 +431,32 @@ export function PlayerArena({ pin }: { pin: string }) {
               </p>
             ) : null}
 
-            <button
-              type="submit"
-              disabled={joining}
-              className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] w-full h-14 rounded-xl disabled:opacity-50 font-display font-bold uppercase tracking-wider text-base sm:text-lg cursor-pointer"
-            >
-              {joining
-                ? "Joining"
-                : leftNotice
-                  ? "Rejoin"
-                  : "Join"}
-            </button>
+            <SlideCommit
+              fluid
+              submitSignal={joinSignal}
+              label={leftNotice ? "Slide to rejoin room" : "Slide to enter room"}
+              doneLabel="Joined"
+              errorLabel={joinSliderError}
+              onConfirm={commitJoin}
+              onDone={() => {
+                const joined = pendingJoinRef.current;
+                if (!joined) return;
+                setTimeout(() => {
+                  setPlayerId(joined.playerId);
+                  setNickname(joined.nickname);
+                  setAvatar(joined.avatar);
+                  applyState(joined.state);
+                  pendingJoinRef.current = null;
+                }, 380);
+              }}
+              trackColor="#141210"
+              handleColor="#F4A928"
+              successColor="#34A853"
+              dangerColor="#e5484d"
+              height={56}
+              radius={14}
+              holdMs={1200}
+            />
           </form>
         </div>
 

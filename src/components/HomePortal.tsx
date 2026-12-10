@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
   ChevronRight,
   Edit3,
   FileSpreadsheet,
@@ -19,6 +18,7 @@ import { BrandMark } from "./BrandMark";
 import { HostLoginForm } from "./HostLoginForm";
 import { QuizBannerSlot } from "./QuizBannerSlot";
 import { Masthead } from "./Masthead";
+import SlideCommit from "./SlideCommit";
 import { StageBackdrop } from "./StageBackdrop";
 import type { QuizSummary } from "@/lib/types";
 
@@ -41,6 +41,9 @@ export function HomePortal({
   const [pinInput, setPinInput] = useState("");
   const [pinFocused, setPinFocused] = useState(false);
   const [joinError, setJoinError] = useState("");
+  const [pinSliderError, setPinSliderError] = useState("Check 6-digit PIN");
+  const [joinSignal, setJoinSignal] = useState(0);
+  const pendingPinRef = useRef("");
   const [scheduleNotice, setScheduleNotice] = useState("");
   const [showAllSchedule, setShowAllSchedule] = useState(false);
 
@@ -72,15 +75,32 @@ export function HomePortal({
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  function handleJoinSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handlePinSlideConfirm() {
     const cleaned = pinInput.replace(/\D/g, "");
     if (cleaned.length !== 6) {
-      setJoinError("Enter the 6-digit PIN shown on the projector");
-      return;
+      const msg = "Enter the 6-digit PIN shown on the projector";
+      setPinSliderError("Enter 6-digit PIN");
+      setJoinError(msg);
+      focusPinInput();
+      throw new Error(msg);
     }
     setJoinError("");
-    router.push(`/play/${cleaned}`);
+    const res = await fetch(`/api/rooms/${cleaned}/state`, { cache: "no-store" });
+    if (!res.ok) {
+      const msg =
+        res.status === 404
+          ? "Game PIN not found. Check the code on screen."
+          : "Unable to verify that Game PIN.";
+      setPinSliderError(res.status === 404 ? "PIN not found" : "Join failed");
+      setJoinError(msg);
+      throw new Error(msg);
+    }
+    pendingPinRef.current = cleaned;
+  }
+
+  function handleJoinSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setJoinSignal((n) => n + 1);
   }
 
   async function handleLaunchHost() {
@@ -307,10 +327,10 @@ export function HomePortal({
                   </span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col gap-3.5">
                   {/* Scoreboard: six tactile digit wells over one invisible input */}
                   <div
-                    className={`relative flex-1 rounded-xl p-1.5 bg-[#0a0908] border transition-colors ${
+                    className={`relative w-full rounded-xl p-1.5 bg-[#0a0908] border transition-colors ${
                       pinFocused
                         ? "border-[#F4A928]"
                         : "border-white/10 hover:border-white/20"
@@ -375,13 +395,32 @@ export function HomePortal({
                     />
                   </div>
 
-                  <button
-                    type="submit"
-                    className="btn-shimmer btn-amber-pill tactile-pad border border-[#FFE19E]/30 border-b-[#9A5B09] h-14 sm:h-auto px-8 rounded-xl font-display font-bold tracking-wide text-lg inline-flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>Join</span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
-                  </button>
+                  <SlideCommit
+                    fluid
+                    submitSignal={joinSignal}
+                    label={
+                      pinInput.replace(/\D/g, "").length === 6
+                        ? "Slide to enter room"
+                        : "Enter 6-digit PIN & slide"
+                    }
+                    doneLabel="Entering room"
+                    errorLabel={pinSliderError}
+                    onConfirm={handlePinSlideConfirm}
+                    onDone={() => {
+                      const target =
+                        pendingPinRef.current || pinInput.replace(/\D/g, "");
+                      if (target.length === 6) {
+                        setTimeout(() => router.push(`/play/${target}`), 360);
+                      }
+                    }}
+                    trackColor="#141210"
+                    handleColor="#F4A928"
+                    successColor="#34A853"
+                    dangerColor="#e5484d"
+                    height={56}
+                    radius={14}
+                    holdMs={1200}
+                  />
                 </div>
 
                 {joinError ? (
