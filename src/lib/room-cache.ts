@@ -23,7 +23,6 @@ const baseInFlight = new Map<string, Promise<unknown>>();
 const quizQuestionsCache = new Map<string, CacheEntry<unknown>>();
 const quizQuestionsInFlight = new Map<string, Promise<unknown>>();
 
-let quizzesListEntry: CacheEntry<unknown> | null = null;
 let quizzesListInFlight: Promise<unknown> | null = null;
 
 const roomPlayerCountHint = new Map<string, number>();
@@ -162,27 +161,19 @@ export async function getCachedQuizQuestions<T>(
 }
 
 /**
- * Coalesces concurrent homepage / schedule fetches with a short 2s TTL.
+ * Coalesces simultaneous homepage / schedule fetches across concurrent callers on the same
+ * instance using single-flight deduplication without holding stale post-write TTL across routes.
  */
 export async function getCachedQuizzesList<T>(loader: () => Promise<T>): Promise<T> {
-  const now = Date.now();
-  if (quizzesListEntry && quizzesListEntry.expiresAt > now) {
-    return quizzesListEntry.value as T;
-  }
   if (quizzesListInFlight) {
     return quizzesListInFlight as Promise<T>;
   }
 
-  const p = loader()
-    .then((val) => {
-      quizzesListEntry = { value: val, expiresAt: Date.now() + 2_000 };
-      return val;
-    })
-    .finally(() => {
-      if (quizzesListInFlight === p) {
-        quizzesListInFlight = null;
-      }
-    });
+  const p = loader().finally(() => {
+    if (quizzesListInFlight === p) {
+      quizzesListInFlight = null;
+    }
+  });
 
   quizzesListInFlight = p;
   return p;
@@ -218,6 +209,5 @@ export function invalidateQuizQuestionsCache(quizId: string): void {
 }
 
 export function invalidateQuizzesListCache(): void {
-  quizzesListEntry = null;
   quizzesListInFlight = null;
 }

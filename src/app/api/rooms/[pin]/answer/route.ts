@@ -2,7 +2,6 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { sanitizeAvatarId } from "@/lib/avatars";
 import { ensureDatabase, getSql } from "@/lib/db";
-import { getQuizQuestions } from "@/lib/game";
 import { invalidateRoomCache, peekRoomPlayerCount } from "@/lib/room-cache";
 import type { QuestionType, RoomStatePayload } from "@/lib/types";
 
@@ -36,6 +35,7 @@ export async function POST(
         EXTRACT(EPOCH FROM r.question_started_at) * 1000 AS start_ms,
         q.prompt, q.question_type, q.correct_index, q.time_limit_sec,
         q.points, q.double_points, q.options_json,
+        (SELECT COUNT(*)::int FROM questions q2 WHERE q2.quiz_id = r.quiz_id) AS total_q,
         p.id AS p_id, p.nickname AS p_nickname, p.avatar AS p_avatar,
         p.streak AS p_streak, p.best_streak AS p_best_streak,
         p.prev_rank AS p_prev_rank, p.kicked AS p_kicked
@@ -159,7 +159,7 @@ export async function POST(
     }
 
     invalidateRoomCache(pin);
-    const questions = await getQuizQuestions(String(r.quiz_id));
+    const totalQuestions = Number(r.total_q ?? 1);
     const questionStartedAtMs =
       r.start_ms !== null && r.start_ms !== undefined
         ? Math.round(Number(r.start_ms))
@@ -172,7 +172,7 @@ export async function POST(
       quizTitle: String(r.quiz_title),
       status: "question",
       currentQIdx: qIdx,
-      totalQuestions: questions.length,
+      totalQuestions,
       locked: Boolean(r.locked),
       showMascot: Boolean(r.show_mascot),
       version: Number(resRow.version ?? 1),
@@ -187,7 +187,7 @@ export async function POST(
       sparks: [],
       currentQuestion: {
         orderIndex: qIdx,
-        totalQuestions: questions.length,
+        totalQuestions,
         prompt: String(r.prompt),
         questionType: r.question_type as QuestionType,
         options: opts,
