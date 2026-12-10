@@ -1,3 +1,5 @@
+import { PALETTE } from "@/lib/palette";
+
 const MAX_BANNER_WIDTH = 720;
 const MAX_BANNER_HEIGHT = 450;
 const MAX_DATA_URL_LENGTH = 300_000;
@@ -27,7 +29,7 @@ function renderScaledCanvas(
     throw new Error("Image processing is unavailable in this browser.");
   }
   if (fillBackdrop) {
-    ctx.fillStyle = "#0E0A07";
+    ctx.fillStyle = PALETTE.void;
     ctx.fillRect(0, 0, width, height);
   }
   ctx.drawImage(img, 0, 0, width, height);

@@ -3,6 +3,7 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import { useEffect, useRef } from "react";
 import "./FluxLines.css";
+import { PALETTE } from "@/lib/palette";
 
 const MAX_COLORS = 8;
 const INTRO_SECONDS = 1.8;
@@ -146,7 +147,7 @@ void main() {
 
   if (uLight > 0.5) {
     float chroma = max(tint.r, max(tint.g, tint.b)) - min(tint.r, min(tint.g, tint.b));
-    vec3 ink = mix(vec3(0.07, 0.07, 0.08), tint * 0.55, clamp(chroma * 1.6, 0.0, 1.0));
+    vec3 ink = mix(vec3(0.11, 0.06, 0.01), tint * 0.55, clamp(chroma * 1.6, 0.0, 1.0));
     float cover = energy * uOpacity;
     outColor = uOpaque > 0.5 ? vec4(mix(uBackground, ink, cover), 1.0) : vec4(ink * cover, cover);
     return;
@@ -233,7 +234,7 @@ export interface FluxLinesProps extends Omit<HTMLAttributes<HTMLDivElement>, "st
 }
 
 const FluxLines = ({
-  colors = ["#ffffff", "#ffffff", "#ffffff"],
+  colors = [PALETTE.ivory, PALETTE.ivory, PALETTE.ivory],
   speed = 0.5,
   scale = 1.6,
   turbulence = 1,
@@ -269,7 +270,7 @@ const FluxLines = ({
     colors:
       Array.isArray(colors) && colors.length
         ? colors.slice(0, MAX_COLORS)
-        : ["#ffffff"],
+        : [PALETTE.ivory],
     speed,
     scale: Math.max(0.05, scale),
     turbulence,

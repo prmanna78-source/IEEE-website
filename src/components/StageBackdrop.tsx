@@ -3,14 +3,15 @@
 import FluxLines from "./FluxLines";
 import type { FluxLinesProps } from "./FluxLines";
 import PatternWaves from "./PatternWaves";
-import type { PatternWavesProps } from "./PatternWaves";
+import type { PatternWavesProps } from "./PatternWaves.config";
+import { PALETTE } from "@/lib/palette";
 
 type FluxPreset = "hero" | "stage" | "subtle";
 type WavesPreset = "hero" | "mesh" | "subtle";
 
 const FLUX_PRESETS: Record<FluxPreset, Partial<FluxLinesProps>> = {
   hero: {
-    colors: ["#fff6de", "#eab308", "#f4a928"],
+    colors: [PALETTE.ivory, PALETTE.gold, PALETTE.gold],
     speed: 0.42,
     scale: 1.55,
     turbulence: 1,
@@ -30,7 +31,7 @@ const FLUX_PRESETS: Record<FluxPreset, Partial<FluxLinesProps>> = {
     dpr: 1.5,
   },
   stage: {
-    colors: ["#ffffff", "#eab308", "#f4a928"],
+    colors: [PALETTE.ivory, PALETTE.gold, PALETTE.gold],
     speed: 0.32,
     scale: 1.68,
     turbulence: 0.95,
@@ -50,7 +51,7 @@ const FLUX_PRESETS: Record<FluxPreset, Partial<FluxLinesProps>> = {
     dpr: 1.5,
   },
   subtle: {
-    colors: ["#fff6de", "#eab308", "#f4a928"],
+    colors: [PALETTE.ivory, PALETTE.gold, PALETTE.gold],
     speed: 0.26,
     scale: 1.8,
     turbulence: 0.9,
@@ -74,7 +75,7 @@ const FLUX_PRESETS: Record<FluxPreset, Partial<FluxLinesProps>> = {
 const WAVES_PRESETS: Record<WavesPreset, Partial<PatternWavesProps>> = {
   hero: {
     preset: "silk",
-    color: "#eab308",
+    color: PALETTE.gold,
     backgroundColor: "transparent",
     fade: "edges",
     fadeSize: 0.55,
@@ -86,7 +87,7 @@ const WAVES_PRESETS: Record<WavesPreset, Partial<PatternWavesProps>> = {
   },
   mesh: {
     preset: "mesh",
-    color: "#eab308",
+    color: PALETTE.gold,
     backgroundColor: "transparent",
     fade: "edges",
     fadeSize: 0.6,
@@ -98,7 +99,7 @@ const WAVES_PRESETS: Record<WavesPreset, Partial<PatternWavesProps>> = {
   },
   subtle: {
     preset: "silk",
-    color: "#eab308",
+    color: PALETTE.gold,
     backgroundColor: "transparent",
     fade: "edges",
     fadeSize: 0.55,
@@ -110,7 +111,6 @@ const WAVES_PRESETS: Record<WavesPreset, Partial<PatternWavesProps>> = {
   },
 };
 
-// The hall behind every screen: subtle volumetric stage light + interactive WebGL backdrops.
 export function StageBackdrop({
   compact = false,
   flux = false,

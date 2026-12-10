@@ -22,7 +22,7 @@ export function PlayerAvatar({
   const preset = getAvatarPreset(avatar);
   return (
     <span
-      className={`relative inline-flex items-center justify-center shrink-0 rounded-full overflow-hidden border-2 bg-[#12100D] ${preset.ring} ${preset.glow} ${SIZE_CLASSES[size]} ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 rounded-full overflow-hidden border-2 bg-well ${preset.ring} ${preset.glow} ${SIZE_CLASSES[size]} ${className}`}
       title={preset.name}
     >
       <img

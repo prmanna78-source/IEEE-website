@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
 import { compressEventBannerFile } from "@/lib/banner-image";
+import { PALETTE } from "@/lib/palette";
 
 type QuizBannerSlotProps = {
   quizId?: string;
@@ -109,14 +110,14 @@ export function QuizBannerSlot({
       : "w-20 h-14 sm:w-28 sm:h-[72px] rounded-xl";
 
   const borderClass = active
-    ? "border-[#F4A928]/70"
+    ? "border-gold/70"
     : editable && !hasCustomBanner
-    ? "border-dashed border-[#efe9de]/10 hover:border-[#F4A928]"
-    : "border-[#2e2b28]";
+    ? "border-dashed border-ivory/10 hover:border-gold"
+    : "border-edge";
 
   const content = (
     <div
-      className={`relative shrink-0 overflow-hidden border bg-[#161513] flex items-center justify-center select-none transition ${frameSizeClass} ${borderClass}`}
+      className={`relative shrink-0 overflow-hidden border bg-card flex items-center justify-center select-none transition ${frameSizeClass} ${borderClass}`}
     >
       {hasCustomBanner ? (
         <>
@@ -127,7 +128,7 @@ export function QuizBannerSlot({
             alt={`${quizTitle || "Quiz"} event banner`}
             className="w-full h-full object-cover object-center"
           />
-          <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
+          <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-ivory/10" />
         </>
       ) : (
         <>
@@ -136,8 +137,8 @@ export function QuizBannerSlot({
             className="absolute inset-0 opacity-85"
             style={{
               background: active
-                ? "radial-gradient(circle at 60% 40%, rgba(244,169,40,0.42), rgba(224,90,43,0.18) 55%, rgba(12,9,7,0.95) 85%)"
-                : "radial-gradient(circle at 60% 45%, rgba(212,132,12,0.28), rgba(12,9,7,0.95) 80%)",
+                ? "radial-gradient(circle at 60% 40%, rgba(209,164,80,0.42), rgba(166,107,46,0.18) 55%, rgba(15,9,2,0.95) 85%)"
+                : "radial-gradient(circle at 60% 45%, rgba(166,107,46,0.28), rgba(15,9,2,0.95) 80%)",
             }}
           />
           <svg
@@ -148,20 +149,20 @@ export function QuizBannerSlot({
             <path
               d="M-8 50 Q 25 22, 58 46 T 128 32"
               fill="none"
-              stroke={active ? "#FFB84D" : "#B87420"}
+              stroke={active ? PALETTE.gold : PALETTE.copper}
               strokeWidth="2.4"
             />
             <path
               d="M-10 60 Q 32 34, 65 54 T 130 42"
               fill="none"
-              stroke={active ? "#E05A2B" : "#7A421D"}
+              stroke={active ? PALETTE.copper : PALETTE.umber}
               strokeWidth="1.6"
               opacity="0.85"
             />
             <path
               d="M-5 36 Q 38 42, 74 28 T 126 18"
               fill="none"
-              stroke="#FFE4A3"
+              stroke={PALETTE.champagne}
               strokeWidth="1"
               opacity={active ? "0.65" : "0.3"}
             />
@@ -173,15 +174,15 @@ export function QuizBannerSlot({
         <span
           className={`pointer-events-none absolute bottom-1 right-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium border transition-colors ${
             hasCustomBanner
-              ? "bg-[#161513]/80 border-white/15 text-[#efe9de]"
-              : "bg-[#1c1a18]/90 border-[#efe9de]/10 text-[#F4A928]"
+              ? "bg-card/80 border-ivory/15 text-ivory"
+              : "bg-raised/90 border-ivory/10 text-gold"
           }`}
         >
           {hasCustomBanner ? (
-            <Upload className="w-2.5 h-2.5 text-[#F4A928]" />
+            <Upload className="w-2.5 h-2.5 text-gold" />
           ) : (
             <>
-              <ImagePlus className="w-2.5 h-2.5 text-[#F4A928]" />
+              <ImagePlus className="w-2.5 h-2.5 text-gold" />
               <span>Banner</span>
             </>
           )}
@@ -194,15 +195,15 @@ export function QuizBannerSlot({
           onClick={handleRemove}
           aria-label="Remove event banner"
           title="Remove event banner"
-          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#0f0e0d]/85 hover:bg-[#3A1616] border border-white/15 hover:border-[#F07870]/60 text-[#efe9de] hover:text-[#FFD2CE] flex items-center justify-center transition-colors cursor-pointer z-10"
+          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-deep/85 hover:bg-no border border-ivory/15 hover:border-no text-ivory hover:text-ink flex items-center justify-center transition-colors cursor-pointer z-10"
         >
           <Trash2 className="w-2.5 h-2.5" />
         </button>
       ) : null}
 
       {busy ? (
-        <div className="absolute inset-0 bg-[#0f0e0d]/80 flex items-center justify-center z-20">
-          <Loader2 className="w-4 h-4 text-[#F4A928] animate-spin" />
+        <div className="absolute inset-0 bg-deep/80 flex items-center justify-center z-20">
+          <Loader2 className="w-4 h-4 text-gold animate-spin" />
         </div>
       ) : null}
     </div>
@@ -224,7 +225,7 @@ export function QuizBannerSlot({
             ? "Replace event banner image"
             : "Upload event banner image"
         }
-        className="block cursor-pointer group focus-within:ring-2 focus-within:ring-[#F4A928]/60 rounded-xl"
+        className="block cursor-pointer group focus-within:ring-2 focus-within:ring-gold/60 rounded-xl"
       >
         {content}
         <input

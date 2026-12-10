@@ -54,7 +54,7 @@ export default function RootLayout({
       lang="en"
       className={`${oxanium.variable} ${unbounded.variable} ${tektur.variable} ${plusJakarta.variable} ${mono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#0b0a09] text-[#f3eee4] selection:bg-[#F4A928] selection:text-[#11100e]">
+      <body className="min-h-screen bg-hall text-ivory selection:bg-gold selection:text-well">
         {children}
       </body>
     </html>
