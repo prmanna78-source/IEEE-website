@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import {
+  invalidateQuizQuestionsCache,
+  invalidateQuizzesListCache,
+} from "@/lib/room-cache";
+import {
   cleanPgText,
   normalizeIncomingQuestions,
   sanitizeBannerUrl,
@@ -56,6 +60,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Quiz not found." }, { status: 404 });
     }
 
+    invalidateQuizzesListCache();
     return NextResponse.json({
       ok: true,
       id: String(rows[0].id),
@@ -232,6 +237,8 @@ export async function PUT(
       `;
     }
 
+    invalidateQuizQuestionsCache(id);
+    invalidateQuizzesListCache();
     return NextResponse.json({ ok: true, id });
   } catch (err) {
     console.error("PUT /api/quizzes/[id] error:", err);
@@ -255,6 +262,8 @@ export async function DELETE(
     const { id } = await ctx.params;
     const sql = getSql();
     await sql`DELETE FROM quizzes WHERE id = ${id}`;
+    invalidateQuizQuestionsCache(id);
+    invalidateQuizzesListCache();
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("DELETE /api/quizzes/[id] error:", err);

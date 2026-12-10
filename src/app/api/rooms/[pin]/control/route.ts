@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { getRoomState } from "@/lib/game";
+import { invalidateQuizzesListCache, invalidateRoomCache } from "@/lib/room-cache";
 
 type ControlAction =
   | "start"
@@ -165,7 +166,11 @@ export async function POST(
       return NextResponse.json({ error: "Unsupported host action." }, { status: 400 });
     }
 
-    const state = await getRoomState(pin, { isHost: true });
+    invalidateRoomCache(pin);
+    if (action === "finish") {
+      invalidateQuizzesListCache();
+    }
+    const state = await getRoomState(pin, { isHost: true, bypassCache: true });
     return NextResponse.json({ ok: true, state });
   } catch (err) {
     console.error("POST /api/rooms/[pin]/control error:", err);

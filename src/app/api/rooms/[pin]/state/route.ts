@@ -24,7 +24,7 @@ export async function GET(
       isHost = true;
     }
 
-    const state = await getRoomState(pin, { playerId, isHost });
+    const state = await getRoomState(pin, { playerId, isHost, bypassCache: true });
     if (!state) {
       return NextResponse.json({ error: "Game PIN not found." }, { status: 404 });
     }

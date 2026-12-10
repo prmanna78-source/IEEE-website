@@ -70,10 +70,12 @@ export async function ensureDatabase(): Promise<void> {
           locked BOOLEAN NOT NULL DEFAULT FALSE,
           show_mascot BOOLEAN NOT NULL DEFAULT FALSE,
           version INT NOT NULL DEFAULT 1,
+          host_version INT NOT NULL DEFAULT 1,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`ALTER TABLE rooms ADD COLUMN IF NOT EXISTS host_version INT NOT NULL DEFAULT 1`;
       await sql`
         CREATE TABLE IF NOT EXISTS players (
           id TEXT PRIMARY KEY,
@@ -103,6 +105,10 @@ export async function ensureDatabase(): Promise<void> {
       await sql`
         CREATE INDEX IF NOT EXISTS idx_players_room_score
         ON players (room_pin, score DESC, joined_at ASC)
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_players_room_seen
+        ON players (room_pin, left_at, last_seen_at)
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS answers (

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getHostSession } from "@/lib/auth";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { generatePin, generateSecret, getRoomState } from "@/lib/game";
+import { invalidateQuizzesListCache } from "@/lib/room-cache";
 
 export async function POST(req: Request) {
   try {
@@ -42,11 +43,12 @@ export async function POST(req: Request) {
 
     const hostSecret = generateSecret();
     await sql`
-      INSERT INTO rooms (pin, quiz_id, host_secret, status, current_q_idx, locked, show_mascot, version)
-      VALUES (${pin}, ${quizId}, ${hostSecret}, 'lobby', -1, FALSE, ${Boolean(body.showMascot)}, 1)
+      INSERT INTO rooms (pin, quiz_id, host_secret, status, current_q_idx, locked, show_mascot, version, host_version)
+      VALUES (${pin}, ${quizId}, ${hostSecret}, 'lobby', -1, FALSE, ${Boolean(body.showMascot)}, 1, 1)
     `;
 
-    const state = await getRoomState(pin, { isHost: true });
+    invalidateQuizzesListCache();
+    const state = await getRoomState(pin, { isHost: true, bypassCache: true });
     return NextResponse.json({ pin, hostSecret, state }, { status: 201 });
   } catch (err) {
     console.error("POST /api/rooms error:", err);

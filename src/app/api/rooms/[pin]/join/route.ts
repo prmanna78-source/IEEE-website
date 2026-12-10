@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { sanitizeAvatarId } from "@/lib/avatars";
 import { ensureDatabase, getSql } from "@/lib/db";
 import { getRoomState, sanitizeNickname } from "@/lib/game";
+import { invalidateRoomCache } from "@/lib/room-cache";
 
 export async function POST(
   req: Request,
@@ -59,9 +60,11 @@ export async function POST(
           await sql`
             UPDATE rooms SET version = version + 1, updated_at = NOW() WHERE pin = ${pin}
           `;
+          invalidateRoomCache(pin);
         }
         const state = await getRoomState(pin, {
           playerId: String(existing[0].id),
+          bypassCache: true,
         });
         return NextResponse.json({
           playerId: String(existing[0].id),
@@ -129,8 +132,9 @@ export async function POST(
     await sql`
       UPDATE rooms SET version = version + 1, updated_at = NOW() WHERE pin = ${pin}
     `;
+    invalidateRoomCache(pin);
 
-    const state = await getRoomState(pin, { playerId });
+    const state = await getRoomState(pin, { playerId, bypassCache: true });
     return NextResponse.json({ playerId, nickname, avatar, state }, { status: 201 });
   } catch (err) {
     console.error("POST /api/rooms/[pin]/join error:", err);

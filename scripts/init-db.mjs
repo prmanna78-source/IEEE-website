@@ -12,11 +12,16 @@ const sql = neon(url);
 
 async function run() {
   await sql`ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS banner_url TEXT NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE rooms ADD COLUMN IF NOT EXISTS host_version INT NOT NULL DEFAULT 1`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_response_ms INT`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS prev_rank INT NOT NULL DEFAULT 0`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT 'bot'`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS left_at TIMESTAMPTZ`;
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+  await sql`
+    CREATE INDEX IF NOT EXISTS idx_players_room_seen
+    ON players (room_pin, left_at, last_seen_at)
+  `;
   await sql`
     CREATE TABLE IF NOT EXISTS sparks (
       id TEXT PRIMARY KEY,

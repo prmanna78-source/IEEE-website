@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ensureDatabase, getSql } from "@/lib/db";
+import { invalidateRoomCache } from "@/lib/room-cache";
 
 export async function POST(
   req: Request,
@@ -41,6 +42,7 @@ export async function POST(
         SET version = version + 1, updated_at = NOW()
         WHERE pin = ${pin}
       `;
+      invalidateRoomCache(pin);
     }
 
     return NextResponse.json({ ok: true, left: updated.length > 0 });
