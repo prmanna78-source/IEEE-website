@@ -1,4 +1,4 @@
-// The event poster: bold pixel-block REIGNITE wordmark themed in warm champagne + molten amber gold, anchored by the fox stepping onto the lit stage.
+import { PALETTE } from "@/lib/palette";
 
 const PIXEL_GLYPHS: Record<string, string[]> = {
   R: [
@@ -144,24 +144,24 @@ const WORDMARK_CHARS = "REIGNITE.".split("").map((ch, idx) => ({
 export function Masthead() {
   return (
     <section aria-label="REIGNITE" className="pt-7 sm:pt-10">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#b4ada1]">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-champagne">
         <span className="inline-flex flex-wrap items-center gap-2 font-mono">
-          <span className="w-2 h-2 rounded-full bg-[#F4A928] shrink-0" />
-          <span className="text-[#f3eee4]">IEEE Computer Society</span>
-          <span className="text-[#837d73]">×</span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#072622]/90 border border-[#1c7c70]/45">
+          <span className="w-2 h-2 rounded-full bg-gold shrink-0" />
+          <span className="text-ivory">IEEE Computer Society</span>
+          <span className="text-champagne/60">×</span>
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-ink/90 border border-copper/45">
             <img
               src="/brand/gitam-cse-crest.png"
               alt="GITAM School of Computer Science and Engineering"
               className="w-4 h-4 object-contain shrink-0"
             />
-            <span className="text-[#f0e6cb] text-[11px] sm:text-xs font-medium tracking-wide">
+            <span className="text-ivory text-[11px] sm:text-xs font-medium tracking-wide">
               GITAM · School of CSE
             </span>
           </span>
-          <span className="hidden sm:inline text-[#837d73]">present</span>
+          <span className="hidden sm:inline text-champagne/60">present</span>
         </span>
-        <span className="hidden sm:inline font-mono text-xs text-[#837d73]">
+        <span className="hidden sm:inline font-mono text-xs text-champagne/60">
           Live auditorium quiz
         </span>
       </div>
@@ -170,7 +170,7 @@ export function Masthead() {
         {/* Clean asymmetric auditorium follow-spot behind the fox */}
         <div
           aria-hidden
-          className="pointer-events-none absolute right-[-2%] sm:right-[2%] bottom-[-8%] w-44 h-44 sm:w-80 sm:h-80 rounded-full bg-[#F4A928]/18 blur-3xl"
+          className="pointer-events-none absolute right-[-2%] sm:right-[2%] bottom-[-8%] w-44 h-44 sm:w-80 sm:h-80 rounded-full bg-gold/18 blur-3xl"
         />
 
         <h1
@@ -192,13 +192,13 @@ export function Masthead() {
                 {bevelPath ? (
                   <path
                     d={bevelPath}
-                    fill={isDot ? "#8F5206" : "#DF8E16"}
+                    fill={isDot ? PALETTE.copper : PALETTE.gold}
                   />
                 ) : null}
                 {facePath ? (
                   <path
                     d={facePath}
-                    fill={isDot ? "#F4A928" : "#F6F1E7"}
+                    fill={isDot ? PALETTE.gold : PALETTE.ivory}
                   />
                 ) : null}
               </svg>

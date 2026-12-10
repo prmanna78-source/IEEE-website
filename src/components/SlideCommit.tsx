@@ -13,6 +13,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import "./SlideCommit.css";
+import { PALETTE } from "@/lib/palette";
 
 const PAD = 4;
 const SQUASH_MAX = 0.08;
@@ -30,10 +31,10 @@ const onColor = (hex: string) => {
   const full =
     raw.length === 3 ? [...raw].map((ch) => ch + ch).join("") : raw.slice(0, 6);
   const n = parseInt(full, 16);
-  if (Number.isNaN(n)) return "#ffffff";
+  if (Number.isNaN(n)) return PALETTE.ivory;
   const yiq =
     (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
-  return yiq >= 128 ? "#111111" : "#ffffff";
+  return yiq >= 128 ? PALETTE.ink : PALETTE.ivory;
 };
 
 const velocityOf = (hist: [number, number][]) => {
@@ -115,10 +116,10 @@ export default function SlideCommit({
   onConfirm,
   onDone,
   onError,
-  trackColor = "#262626",
-  handleColor = "#f5f5f5",
-  successColor = "#22c55e",
-  dangerColor = "#e5484d",
+  trackColor = PALETTE.raised,
+  handleColor = PALETTE.ivory,
+  successColor = PALETTE.ok,
+  dangerColor = PALETTE.no,
   width = 280,
   fluid = false,
   submitSignal = 0,

@@ -47,7 +47,7 @@ export function HostLoginForm({
       <div>
         <label
           htmlFor="host-login-email"
-          className="block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#b8b0a3] mb-1.5"
+          className="block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne mb-1.5"
         >
           Authorised email
         </label>
@@ -62,14 +62,14 @@ export function HostLoginForm({
             setEmail(e.target.value);
             if (error) setError("");
           }}
-          className="w-full h-12 px-4 rounded-xl bg-[#090807] border border-[#F4A928]/25 focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#6f695f] transition-colors"
+          className="w-full h-12 px-4 rounded-xl bg-void border border-gold/25 focus:border-gold focus:outline-none text-sm text-ivory placeholder:text-champagne/60 transition-colors"
         />
       </div>
 
       <div>
         <label
           htmlFor="host-login-password"
-          className="block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#b8b0a3] mb-1.5"
+          className="block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne mb-1.5"
         >
           Organiser passkey
         </label>
@@ -85,12 +85,12 @@ export function HostLoginForm({
               setPassword(e.target.value);
               if (error) setError("");
             }}
-            className="w-full h-12 pl-4 pr-11 rounded-xl bg-[#090807] border border-[#F4A928]/25 focus:border-[#F4A928] focus:outline-none text-sm text-white placeholder:text-[#6f695f] transition-colors"
+            className="w-full h-12 pl-4 pr-11 rounded-xl bg-void border border-gold/25 focus:border-gold focus:outline-none text-sm text-ivory placeholder:text-champagne/60 transition-colors"
           />
           <button
             type="button"
             onClick={() => setShowPw((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a847a] hover:text-[#F4A928] cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-champagne/60 hover:text-gold cursor-pointer"
             aria-label={showPw ? "Hide password" : "Show password"}
           >
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -99,7 +99,7 @@ export function HostLoginForm({
       </div>
 
       {error ? (
-        <p className="text-xs sm:text-sm text-[#F07870] bg-[#2B1212] border border-[#E5534B]/50 rounded-xl px-3.5 py-2.5 leading-snug">
+        <p className="text-xs sm:text-sm text-ink bg-no border border-no rounded-xl px-3.5 py-2.5 leading-snug">
           {error}
         </p>
       ) : null}
@@ -107,7 +107,7 @@ export function HostLoginForm({
       <button
         type="submit"
         disabled={loading}
-        className="btn-shimmer w-full h-12 rounded-xl btn-amber-pill hover:brightness-105 disabled:opacity-50 text-[#12110f] font-display font-bold tracking-wide text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+        className="btn-shimmer w-full h-12 rounded-xl btn-amber-pill hover:brightness-105 disabled:opacity-50 text-well font-display font-bold tracking-wide text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -117,8 +117,8 @@ export function HostLoginForm({
         <span>{loading ? "Checking" : submitLabel}</span>
       </button>
 
-      <p className="text-[11px] text-[#8a847a] flex items-center justify-center gap-1.5 pt-1">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#F4A928]" />
+      <p className="text-[11px] text-champagne/60 flex items-center justify-center gap-1.5 pt-1">
+        <ShieldCheck className="w-3.5 h-3.5 text-gold" />
         <span>Only IEEE CS GITAM organisers can sign in</span>
       </p>
     </form>
