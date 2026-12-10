@@ -348,19 +348,22 @@
 
 
 /*
-  Masthead: crisp architectural poster wordmark paired cleanly with the fox cutout
+  Masthead: crisp pixel-block poster wordmark paired cleanly with the fox cutout
 */
 .wordmark {
-  font-family: var(--font-tektur), var(--font-oxanium), sans-serif;
-  font-weight: 800;
-  font-size: clamp(46px, 14vw, 210px);
-  line-height: 0.84;
-  letter-spacing: -0.025em;
+  font-size: clamp(44px, 14.5vw, 196px);
+  line-height: 1;
+  gap: 0.1em;
   color: var(--text);
+  filter: drop-shadow(0 14px 36px rgba(244, 169, 40, 0.12));
 }
 
 .wordmark-letter {
   color: #f6f1e7;
+}
+
+.wordmark-dot {
+  filter: drop-shadow(0 0 18px rgba(244, 169, 40, 0.45));
 }
 
 .page-wrap {
@@ -373,12 +376,12 @@
 }
 
 .masthead-stage .wordmark {
-  font-size: calc(100cqw / 7.2);
+  font-size: 16.2cqw;
 }
 
 @media (min-width: 640px) {
   .masthead-stage .wordmark {
-    font-size: 16.5cqw;
+    font-size: 15.6cqw;
   }
 }
 
