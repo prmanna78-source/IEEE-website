@@ -330,7 +330,7 @@ export function QuizBuilder({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0f0e0d] text-[#efe9de] relative isolate overflow-hidden">
-      <StageBackdrop compact />
+      <StageBackdrop compact waves="mesh" />
 
       <header className="relative z-20 border-b border-[#efe9de]/10 bg-[#0f0e0d]/80 sticky top-0 px-4 sm:px-8 h-18 flex items-center justify-between gap-3">
         <BrandMark compact />
@@ -432,13 +432,12 @@ export function QuizBuilder({
           }}
           onDragLeave={() => setDragActive(false)}
           onDrop={(e) => void handleDropSpreadsheet(e)}
-          className={`rounded-2xl surface-gold-card border-2 border-dashed p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition ${
-            dragActive
-              ? "border-[#F4A928] ring-2 ring-[#F4A928]/40 bg-[#262421]/75 scale-[1.005]"
-              : highlightImport
+          className={`rounded-2xl surface-gold-card border-2 border-dashed p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition ${dragActive
+            ? "border-[#F4A928] ring-2 ring-[#F4A928]/40 bg-[#262421]/75 scale-[1.005]"
+            : highlightImport
               ? "border-[#F4A928] ring-1 ring-[#F4A928]/35"
               : "border-[#2e2b28]/80 hover:border-[#F4A928]/80"
-          }`}
+            }`}
         >
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-xs font-medium text-[#F4A928]">
@@ -610,22 +609,20 @@ export function QuizBuilder({
                     <button
                       type="button"
                       onClick={() => switchType(idx, "mcq")}
-                      className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
-                        q.questionType === "mcq"
-                          ? "bg-[#F4A928] text-[#12110f] font-medium"
-                          : "text-[#aaa398] hover:text-white"
-                      }`}
+                      className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${q.questionType === "mcq"
+                        ? "bg-[#F4A928] text-[#12110f] font-medium"
+                        : "text-[#aaa398] hover:text-white"
+                        }`}
                     >
                       4-Choice MCQ
                     </button>
                     <button
                       type="button"
                       onClick={() => switchType(idx, "tf")}
-                      className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
-                        q.questionType === "tf"
-                          ? "bg-[#F4A928] text-[#12110f] font-medium"
-                          : "text-[#aaa398] hover:text-white"
-                      }`}
+                      className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${q.questionType === "tf"
+                        ? "bg-[#F4A928] text-[#12110f] font-medium"
+                        : "text-[#aaa398] hover:text-white"
+                        }`}
                     >
                       True / False
                     </button>
@@ -654,11 +651,10 @@ export function QuizBuilder({
                     onClick={() =>
                       updateQuestion(idx, { doublePoints: !q.doublePoints })
                     }
-                    className={`h-8 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition ${
-                      q.doublePoints
-                        ? "bg-[#F4A928]/20 border-[#F4A928] text-[#F4A928]"
-                        : "bg-[#0f0e0d] border-[#2e2b28] text-[#aaa398] hover:text-white"
-                    }`}
+                    className={`h-8 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition ${q.doublePoints
+                      ? "bg-[#F4A928]/20 border-[#F4A928] text-[#F4A928]"
+                      : "bg-[#0f0e0d] border-[#2e2b28] text-[#aaa398] hover:text-white"
+                      }`}
                   >
                     <Zap className="w-3 h-3" strokeWidth={1.5} />
                     2×
@@ -707,20 +703,18 @@ export function QuizBuilder({
                   return (
                     <div
                       key={oIdx}
-                      className={`flex items-center gap-2.5 p-2.5 rounded-2xl border transition ${
-                        isCorrect
-                          ? "bg-[#102416] border-[#34A853]"
-                          : "bg-[#0f0e0d] border-[#2e2b28] focus-within:border-[#2e2b28]"
-                      }`}
+                      className={`flex items-center gap-2.5 p-2.5 rounded-2xl border transition ${isCorrect
+                        ? "bg-[#102416] border-[#34A853]"
+                        : "bg-[#0f0e0d] border-[#2e2b28] focus-within:border-[#2e2b28]"
+                        }`}
                     >
                       <button
                         type="button"
                         onClick={() => updateQuestion(idx, { correctIndex: oIdx })}
-                        className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center border cursor-pointer transition-colors ${
-                          isCorrect
-                            ? "bg-[#34A853] border-[#34A853] text-[#12110f]"
-                            : "bg-[#1c1a18] border-[#2e2b28] text-transparent hover:border-[#34A853]"
-                        }`}
+                        className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center border cursor-pointer transition-colors ${isCorrect
+                          ? "bg-[#34A853] border-[#34A853] text-[#12110f]"
+                          : "bg-[#1c1a18] border-[#2e2b28] text-transparent hover:border-[#34A853]"
+                          }`}
                         title="Mark as correct answer"
                       >
                         <Check className="w-4 h-4 stroke-[3]" />

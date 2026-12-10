@@ -327,7 +327,7 @@ export function PlayerArena({ pin }: { pin: string }) {
   if (!playerId || !state) {
     return (
       <div className="min-h-dvh flex flex-col justify-between bg-[#0f0e0d] px-4 sm:px-5 py-6 sm:py-8 relative isolate overflow-hidden">
-        <StageBackdrop compact flux="subtle" />
+        <StageBackdrop compact waves="subtle" />
 
         <div className="relative z-10 max-w-md w-full mx-auto flex justify-center">
           <BrandMark compact />
@@ -394,11 +394,10 @@ export function PlayerArena({ pin }: { pin: string }) {
                       key={av.id}
                       type="button"
                       onClick={() => setAvatar(av.id)}
-                      className={`p-1.5 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-                        selected
-                          ? `bg-[#241f18] border-2 ${av.ring} ${av.glow} scale-105`
-                          : "bg-[#141311] border border-white/8 hover:bg-[#1c1a16] opacity-80 hover:opacity-100"
-                      }`}
+                      className={`p-1.5 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${selected
+                        ? `bg-[#241f18] border-2 ${av.ring} ${av.glow} scale-105`
+                        : "bg-[#141311] border border-white/8 hover:bg-[#1c1a16] opacity-80 hover:opacity-100"
+                        }`}
                       title={av.name}
                     >
                       <PlayerAvatar avatar={av.id} size="md" />
@@ -564,13 +563,12 @@ export function PlayerArena({ pin }: { pin: string }) {
                   return (
                     <span
                       key={seg}
-                      className={`h-1.5 flex-1 rounded-full transition-all ${
-                        active
-                          ? "bg-[#FFD37A] shadow-[0_0_10px_rgba(244,169,40,0.85)]"
-                          : done
+                      className={`h-1.5 flex-1 rounded-full transition-all ${active
+                        ? "bg-[#FFD37A] shadow-[0_0_10px_rgba(244,169,40,0.85)]"
+                        : done
                           ? "bg-[#F4A928]/60"
                           : "bg-white/10"
-                      }`}
+                        }`}
                     />
                   );
                 })}
@@ -588,11 +586,10 @@ export function PlayerArena({ pin }: { pin: string }) {
                   ) : null}
                 </div>
                 <span
-                  className={`score-cell px-4 py-1 rounded-xl border text-base tabular-nums ${
-                    secondsLeft <= 5
-                      ? "bg-[#2C1111] border-[#E5534B] text-[#FF8C85]"
-                      : "border-white/15 text-[#FFD37A]"
-                  }`}
+                  className={`score-cell px-4 py-1 rounded-xl border text-base tabular-nums ${secondsLeft <= 5
+                    ? "bg-[#2C1111] border-[#E5534B] text-[#FF8C85]"
+                    : "border-white/15 text-[#FFD37A]"
+                    }`}
                 >
                   {secondsLeft}s
                 </span>

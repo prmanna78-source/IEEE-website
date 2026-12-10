@@ -2,8 +2,11 @@
 
 import FluxLines from "./FluxLines";
 import type { FluxLinesProps } from "./FluxLines";
+import PatternWaves from "./PatternWaves";
+import type { PatternWavesProps } from "./PatternWaves";
 
 type FluxPreset = "hero" | "stage" | "subtle";
+type WavesPreset = "hero" | "mesh" | "subtle";
 
 const FLUX_PRESETS: Record<FluxPreset, Partial<FluxLinesProps>> = {
   hero: {
@@ -68,20 +71,81 @@ const FLUX_PRESETS: Record<FluxPreset, Partial<FluxLinesProps>> = {
   },
 };
 
-// The hall behind every screen: subtle volumetric stage light + interactive FluxLines fluid shader.
+const WAVES_PRESETS: Record<WavesPreset, Partial<PatternWavesProps>> = {
+  hero: {
+    preset: "silk",
+    color: "#eab308",
+    backgroundColor: "transparent",
+    fade: "edges",
+    fadeSize: 0.55,
+    opacity: 0.46,
+    speed: 0.32,
+    interactive: true,
+    cursorSize: 50,
+    cursorStrength: 0.6,
+  },
+  mesh: {
+    preset: "mesh",
+    color: "#eab308",
+    backgroundColor: "transparent",
+    fade: "edges",
+    fadeSize: 0.6,
+    opacity: 0.22,
+    speed: 0.22,
+    interactive: true,
+    cursorSize: 44,
+    cursorStrength: 0.45,
+  },
+  subtle: {
+    preset: "silk",
+    color: "#eab308",
+    backgroundColor: "transparent",
+    fade: "edges",
+    fadeSize: 0.55,
+    opacity: 0.3,
+    speed: 0.25,
+    interactive: true,
+    cursorSize: 42,
+    cursorStrength: 0.45,
+  },
+};
+
+// The hall behind every screen: subtle volumetric stage light + interactive WebGL backdrops.
 export function StageBackdrop({
   compact = false,
   flux = false,
+  waves = false,
 }: {
   compact?: boolean;
   flux?: FluxPreset | false;
+  waves?: WavesPreset | false;
 }) {
-  const fluxProps = flux ? FLUX_PRESETS[flux] : null;
+  const wavesProps = waves ? WAVES_PRESETS[waves] : null;
+  const fluxProps = !wavesProps && flux ? FLUX_PRESETS[flux] : null;
 
   return (
-    <div aria-hidden className={`hall-backdrop ${compact ? "hall-backdrop--compact" : ""}`}>
+    <div
+      aria-hidden
+      className={`hall-backdrop ${compact ? "hall-backdrop--compact" : ""}`}
+    >
       <span className="hall-light" />
-      {!fluxProps ? <span className="bg-stage-grid opacity-80" /> : null}
+      {!fluxProps && !wavesProps ? (
+        <span className="bg-stage-grid opacity-80" />
+      ) : null}
+
+      {wavesProps ? (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            maskImage:
+              "radial-gradient(ellipse 94% 88% at 54% 42%, #000 35%, transparent 98%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 94% 88% at 54% 42%, #000 35%, transparent 98%)",
+          }}
+        >
+          <PatternWaves {...wavesProps} />
+        </div>
+      ) : null}
 
       {fluxProps ? (
         <div
